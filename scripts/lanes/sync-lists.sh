@@ -90,6 +90,9 @@ LEFT_OUT=(
 )
 
 ADAPTED=(
+  # review-dependency, apply-dependency-verdict, fix-ci and apply-ci-fix are
+  # main's, unchanged; resolve-issue takes main's labels and holds but keeps
+  # no checks.
   docs/conventions/pr-pipeline.yaml
   # Its run-name, dispatcher-run-id input and fix-docs jobs are main's on the
   # automations role: sync them with the dispatcher, which sends that input.
