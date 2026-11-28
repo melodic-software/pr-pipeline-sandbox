@@ -1,12 +1,3 @@
-# GitHub Actions YAML in pr-pipeline-sandbox. Contract and schema:
-# https://github.com/melodic-software/claude-code-plugins/tree/main/docs/contracts/ecosystem-commands
-# This repository's one CI lint: pr-require-checks.yml's pr-audit-workflows job
-# runs zizmor over the whole tree through ci-workflows' pr-audit-workflows.yml
-# reusable and fails ci-status on any finding. Its other jobs are
-# check-force-red (a .ci-force-red file test) and ci-status (those results plus
-# the review and hold gates); the sandbox's resolve-issue lane keeps "no checks"
-# (docs/conventions/pr-pipeline.yaml, resolve-issue entry).
-# Keeps toolchain's bundled yaml globs. Lint-only surface (/toolchain:lint).
 enabled: true
 globs: [".github/**/*.yml", ".github/**/*.yaml"]
 project-discovery: []
