@@ -1,12 +1,5 @@
 name: PR Review Hosted
 
-# Sandbox caller of the org pr-review-cli reusable, lane `code`, at @main as
-# claude-code-plugins calls it, with its hold inputs. A push by the lanes App
-# bot is reviewed, any other bot's push is skipped. The job id `pr-review`
-# gives the check `pr-review / review-status`, which ci-status's
-# `Require both review lanes on this head` step reads. No resolve-model job:
-# the review runs on the reusable's default model.
-
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
@@ -14,21 +7,18 @@ on:
 permissions:
   contents: read
 
-# A newer event waits for the running review: a cancelled run reads as red.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: false
 
 jobs:
-  # The reusable reads no kill switch, so this caller does. ci-status passes a
-  # lane this job stopped by its `Report the kill switch` step.
   check-kill-switch:
     name: Check Kill Switch
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: read # check out the default branch for the kill-switch action
+      contents: read
     outputs:
       proceed: ${{ steps.kill.outputs.proceed == 'true' && vars.CLAUDE_REVIEW_DISABLED != 'true' && 'true' || 'false' }}
     steps:
@@ -69,13 +59,11 @@ jobs:
     needs: [check-kill-switch]
     if: ${{ !cancelled() && github.event.pull_request.draft == false && needs.check-kill-switch.outputs.proceed == 'true' }}
     permissions:
-      actions: read # the reusable's check-key-credit job reads this workflow's
-                    # runs for the key's recent credit stop, and its status
-                    # job reads them for cost decisions
-      checks: read # the reusable's status job reads its earlier runs' cost notices
+      actions: read
+      checks: read
       contents: read
-      issues: read # read closing issues on private repositories
-      pull-requests: write # the review, its comments, the marker and the hold label
+      issues: read
+      pull-requests: write
     uses: melodic-software/ci-workflows/.github/workflows/pr-review-cli.yml@main
     with:
       lane: code
@@ -84,10 +72,6 @@ jobs:
       # The `human` entries of https://github.com/melodic-software/standards/blob/main/components/trusted-actors/trusted-actors.json.
       allowed-author-ids: '153232337'
       docs-only-paths: ''
-      # A hold adds this label and a `claude-lane-hold` marker comment; ci-status
-      # fails while the label is on. The review holds only for a real-charge
-      # cost or a CRITICAL security finding; hold-paths names the files the
-      # prompt sends to extra security scrutiny and never holds by itself.
       # Keep both lists equal in the two callers.
       hold-label: needs-human
       hold-paths: |

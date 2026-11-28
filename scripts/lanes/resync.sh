@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# resync.sh: copy every SYNCED path from claude-code-plugins into this
-# sandbox's working tree and index, check the result with check-sync.sh, and
-# print the evidence for condition 2 of CLAUDE.md "Merging a full resync from
-# claude-code-plugins".
-#
-# Usage: scripts/lanes/resync.sh [<claude-code-plugins ref>] [--repo <clone>]
-#
-# With --repo and no ref, the clone's origin is fetched and origin/main is the
-# ref. Without --repo the ref (default main) is fetched from GitHub into a
-# temporary repository. Each file is the ref's blob byte for byte, with no
-# attribute or line-ending conversion, and keeps its git mode. A file tracked
-# here under a SYNCED path that the ref lacks is removed. LEFT_OUT, ADAPTED and
-# PINNED paths (sync-lists.sh) are left alone. The changes are staged, never
-# committed.
 # Exit 0: in sync apart from PINNED files; the evidence is on stdout.
 # Exit 1: check-sync.sh reports a difference beyond PINNED. Exit 2: bad usage.
 set -euo pipefail
@@ -66,7 +52,6 @@ pinned_paths=("${PINNED[@]%% *}")
 declare -A keep upstream
 for path in "${ADAPTED[@]}" "${pinned_paths[@]}"; do keep[$path]=1; done
 
-# 0 when the path is LEFT_OUT, ADAPTED or PINNED.
 kept() {
   local prefix
   [ -z "${keep[$1]:-}" ] || return 0
@@ -96,9 +81,6 @@ while IFS= read -r -d '' path; do
   [ -n "${upstream[$path]:-}" ] || remove+=("$path")
 done < <(git --literal-pathspecs -C "$root" ls-files -z -- "${SYNCED[@]}")
 
-# Check the blobs out into a staging tree first, through a throwaway index and
-# work tree (so a bare --repo works), reading no gitattributes, so no eol or
-# filter rule rewrites a byte. Nothing here changes until that succeeds.
 stage=$tmp/stage
 mkdir "$stage"
 if [ ${#write[@]} -gt 0 ]; then
@@ -121,7 +103,6 @@ if [ ${#write[@]} -gt 0 ]; then
     git --literal-pathspecs -C "$root" -c core.autocrlf=false \
       add -f --pathspec-from-file=- --pathspec-file-nul
 fi
-# Stage each file's mode from the ref, whatever core.fileMode says.
 if [ ${#exec_files[@]} -gt 0 ]; then
   printf '%s\0' "${exec_files[@]}" | git -C "$root" update-index -z --chmod=+x --stdin
 fi

@@ -1,37 +1,13 @@
 name: PR Require Checks
 
-# Emits the `CI Status` check the require-ci-status ruleset requires.
-# The fleet's pr-require-checks.yml has the same shape: gate jobs, then one
-# `ci-status` aggregate that runs on `!cancelled()` and fails unless every
-# gate succeeded. A job that is not a reusable-workflow call reports a check
-# run named by its display name alone, so the check context is exactly
-# `CI Status`.
-#
-# FORCING RED. The gate passes unless a file named `.ci-force-red` exists at
-# the repository root of the tested commit: the PR's merge commit on
-# `pull_request`, the queued merge commit on `merge_group`. Add the file to a
-# PR branch to make `ci-status` fail; delete it to make it pass again. A file
-# works on both events; a label does not exist on a merge-group run.
-#
-# REVIEW GATE. On a pull_request event ci-status also fails while the PR
-# carries the human-gated label, when a review-lane hold was lifted by an
-# account not on the trusted-actor list, and until both review lanes have
-# reviewed the head. These three steps are claude-code-plugins#9361's,
-# verbatim; pr-dispatch-feedback.yml's rerun-ci-status job re-runs this job
-# when a review finishes.
-
 on:
   pull_request:
     branches: [main]
-    # ready_for_review starts the gate a draft skipped; labeled and unlabeled
-    # re-read the human-gated label (removing it approves).
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
-  # A merge queue tests each queued merge commit through this event alone; a
-  # required check that never reports on it leaves the queued PR unmergeable.
+  # A required check must also run on merge_group, or a queued PR never gets it and cannot merge.
+  # https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue
   merge_group:
     types: [checks_requested]
-  # The pr-merge lane starts a full run of main after it merges a PR, and its
-  # post-merge check waits for that run.
   workflow_dispatch:
 
 permissions:
@@ -72,14 +48,9 @@ jobs:
     name: PR Audit Workflows
     permissions:
       contents: read
-      # The reusable's job declares security-events: write unconditionally and a
-      # called workflow cannot widen the caller's token, so the grant has to be
-      # here for the job to start. upload-sarif stays off, so nothing is written
-      # to code scanning.
+      # The reusable's job needs this grant, and a called workflow cannot widen the caller's token.
+      # https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
       security-events: write
-    # Blocking on every event, with no path filter: any finding, informational
-    # and up, fails the lane and so ci-status. unpinned-uses is the enforcement
-    # of third-party hash pins.
     uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@main
     with:
       runner: ubuntu-24.04
@@ -89,21 +60,17 @@ jobs:
   ci-status:
     name: CI Status
     needs: [check-force-red, check-spelling, pr-audit-workflows]
-    # !cancelled(), never a success guard: a failed gate must still run this
-    # job so it turns red. A skipped required check reports success.
+    # !cancelled(), not a success guard: a skipped required check reports success.
+    # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
-    # Up to 15 s of retry sleeps per API read in the review-gate steps; in the
-    # merge queue, the verdict reader's listing and FAIL reads on top.
     timeout-minutes: 20
     permissions:
-      actions: read # the review lanes' runs and jobs
-      contents: read # docs/conventions/work-items.yaml at the base
-      issues: read # the PR's labels, comments and label events
-      pull-requests: read # the PR and its files
+      actions: read
+      contents: read
+      issues: read
+      pull-requests: read
     steps:
-      # The trusted-actor list's only source: the steps below read it under
-      # this checkout and fail closed without it, never the synced copy.
       - name: Check out the run's standards commit
         id: standards
         if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
@@ -119,28 +86,12 @@ jobs:
           echo "check-spelling: $SPELLING"
           echo "pr-audit-workflows: $AUDIT_WORKFLOWS"
           [ "$FORCE_RED" = success ] && [ "$SPELLING" = success ] && [ "$AUDIT_WORKFLOWS" = success ]
-      # A DRAFT IS NOT REVIEWED. Both review lanes skip a draft, so the
-      # review-lane step below skips it too; a draft cannot merge, and the
-      # ready_for_review run checks the lanes.
       - name: Note a draft
         if: github.event.pull_request.draft == true
         run: |
           msg="draft: review lanes not required; the ready_for_review run requires them"
           echo "::notice::$msg"
           echo "$msg" >>"$GITHUB_STEP_SUMMARY"
-      # A PULL REQUEST CARRYING THE HUMAN-GATED LABEL IS HELD. A review lane or
-      # an escalation puts the label on so a person decides; removing it is the
-      # approval, and the `unlabeled` event re-runs this job. The label's name
-      # is the base commit's docs/conventions/work-items.yaml
-      # tracker.config.role_labels.human-gated (default `needs-human`), resolved as pr-merge.yml resolves it, and read
-      # at the base so the pull request cannot rename its own hold. Labels are
-      # read live, not from the event payload, which a later label event
-      # outdates. The reason is the newest review-lane hold comment's text: a
-      # `<!-- claude-lane-hold lane=` comment by claude[bot], or by
-      # github-actions[bot] when its last non-blank line is the lane's
-      # `claude-lane: <lane>` footer. Without one the error names none. An unreadable tracker config or label list fails closed.
-      # It outputs the label's name, and `held=false` once the live labels
-      # read without it, for the hold-lift step below.
       - name: Fail a pull request carrying the human-gated label
         id: human_gated
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
@@ -202,24 +153,6 @@ jobs:
           [ -z "$reason" ] || why=" (${reason//%/%25})"
           echo "::error::#$PR_NUMBER carries '$human_gated'$why. Removing the label approves this pull request; ci-status re-runs on the unlabel."
           exit 1
-      # ONLY A TRUSTED PERSON LIFTS A REVIEW-LANE HOLD. Removing the human-gated
-      # label approves a pull request, so once a review lane has held it (a
-      # hold comment as the step above reads them), the first removal of the
-      # label after the newest hold comment must be by a `human` of the
-      # trusted-actor list in the run's standards checkout (components/
-      # trusted-actors; never the base commit's synced copy). A later
-      # removal is of a later label, such as an escalation clear-escalations
-      # lifts. A bot or another account lifting the hold, or no recorded
-      # removal, fails; adding the label back and having a trusted person
-      # remove it approves: a trusted person's `labeled` event after the hold
-      # starts a new hold that only that list's removal lifts.
-      # It runs only when the step above read the live labels and found the
-      # label off. A hold is the newest hold comment or the newest `labeled`
-      # event of the label by github-actions[bot] or claude[bot], whichever is
-      # later: an event cannot be deleted or edited, so removing the comment
-      # does not remove the hold, and a review re-run that labels the same head
-      # again starts a new hold. Unreadable comments, events or actor list fail
-      # closed.
       - name: Fail a review-lane hold an untrusted account lifted
         if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.human_gated.outputs.held == 'false' }}
         env:
@@ -294,24 +227,6 @@ jobs:
             exit 1
           fi
           echo "$actor_login, a person on the trusted-actor list, lifted the review-lane hold on #$PR_NUMBER."
-      # BOTH REVIEW LANES REVIEW THE HEAD. Neither review check is required by a
-      # ruleset (github-iac ADR 0017); this step makes ci-status need them. For
-      # each lane it takes the newest pull_request run of the lane's caller
-      # workflow on the head and that run's latest jobs, which are the GitHub
-      # Actions check runs. The lane passes when its status job succeeded and
-      # its `Apply the hold` step succeeded, so a summary-mode run or one
-      # without a hold label never counts. A pending, failed or cancelled
-      # review fails, as does a skipped one (a fork, or a bot outside the
-      # caller's allowed-bot-sender-ids), with the cause named. A lane the
-      # kill switch stopped passes: its check-kill-switch job succeeded and ran its
-      # `Report the kill switch` step. A check-kill-switch job that failed stopped
-      # the review too, and fails. Dependabot, the release App and the
-      # standards-sync App, by numeric author id, are exempt: no review lane
-      # reviews them. An exempt author's PR still fails when a changed file
-      # (or a renamed file's old path) matches the callers' hold-paths, since
-      # no lane is there to hold it as trust-gate; a person merges it. A draft is exempt
-      # (see `Note a draft`). pr-dispatch-feedback.yml re-runs this job when a
-      # review run completes. An unreadable run or job list fails closed.
       - name: Require both review lanes on this head
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.draft == false }}
         env:
@@ -428,29 +343,6 @@ jobs:
             esac
           done <<<"$lanes"
           exit "$failed"
-      # THE QUEUE RE-CHECKS WHAT THE ARM JUDGED, AT THE HEAD IT MERGES. pr-merge's
-      # enable-auto-merge arms a lanes App pull request on one head, and a later
-      # push by the lanes App or anyone with write access leaves the arm on, so
-      # the queue could merge a head the arm never judged. For a lanes App pull
-      # request in a merge group, the last step below therefore holds (each
-      # lifted by an approving review of the head by a person on the
-      # trusted-actor list):
-      # - a head the lanes App's newest pin comment does not name, or an edited
-      #   pin (merge-holds.mjs pinHold); with no pin nothing holds;
-      # - no pr-verify PASS or PASS-NOTES at the head from a completed,
-      #   successful pr-verify.yml run on main (verdictHold);
-      # - a FAIL the verdict reader counts, or a reader report that does not read
-      #   (evidenceHold), and a pass whose issue link changed (linkHold).
-      # merge-holds.mjs also applies its member veto, cost-path and trusted-actor
-      # list holds there; hold paths stay off while pr-pipeline.yaml's
-      # merge.diff-check.path-holds is unset.
-      # Every other author's pull request exits at the author test: nothing
-      # holds an owner-queued, standards-sync or dependency pull request. A
-      # missing or unreadable input, the base config or the author read
-      # included, fails the group closed for every author, so re-run it.
-      # All of these steps are merge_group only; a pull_request run reads none
-      # of it. A gh api read goes through gh_read, which sends it at most three
-      # times; a read that still fails fails this job.
       - name: Write the rate-limit-aware read helper
         if: ${{ !cancelled() && github.event_name == 'merge_group' }}
         env:
@@ -566,8 +458,6 @@ jobs:
             sleep "$((RANDOM % (2 * i + 1)))"
           done
           echo "sha=$sha" >>"$GITHUB_OUTPUT"
-      # main's Node pin and verdict reader, with no pull request code and no kept
-      # credential.
       - name: Check out main's Node pin and verdict reader
         if: ${{ !cancelled() && github.event_name == 'merge_group' && steps.tip.outputs.sha != '' }}
         uses: actions/checkout@v7
@@ -588,9 +478,6 @@ jobs:
         uses: melodic-software/ci-workflows/.github/actions/setup-pinned-node@main
         with:
           node-version-file: .base/.node-version
-      # The hold rules and config at the group's base commit, so the queued
-      # change cannot rewrite its own hold. A failed checkout leaves
-      # BASE_CONFIG empty, which the step below fails closed on.
       - name: Check out the base commit's hold config
         id: base_config
         if: ${{ !cancelled() && github.event_name == 'merge_group' }}

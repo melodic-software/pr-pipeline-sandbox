@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
-# Tests for resync.sh on throwaway repositories: an upstream standing in for
-# claude-code-plugins, a clone of it passed as --repo, and a sandbox holding
-# resync.sh, the real check-sync.sh and a fixture sync-lists.sh.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Keep the developer's own git configuration, and any inherited repository
-# location, out of every fixture.
 unset GIT_DIR GIT_WORK_TREE GIT_CONFIG GIT_INDEX_FILE
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
@@ -42,9 +37,6 @@ run_resync() {
 
 U=$TMP/upstream C=$TMP/clone
 
-# Upstream: two commits. The second deletes sync/gone.txt and moves the
-# PINNED file on. Its .gitattributes would turn x.cmd's LF into CRLF on any
-# checkout that applied it.
 git init -q -b main "$U"
 g "$U" config core.safecrlf false
 put "$U/.gitattributes" '*.cmd text eol=crlf\n'
@@ -69,9 +61,6 @@ g "$U" commit -q -m two
 SECOND=$(g "$U" rev-parse HEAD)
 git clone -q "$U" "$C"
 
-# Sandbox: stale and extra files under the SYNCED paths, the adapted and
-# pinned files as this repository keeps them, and run.sh tracked without
-# its executable bit. core.fileMode false proves modes come from the ref.
 new_sandbox() {
   S=$(mktemp -d "$TMP/sandbox.XXXXXX")
   git init -q -b main "$S"
@@ -138,8 +127,6 @@ check 'pinned only: the verdict names PINNED' \
 check 'pinned only: the difference is pasted' 1 "$(grep -c '^check-sync: sync/pin.txt differs from' <<<"$OUT")"
 
 echo '# a planted difference beyond PINNED fails'
-# A clean filter here rewrites a.txt as git reads it, so the copy can never
-# match its blob.
 put "$S/.gitattributes" 'sync/a.txt filter=planted\n'
 g "$S" config filter.planted.clean 'tr a A'
 run_resync "$SECOND" --repo "$C"
@@ -157,8 +144,6 @@ check 'bare repo: content from the ref' 'upstream a, second commit' "$(cat "$S/s
 check 'bare repo: old.txt removed' '' "$(mode sync/old.txt)"
 
 echo '# a failed copy changes nothing'
-# A repository missing one blob of the ref: its trees list a.txt, so the
-# copy fails only when checking that blob out.
 new_sandbox
 git init -q --bare "$TMP/broken.git"
 git -C "$TMP/broken.git" fetch -q "$U" main
