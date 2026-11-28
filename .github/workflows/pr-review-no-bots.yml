@@ -1,9 +1,5 @@
 name: PR Review No Bots
 
-# Sandbox control for Phase 9 case 14: the pr-review-cli reusable (lane `code`)
-# with an empty allowed-bot-sender-ids, so a lanes App push is skipped.
-# docs-only-paths matches every file, so a human event runs no model either.
-
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
