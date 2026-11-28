@@ -1,8 +1,3 @@
-// maintenance-delete-stale-branches.yml's hardening (README.md, "Branch
-// cleanup"): the kill switch stops each job before it reads, the select-stale-branches job's
-// token writes nothing, only the delete job's token writes contents and it
-// reads no issue text, a manual run is a dry-run by default and starts no
-// delete job, and the ledger is uploaded even after a failed step.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -46,9 +41,6 @@ test("only the plan stage reads issue and pull request text; the delete stage ta
   assert.match(job("delete"), /needs: select-stale-branches\n/);
 });
 
-// Re-running only a failed delete job keeps the select-stale-branches job's outputs from the
-// attempt that uploaded the list, so the download names that attempt's
-// artifact, never the re-run's own attempt.
 test("the delete job downloads the artifact name the select-stale-branches job uploaded", () => {
   const name = "branch-cleanup-candidates-${{ github.run_id }}-${{ github.run_attempt }}";
   assert.ok(job("select-stale-branches").includes(`\n      candidates: ${name}\n`));

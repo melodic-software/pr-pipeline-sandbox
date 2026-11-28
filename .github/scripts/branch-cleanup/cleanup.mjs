@@ -1,26 +1,3 @@
-// maintenance-delete-stale-branches.yml's two jobs, by STAGE.
-//
-// plan: sorts every branch of this repository into delete, keep or report by
-// the branch-cleanup rule (docs/conventions/pr-pipeline/README.md, "Branch
-// cleanup"), prints how many it will delete, and writes at most
-// `max-deletes-per-run` candidates to CANDIDATES_PATH. Its client refuses
-// every request but GET, and its job's token writes nothing.
-//
-// delete: reads only that candidate list, never issue or pull request text.
-// Before each delete it re-reads the branch tip and its open pull requests,
-// skips the branch when either changed, and appends the ledger line. The
-// delete is one GraphQL updateRefs per branch with beforeOid set to the
-// listed tip, so GitHub refuses it when the tip moved after the re-read. In
-// dry-run its client refuses every request but GET.
-//
-// REST and one GraphQL mutation per delete, paced, within a call budget, of
-// which the delete stage's share is reserved before any branch is evaluated.
-// No model.
-//
-// Environment: STAGE (`plan` or `delete`), GITHUB_TOKEN, REPOSITORY, DRY_RUN
-// (`true` or `false`), BASE_PATH (main's checkout), CANDIDATES_PATH (JSON),
-// LEDGER_PATH (JSON Lines file, delete), CALL_BUDGET, GITHUB_API_URL,
-// GITHUB_STEP_SUMMARY, GITHUB_OUTPUT (plan), GITHUB_RUN_NUMBER.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
@@ -29,8 +6,6 @@ import { pathToFileURL } from "node:url";
 import { excluded, laneIssue, lastPull, linkedIssues, resolveBranchCleanup } from "./rules.mjs";
 import { rateLimitLatch } from "../../actions/log-api-budget/rate-guard.mjs";
 
-// Every GitHub call goes through the rate guard (rate-guard.mjs); the fetch
-// is read at call time, so a test's stub is guarded too.
 const guardedFetch = (url, init) => rateLimitLatch.guard(globalThis.fetch)(url, init);
 
 export class BudgetSpent extends Error {}
@@ -57,7 +32,6 @@ export function client(env, { pace = () => delay(200), dryRun = true, budget = N
     if (!response.ok) throw new Error(`${method} ${path.split("?")[0]}: HTTP ${response.status}`);
     if (response.status === 204) return null;
     const json = await response.json();
-    // GraphQL answers a refused mutation with HTTP 200 and an errors list.
     if (path === "/graphql" && (json?.errors?.length || !json?.data)) {
       throw new Error(`POST /graphql: ${json?.errors?.map((e) => e.message).join("; ") || "no data"}`);
     }
@@ -79,9 +53,6 @@ async function pages(call, path, max = 20) {
 
 const refPath = (name) => name.split("/").map(encodeURIComponent).join("/");
 
-// One branch's verdict: { verdict: delete | keep | report, rule or reason,
-// issue, pr }. Reads run cheapest first and stop at the first
-// verdict; a failed read reports the branch.
 export async function evaluate(call, { repo, owner, defaultBranch }, branch) {
   const { name, sha } = branch;
   const keep = (reason, extra = {}) => ({ verdict: "keep", reason, ...extra });
@@ -136,8 +107,6 @@ export async function evaluate(call, { repo, owner, defaultBranch }, branch) {
 }
 
 
-// Right before the delete: the tip still at the listed SHA, and no open pull
-// request from it or into it.
 async function stillDeletable(call, { repo, owner }, { name, sha }) {
   const ref = await call("GET", `/repos/${repo}/git/ref/heads/${refPath(name)}`);
   if (ref?.object?.sha !== sha) return `the tip moved to ${ref?.object?.sha ?? "nothing"} since the listing`;
@@ -150,9 +119,8 @@ async function stillDeletable(call, { repo, owner }, { name, sha }) {
 
 export const ZERO_OID = "0".repeat(40);
 
-// Deletes the ref only while it points at the listed SHA: GitHub checks
-// beforeOid and moves the ref in one step (GraphQL updateRefs). One branch per
-// call, since one refused update would refuse the whole list.
+// One branch per call: updateRefs is atomic, so one refused update refuses the whole list.
+// https://docs.github.com/en/graphql/reference/git#mutation-updaterefs
 export const DELETE_REF = `mutation($repositoryId: ID!, $name: GitRefname!, $beforeOid: GitObjectID!, $afterOid: GitObjectID!) {
   updateRefs(input: { repositoryId: $repositoryId, refUpdates: [{ name: $name, beforeOid: $beforeOid, afterOid: $afterOid }] }) { clientMutationId }
 }`;
@@ -163,9 +131,6 @@ const deleteRef = (call, repositoryId, { name, sha }) =>
     variables: { repositoryId, name: `refs/heads/${name}`, beforeOid: sha, afterOid: ZERO_OID },
   });
 
-// Calls one delete takes: the tip and the open pull requests from and into
-// the branch re-read (stillDeletable), the delete, and a re-read of the tip
-// when the delete is refused. The delete stage also reads the repository once.
 const CALLS_PER_DELETE = 5;
 export const deleteBudget = (deletes) => 1 + deletes * CALLS_PER_DELETE;
 
@@ -180,15 +145,12 @@ const checkRepo = (repo) => {
   return repo;
 };
 
-// The plan stage: evaluates and returns the candidate list the delete stage
-// takes, { repo, planned: [{ name, sha, rule, issue, pr }] }.
 export async function plan(env, { call, loadConfig, log = console.log }) {
   const repo = checkRepo(env.REPOSITORY);
   const dryRun = env.DRY_RUN !== "false";
   const config = resolveBranchCleanup(loadConfig());
   const owner = repo.split("/")[0];
   const cap = config["max-deletes-per-run"];
-  // Evaluation gets what the delete stage's share leaves of the budget.
   const evalLimit = (call.remaining?.() ?? Number.POSITIVE_INFINITY) - deleteBudget(cap);
   if (evalLimit <= 0) throw new Error(`the call budget does not cover ${cap} deletes and any reads`);
   let evalUsed = 0;
@@ -202,12 +164,6 @@ export async function plan(env, { call, loadConfig, log = console.log }) {
   const context = { repo, owner, defaultBranch };
 
   const branches = await pages(read, `/repos/${repo}/branches`);
-  // Evaluation stops once the cap is filled or its share is spent, so each run
-  // starts at a point the run number moves by about a quarter of what one run
-  // can read (a branch takes up to about four reads), wrapping around: kept
-  // branches early in the listing cannot hide the later ones from every run.
-  // The step is the stride moved up to the nearest value coprime with the
-  // branch count, so successive runs start at every branch in turn.
   const stride = Number.isFinite(evalLimit) ? Math.max(1, Math.floor(evalLimit / 4)) : 0;
   const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
   let step = branches.length === 0 ? 0 : stride % branches.length;
@@ -276,9 +232,6 @@ export async function plan(env, { call, loadConfig, log = console.log }) {
   return { dryRun, results, candidates, planned, unevaluated, list: { repo, planned }, summary: lines.join("\n") };
 }
 
-// The candidate list as the delete stage takes it: this repository, at most
-// the cap, each entry a deletable rule's shape on a branch the job may touch.
-// Anything else stops the stage before it deletes.
 export function readList(list, { repo, cap, defaultBranch }) {
   if (list?.repo !== repo) throw new Error("the candidate list is for another repository");
   if (!Array.isArray(list.planned)) throw new Error("the candidate list has no planned array");
@@ -300,7 +253,6 @@ export function readList(list, { repo, cap, defaultBranch }) {
   return list.planned;
 }
 
-// The delete stage: deletes the listed branches that are still deletable.
 export async function remove(env, { call, clock, loadConfig, append, list, log = console.log }) {
   const repo = checkRepo(env.REPOSITORY);
   const dryRun = env.DRY_RUN !== "false";
@@ -342,15 +294,12 @@ export async function remove(env, { call, clock, loadConfig, append, list, log =
       await deleteRef(call, repositoryId, candidate);
       deleted.push(entry);
     } catch (error) {
-      // A tip that moved after the re-read makes GitHub refuse the update:
-      // that branch is skipped, not a failed delete.
       const tip = await call("GET", `/repos/${repo}/git/ref/heads/${refPath(candidate.name)}`).catch(() => undefined);
       const reason =
         tip !== undefined && tip?.object?.sha !== candidate.sha
           ? `the tip moved to ${tip?.object?.sha ?? "nothing"} before the delete; GitHub refused it`
           : `the delete failed: ${error.message}`;
       skipped.push({ ...candidate, reason });
-      // The write-ahead line said deleted: record that the branch still stands.
       if (typeof tip?.object?.sha === "string") {
         append({ repo, branch: candidate.name, sha: candidate.sha, notDeletedAt: clock(), reason });
       }
@@ -385,7 +334,6 @@ async function main(env = process.env) {
     else console.log(text);
   };
   if (env.STAGE === "plan") {
-    // The plan stage never writes, dry-run or not.
     const result = await plan(env, { call: client(env, { dryRun: true }), loadConfig });
     writeFileSync(env.CANDIDATES_PATH, `${JSON.stringify(result.list)}\n`);
     if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `planned=${result.planned.length}\n`);
