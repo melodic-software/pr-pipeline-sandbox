@@ -135,6 +135,9 @@ TESTS_OF_LANES_NOT_RUN_HERE=(
 )
 
 LEFT_OUT=(
+  .github/scripts/diff-chunking/comment_only.py
+  .github/scripts/diff-chunking/requirements-comment-only.txt
+  .github/scripts/diff-chunking/test_comment_only.py
   .github/scripts/pr-verify/probe
   plugins/ai-slop/skills/audit/scripts/generated-docs-regions.test.sh
   plugins/work-items/skills/work/unattended-callers.test.mjs
