@@ -47,7 +47,7 @@ jobs:
     concurrency:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
-    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -74,7 +74,7 @@ jobs:
     concurrency:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
-    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -101,7 +101,7 @@ jobs:
     concurrency:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
-    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -146,7 +146,7 @@ jobs:
 
       - name: Check the kill switch
         id: kill
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
@@ -194,7 +194,7 @@ jobs:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
     # The ./ form claude-code-plugins' lane callers use, so the sandbox runs the call they run.
-    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -227,7 +227,7 @@ jobs:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
     # The ./ form claude-code-plugins' lane callers use, so the sandbox runs the call they run.
-    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -260,7 +260,7 @@ jobs:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
     # The ./ form claude-code-plugins' lane callers use, so the sandbox runs the call they run.
-    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -340,7 +340,7 @@ jobs:
     concurrency:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
-    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -401,7 +401,7 @@ jobs:
     concurrency:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
-    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-read.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
@@ -433,7 +433,7 @@ jobs:
     concurrency:
       group: pr-pipeline-write-${{ inputs.pr-number }}
       queue: max
-    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/pr-run-activity-write.yml # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
     with:
       role: automations
       lane: pr-refine
