@@ -41,8 +41,6 @@ jobs:
       - name: Spell-check
         id: typos
         uses: melodic-software/ci-workflows/.github/actions/typos@main
-        with:
-          exclude: plugins/*/vendor/gitleaks/gitleaks-rules.json plugins/*/skills/*/vendor/** plugins/*/tools/*/vendor/** sandbox/** probes/**
 
   check-comment-lint:
     name: Check Comment Lint
