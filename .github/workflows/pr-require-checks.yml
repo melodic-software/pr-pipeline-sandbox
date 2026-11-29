@@ -44,6 +44,20 @@ jobs:
         with:
           exclude: plugins/*/vendor/gitleaks/gitleaks-rules.json plugins/*/skills/*/vendor/** plugins/*/tools/*/vendor/** sandbox/** probes/**
 
+  check-comment-lint:
+    name: Check Comment Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Lint the comments the change adds
+        timeout-minutes: 8
+        uses: melodic-software/ci-workflows/.github/actions/check-comment-lint@main
+
   pr-audit-workflows:
     name: PR Audit Workflows
     permissions:
@@ -59,7 +73,7 @@ jobs:
 
   ci-status:
     name: CI Status
-    needs: [check-force-red, check-spelling, pr-audit-workflows]
+    needs: [check-force-red, check-spelling, check-comment-lint, pr-audit-workflows]
     # !cancelled(), not a success guard: a skipped required check reports success.
     # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions
     if: ${{ !cancelled() }}
@@ -80,12 +94,14 @@ jobs:
         env:
           FORCE_RED: ${{ needs.check-force-red.result }}
           SPELLING: ${{ needs.check-spelling.result }}
+          COMMENT_LINT: ${{ needs.check-comment-lint.result }}
           AUDIT_WORKFLOWS: ${{ needs.pr-audit-workflows.result }}
         run: |
           echo "check-force-red: $FORCE_RED"
           echo "check-spelling: $SPELLING"
+          echo "check-comment-lint: $COMMENT_LINT"
           echo "pr-audit-workflows: $AUDIT_WORKFLOWS"
-          [ "$FORCE_RED" = success ] && [ "$SPELLING" = success ] && [ "$AUDIT_WORKFLOWS" = success ]
+          [ "$FORCE_RED" = success ] && [ "$SPELLING" = success ] && [ "$COMMENT_LINT" = success ] && [ "$AUDIT_WORKFLOWS" = success ]
       - name: Note a draft
         if: github.event.pull_request.draft == true
         run: |
