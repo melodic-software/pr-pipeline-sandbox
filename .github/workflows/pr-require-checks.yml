@@ -41,8 +41,10 @@ jobs:
       - name: Spell-check
         id: typos
         uses: melodic-software/ci-workflows/.github/actions/typos@main
+        # Vendored gitleaks files synced from claude-code-plugins; scripts/check-affected.sh requires a glob here:
+        # https://github.com/melodic-software/pr-pipeline-sandbox/blob/main/scripts/lanes/sync-lists.sh
         with:
-          exclude: plugins/*/vendor/gitleaks/gitleaks-rules.json plugins/*/skills/*/vendor/** plugins/*/tools/*/vendor/** sandbox/** probes/**
+          exclude: plugins/*/tools/*/vendor/**
 
   check-comment-lint:
     name: Check Comment Lint

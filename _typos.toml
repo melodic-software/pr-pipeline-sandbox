@@ -1,12 +1,13 @@
 [files]
 extend-exclude = [
-  # Synced verbatim from claude-code-plugins (base64 fixture / vendored upstream gitleaks rules).
+  # Synced byte-for-byte from claude-code-plugins (a base64 fixture, vendored upstream gitleaks files):
+  # https://github.com/melodic-software/pr-pipeline-sandbox/blob/main/scripts/lanes/sync-lists.sh
   ".github/actions/check-signed-commits/fixtures/compare-paged.json",
   "plugins/discovery/vendor/gitleaks/gitleaks-rules.json",
+  "plugins/*/tools/*/vendor/**",
 ]
 
 [default.extend-identifiers]
-abd = "abd"
-# A GitHub node_id (base64) in the synced fixture
-# .github/scripts/lib/fixtures/standards-list-commits.json.
+# A GitHub node_id (base64) in the synced fixture .github/scripts/lib/fixtures/standards-list-commits.json:
+# https://github.com/melodic-software/pr-pipeline-sandbox/blob/main/scripts/lanes/sync-lists.sh
 MDQ6VXNlcjE5ODY0NDQ3 = "MDQ6VXNlcjE5ODY0NDQ3"
