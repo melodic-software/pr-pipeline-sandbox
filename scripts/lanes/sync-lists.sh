@@ -24,6 +24,7 @@ SYNCED=(
   .github/artifact-retention.json
   .github/lane-keys
   .github/scripts/apply-patch
+  .github/scripts/diff-chunking
   .github/scripts/lib
   .github/scripts/merge-base
   .github/scripts/plugin-eval/eval-handoff.mjs
@@ -38,10 +39,13 @@ SYNCED=(
   .github/scripts/intake-triage/admit.mjs
   .github/scripts/intake-triage/issue-spec.mjs
   .github/scripts/intake-triage/size-split.mjs
+  .github/scripts/intake-triage/split-child.vectors.json
   .github/scripts/lane-run-report/post.mjs
   .github/scripts/maintenance-monitor-signals/issues.mjs
   .github/scripts/maintenance-reconcile-lost-runs/component-status.mjs
+  .github/scripts/maintenance-reconcile-lost-runs/fixtures
   .github/scripts/maintenance-reconcile-lost-runs/infra-failure.mjs
+  .github/scripts/post-merge-demotion-alert/demotion-record.vectors.json
   .github/scripts/pr-dispatch-feedback/rerun-ci-status.sh
   .github/scripts/pr-review-main/write-verdict.mjs
   .github/scripts/recurring-schedule/file-due.mjs
@@ -87,6 +91,50 @@ LEFT_OUT=(
   plugins/ai-slop/skills/audit/scripts/generated-docs-regions.test.sh
   plugins/work-items/skills/work/unattended-callers.test.mjs
   plugins/work-items/skills/work/unattended-callers.test.sh
+  # These suites check claude-code-plugins' own workflows, which this sandbox
+  # does not carry or carries in its own form (pr-require-checks.yml).
+  .github/actions/check-kill-switch/check-kill-switch.test.mjs
+  .github/actions/check-upstream-status/check-upstream-status.test.mjs
+  .github/actions/log-api-budget/guard-coverage.test.mjs
+  .github/actions/log-api-budget/log-api-budget.test.mjs
+  .github/actions/log-api-budget/rate-guard.test.mjs
+  .github/actions/log-api-budget/stderr-patterns.test.mjs
+  .github/actions/resolve-config/api-budget-coverage.test.mjs
+  .github/actions/resolve-config/callers.test.mjs
+  .github/scripts/lib/ci-workflows-at-pin.test.mjs
+  .github/scripts/lib/handoff-evidence.test.mjs
+  .github/scripts/lib/lane-registry.test.mjs
+  .github/scripts/lib/model-job-permissions.test.mjs
+  .github/scripts/lib/run-title.test.mjs
+  .github/scripts/pr-merge/ci-status-hold-ref.test.mjs
+  .github/scripts/pr-merge/main-tip-carry.test.mjs
+  .github/scripts/pr-merge/merge-risk-line.test.mjs
+  .github/scripts/pr-merge/workflow.test.mjs
+  .github/scripts/pr-unblock/workflow-gates.test.mjs
+  .github/scripts/pr-verify/workflow.test.mjs
+  # These suites check claude-code-plugins' live configuration, which is
+  # ADAPTED here (docs/conventions/pr-pipeline.yaml) or not carried.
+  .github/actions/check-wip-cap/check-wip-cap.test.mjs
+  .github/actions/resolve-config/dispatch-limits.test.mjs
+  .github/actions/resolve-config/issue-status.test.mjs
+  .github/actions/resolve-config/lane-grants.test.mjs
+  .github/actions/resolve-config/lane-ids.test.mjs
+  .github/actions/resolve-config/models.test.mjs
+  .github/actions/resolve-config/resolve.test.mjs
+  .github/scripts/apply-patch/apply-patch.test.mjs
+  .github/scripts/pr-merge/merge-job.test.mjs
+  .github/scripts/pr-unblock/feedback-dispatch.test.mjs
+  .github/scripts/pr-verify/resolve-pr.test.mjs
+  # These suites load scripts of lanes and tools this sandbox does not run.
+  .github/actions/collect-base-activity/collect-base-activity.test.mjs
+  .github/actions/log-api-budget/pace.test.mjs
+  .github/actions/resolve-config/live-config.test.mjs
+  .github/scripts/pr-merge/merge-holds.test.mjs
+  .github/scripts/pr-merge/retry-call.test.mjs
+  .github/scripts/pr-unblock/address-feedback.test.mjs
+  .github/scripts/pr-unblock/declare-test-scope.test.mjs
+  .github/scripts/pr-unblock/test-scope.test.mjs
+  .github/scripts/work-resolve-issue/write-issue.test.mjs
 )
 
 ADAPTED=(
