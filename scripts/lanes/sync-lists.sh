@@ -86,13 +86,7 @@ SYNCED=(
   scripts/lane-transcripts/store.mjs
 )
 
-LEFT_OUT=(
-  .github/scripts/pr-verify/probe
-  plugins/ai-slop/skills/audit/scripts/generated-docs-regions.test.sh
-  plugins/work-items/skills/work/unattended-callers.test.mjs
-  plugins/work-items/skills/work/unattended-callers.test.sh
-  # These suites check claude-code-plugins' own workflows, which this sandbox
-  # does not carry or carries in its own form (pr-require-checks.yml).
+TESTS_OF_UPSTREAM_WORKFLOWS=(
   .github/actions/check-kill-switch/check-kill-switch.test.mjs
   .github/actions/check-upstream-status/check-upstream-status.test.mjs
   .github/actions/log-api-budget/guard-coverage.test.mjs
@@ -112,8 +106,9 @@ LEFT_OUT=(
   .github/scripts/pr-merge/workflow.test.mjs
   .github/scripts/pr-unblock/workflow-gates.test.mjs
   .github/scripts/pr-verify/workflow.test.mjs
-  # These suites check claude-code-plugins' live configuration, which is
-  # ADAPTED here (docs/conventions/pr-pipeline.yaml) or not carried.
+)
+
+TESTS_OF_UPSTREAM_CONFIG=(
   .github/actions/check-wip-cap/check-wip-cap.test.mjs
   .github/actions/resolve-config/dispatch-limits.test.mjs
   .github/actions/resolve-config/issue-status.test.mjs
@@ -125,7 +120,9 @@ LEFT_OUT=(
   .github/scripts/pr-merge/merge-job.test.mjs
   .github/scripts/pr-unblock/feedback-dispatch.test.mjs
   .github/scripts/pr-verify/resolve-pr.test.mjs
-  # These suites load scripts of lanes and tools this sandbox does not run.
+)
+
+TESTS_OF_LANES_NOT_RUN_HERE=(
   .github/actions/collect-base-activity/collect-base-activity.test.mjs
   .github/actions/log-api-budget/pace.test.mjs
   .github/actions/resolve-config/live-config.test.mjs
@@ -135,6 +132,16 @@ LEFT_OUT=(
   .github/scripts/pr-unblock/declare-test-scope.test.mjs
   .github/scripts/pr-unblock/test-scope.test.mjs
   .github/scripts/work-resolve-issue/write-issue.test.mjs
+)
+
+LEFT_OUT=(
+  .github/scripts/pr-verify/probe
+  plugins/ai-slop/skills/audit/scripts/generated-docs-regions.test.sh
+  plugins/work-items/skills/work/unattended-callers.test.mjs
+  plugins/work-items/skills/work/unattended-callers.test.sh
+  "${TESTS_OF_UPSTREAM_WORKFLOWS[@]}"
+  "${TESTS_OF_UPSTREAM_CONFIG[@]}"
+  "${TESTS_OF_LANES_NOT_RUN_HERE[@]}"
 )
 
 ADAPTED=(
