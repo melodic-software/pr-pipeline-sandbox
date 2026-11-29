@@ -50,14 +50,6 @@ SYNCED=(
   .github/scripts/pr-review-main/write-verdict.mjs
   .github/scripts/recurring-schedule/file-due.mjs
   .github/source-control-settings.json
-  .github/workflows/pr-dispatch-feedback.yml
-  .github/workflows/pr-merge.yml
-  .github/workflows/pr-run-activity-read.yml
-  .github/workflows/pr-run-activity-write.yml
-  .github/workflows/pr-unblock-dispatch.yml
-  .github/workflows/pr-unblock.yml
-  .github/workflows/pr-verify.yml
-  .github/workflows/work-resolve-issue.yml
   docs/conventions/pr-pipeline/examples
   docs/conventions/pr-pipeline/pr-pipeline.schema.json
   .github/requirements-ci.txt
@@ -147,6 +139,17 @@ LEFT_OUT=(
   "${TESTS_OF_LANES_NOT_RUN_HERE[@]}"
 )
 
+SYNCED_AT_NEXT_FULL_RESYNC=(
+  .github/workflows/pr-dispatch-feedback.yml
+  .github/workflows/pr-merge.yml
+  .github/workflows/pr-run-activity-read.yml
+  .github/workflows/pr-run-activity-write.yml
+  .github/workflows/pr-unblock-dispatch.yml
+  .github/workflows/pr-unblock.yml
+  .github/workflows/pr-verify.yml
+  .github/workflows/work-resolve-issue.yml
+)
+
 ADAPTED=(
   # review-dependency, apply-dependency-verdict, fix-ci and apply-ci-fix are
   # main's, unchanged; resolve-issue takes main's labels and holds but keeps
@@ -156,6 +159,7 @@ ADAPTED=(
   # automations role: sync them with the dispatcher, which sends that input.
   .github/workflows/pr-refine.yml
   .github/lane-keys/scan-carrier.pub
+  "${SYNCED_AT_NEXT_FULL_RESYNC[@]}"
 )
 
 PINNED=()
