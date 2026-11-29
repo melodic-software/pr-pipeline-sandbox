@@ -174,7 +174,11 @@ The poll keeps its 90s cadence: readiness needs every check terminal, the curren
    shows. The re-arm's snapshot run adds `--snapshot <file>` and the re-armed watch
    `--baseline <file>`. Its contract:
 
-   - Polls every `--interval` seconds and exits 0 with `PR #<N> <state> — watch complete` once the PR is
+   - Attaches a persistent `gh event listen` stream on the PR before its initial poll for immediate
+     wakeups (coalescing bursts into one conditional poll pass and running a `--safety-interval`
+     safety poll, default 600s), and falls back transparently to `--interval` polling (default 90s)
+     when the event stream is unavailable, exits, or is disabled (`--no-events` or
+     `MONITOR_POLL_EVENTS=0`). Exits 0 with `PR #<N> <state> — watch complete` once the PR is
      merged or closed.
    - Exits 2 with a `RATE-LIMITED` line on a rate-limit error. Re-arm only after the wait the
      [API budget](../../../reference/providers/github/README.md#api-budget) sets.
@@ -184,10 +188,11 @@ The poll keeps its 90s cadence: readiness needs every check terminal, the curren
    - Emits a `COMMENT`, `INLINE-COMMENT` or `REVIEW` line for each new item on all three review
      surfaces (issue-level comments, inline review comments, review bodies), and advances its
      watermark only when every fetch succeeded, so a transient failure never skips a comment.
-   - Every 4th poll (about 4 minutes) runs the Gate 7 thread read through the plugin's
-     `scripts/source-control-review-threads` and emits `REVIEW-THREADS unresolved=<n>` when
-     the unresolved count, or `THREADS_UNPROVEN`, changes. Resolving a thread moves no check and
-     posts no comment, so the other reads never see it.
+   - Runs the Gate 7 thread read through the plugin's `scripts/source-control-review-threads`
+     immediately on a submitted-review event, on each safety poll, and every 4th poll in fallback
+     mode, emitting `REVIEW-THREADS unresolved=<n>` when the unresolved count, or
+     `THREADS_UNPROVEN`, changes. Resolving a thread moves no check and posts no comment, so the
+     other reads never see it.
    - It records the thread count on its first poll, and the checks as the baseline on the first poll
      whose check read succeeds, unless `--baseline` names a snapshot the script's snapshot run wrote. With one, the
      snapshot is the baseline: the first successful checks read emits a check finished in the live
@@ -508,7 +513,7 @@ After all comments are evaluated and responded to, implement all VALID (fix now)
 2. **Stage all fixes together:** `git add <specific-files>` for each changed file
 3. **Single commit.** One commit addressing all review comments: `fix: address PR review findings`
 4. **Single push:** all fixes go up in one push, triggering one new monitoring cycle. Write any PR body or label change before this push, not after it: a body or label edit re-runs every workflow that triggers on `edited` or `labeled`, beside the push's own run. The one exception is step 6's stale mark, which runs after the push: a push that is refused must not leave a stale line on media that still show the head
-5. **Keep the body on the current head.** With `pr_body_refresh` on (SKILL.md "PR body refresh"), when the push makes a body section stale (what changed, the verification section, its `Left out:` line), read the body, rewrite only those sections, and post it with `gh pr edit <pr> --body-file <file>` just before the step 4 push, never as a comment. Keep every other line as it is: the linkage line, the reviewer-media block from `<!-- reviewer-media:start -->` through `<!-- reviewer-media:end -->` (only the [`media` action](media.md) writes between those markers), `Hold:` and `Draft:` lines, `## Follow-ups`, the attribution footer and any `Merge-Risk:` line. Save the body you read and run `bash "<skill-dir>/scripts/check-gate-lines.sh" <current-file> <file>`; on any exit but 0, post nothing and report the lines it names, since a gate reads them. Rerun the §2.4.2 gates of [create.md](create.md) on the file, and apply its "Preview the body" rule. The evidence comment keeps its own update-in-place rule ([evidence.md](evidence.md))
+5. **Keep the body on the current head.** With `pr_body_refresh` on (SKILL.md "PR body refresh"), when the push makes a body section stale (what changed, the verification section, its `Left out:` line), read the body, rewrite only those sections, and post it with `gh pr edit <pr> --body-file <file>` just before the step 4 push, never as a comment. Keep every other line as it is: the linkage line, the reviewer-media block from `<!-- reviewer-media:start -->` through `<!-- reviewer-media:end -->` (only the [`media` action](media.md) writes between those markers), `Draft:` lines, `## Follow-ups`, the attribution footer and any `Merge-Risk:` line. Save the body you read and run `bash "<skill-dir>/scripts/check-gate-lines.sh" <current-file> <file>`; on any exit but 0, post nothing and report the lines it names, since a gate reads them. Rerun the §2.4.2 gates of [create.md](create.md) on the file, and apply its "Preview the body" rule. The evidence comment keeps its own update-in-place rule ([evidence.md](evidence.md))
 6. **Mark stale reviewer media.** `push-branch.sh` does this on the operator path. After a lane's push, or one made another way, run `python3 "<skill-dir>/scripts/media.py" stale <pr> --repo <owner>/<repo>`: it edits the body only when its reviewer-media section shows a commit other than the head ([media.md](media.md), "Stale media"), and does nothing on a body with no such section.
 7. **Hand back to reviewer media.** After the stale mark, invoke `/review:reviewer-media <pr> --handoff` when it resolves; its [convention](https://github.com/melodic-software/claude-code-plugins/blob/main/docs/conventions/reviewer-media.md#the-policy) decides whether a push rebuilds the media. It gates nothing.
 

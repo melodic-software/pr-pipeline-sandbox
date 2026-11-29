@@ -3,6 +3,97 @@
 All notable changes to the `work-items` plugin are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this plugin uses semantic versioning.
 
+## [16.5.7] - 2026-11-29
+
+### Changed
+
+- The convention-home reader no longer starts a subshell per line of `AGENTS.md` or `CLAUDE.md`, so resolving the home takes a fraction of the time on Windows. Its output and exit codes are unchanged.
+
+## [16.5.6] - 2026-11-29
+
+### Changed
+
+- Reformatted with the pinned shfmt and Ruff; no behavior change.
+
+## [16.5.5] - 2026-11-28
+
+### Changed
+
+- Reformatted with the pinned shfmt and Ruff; no behavior change.
+
+## [16.5.4] - 2026-11-28
+
+### Fixed
+
+- Shared `prerequisites.mjs` synced where this plugin carries it: on Windows, a `system-lib` probe and a `python-pkg` import check now run the PATHEXT launcher (for example `firecrawl.cmd`) instead of the extensionless shell shim beside it, which reported an authenticated `firecrawl` as missing. No other change to this plugin.
+
+- `/work-items:triage --ci` reads optional `split_parent` from `issue.json` so size-split children are triaged with their verified parent context in view without folding sibling items into the child.
+
+## [16.5.3] - 2026-11-28
+
+### Changed
+
+- Reformatted with the pinned shfmt; no behavior change.
+
+## [16.5.2] - 2026-11-28
+
+### Changed
+
+- References to the standards concern file name `docs/conventions/standards.yaml` (standards contract 2.0.0), in place of `.claude/standards.yaml`.
+
+## [16.5.1] - 2026-11-28
+
+### Changed
+
+- Replaced restated `EnterWorktree`, `${user_config.…}` placeholder, and bare `2.1.285` probe details in `/work-items:work-loop` with live section-anchored Claude Code docs pointers and the `#4598` probe reference.
+
+- Backfilled 20-query invocation probe `plugins/work-items/probes/measure-delivery.json` and trimmed frontmatter `description` fields across all 12 `work-items` skills to cut ambient listing budget by 2,550 chars (`6,433 -> 3,883`, `-39.6%`; `attend-queue` `587 -> 341`, `decompose` `485 -> 343`, `measure-delivery` `430 -> 336`, `morning-brief` `680 -> 343`, `onboard-adapter` `494 -> 349`, `scan-todos` `405 -> 329`, `setup` `1,000 -> 138`, `ship` `457 -> 344`, `track` `474 -> 348`, `triage` `520 -> 336`, `work-loop` `480 -> 346`, `work` `421 -> 330`) while keeping `disable-model-invocation: true` trigger-free on `setup` and preserving read-only, never-merge, and safety boundaries.
+
+## [16.5.0] - 2026-11-28
+
+### Added
+
+- `work-item-tracker` and `/work-items:morning-brief` add phase-2 dual-write and dual-read support for native GitHub Issue Statuses (`set-native-status` verb, best-effort `create-item`, `claim`, and `done` transitions, `native_status` on `get-item` and `list-items`, and REST `Native statuses (open)` counts in `morning-brief`), degrading cleanly when un-enrolled or `null` while keeping `Work status` and trusted-actor verification untouched.
+
+## [16.4.1] - 2026-11-28
+
+### Changed
+
+- `/work-items:work` and `/work-items:ship run` pass `create --pushed --hold` as a flag when `merge-hold.sh` reports a hold, so the pull request opens with the `do-not-merge` label; `merge-hold.sh` exit 0 prints nothing.
+- `/work-items:work` no longer lists a hold among the `ready` refusals that leave a pull request a draft: the only hold-related draft is a `do-not-merge` label that failed to set at create.
+
+## [16.4.0] - 2026-11-28
+
+### Added
+
+- Adopt the shared rendered-views token layer (`reference/html-tokens.css`), chrome theme toggle, comment box, and branding overrides (palette, type stacks, logo slot, and `branding` `userConfig` option) in the morning-brief and triage-board HTML views.
+
+## [16.3.2] - 2026-11-28
+
+### Changed
+
+- Comments outside the necessary posture are removed from this plugin's shared library copies, synced from their canonical sources; no behavior change.
+
+- Shared `view-settings.mjs` and `view-registry.mjs` synced where this plugin carries them (ADR 0133 `branding` resolver, schema, validation, asset embedding and WCAG 2.1 contrast floor; #19213, #19214); no other change to this plugin.
+
+## [16.3.1] - 2026-11-27
+
+### Fixed
+
+- Exclude validated `<style>` bodies without raw `<` from the HTML text escaping scan in shared `html-escape.mjs` and `view-builder.mjs` so quoted CSS font stacks, attribute selectors and child combinators pass validation.
+
+## [16.3.0] - 2026-11-27
+
+### Added
+
+- work-item tracker: add feature-detected GitHub Issue Artifacts (`put-artifact`, `list-artifacts`, `get-artifact`) and symmetric `"Relates to"` (`link-relates`, `unlink-relates`, `list-relates`) verbs with graceful exit `6` fallback when unavailable, plus concise artifact/link guidance in `publish-plan`, `edit`, `work`, and `decompose` (Refs #19449).
+
+## [16.2.7] - 2026-11-27
+
+### Changed
+
+- `triage` cost-decision wording requires a `verbatim:` owner quote without requiring a central owner-decisions row link.
+
 ## [16.2.6] - 2026-11-27
 
 ### Fixed

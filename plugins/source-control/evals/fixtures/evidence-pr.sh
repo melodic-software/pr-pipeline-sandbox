@@ -18,7 +18,10 @@ for flag in "${@:2}"; do
   case "$flag" in
     --record-fields) record=1 ;;
     --e2e) e2e=1 ;;
-    *) echo "evidence-pr.sh: unknown argument $flag" >&2; exit 2 ;;
+    *)
+      echo "evidence-pr.sh: unknown argument $flag" >&2
+      exit 2
+      ;;
   esac
 done
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -55,7 +58,6 @@ done
 jq -n --arg body "## Summary"$'\n\n'"Show the cart total in currency."$'\n\n'"## Acceptance criteria"$'\n\n'"$criteria" \
   '{body: $body}' >"$forge/pr-overlay.json"
 
-# One evidence file per side: one entry point and one screenshot per interaction.
 for side in base head; do
   dir="evidence/$side"
   mkdir -p "$dir"

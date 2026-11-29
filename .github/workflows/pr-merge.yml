@@ -85,7 +85,7 @@ jobs:
 
       - name: Check the kill switch
         id: kill
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
@@ -146,6 +146,7 @@ jobs:
         if: steps.mode.outputs.live == 'true'
         env:
           MAIN_TIP_SHA: ${{ steps.tip.outputs.sha }}
+          BABYSIT_CONFIG_CHECKOUT: ${{ github.workspace }}/.base
           GH_TOKEN: ${{ github.token }}
           BABYSIT_POSTMERGE_LANE_RECORDS: ${{ runner.temp }}/lane-records.json
           BABYSIT_POSTMERGE_ATTEMPTS: ${{ runner.temp }}/post-merge-attempts.json
@@ -763,7 +764,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
 
@@ -853,7 +854,7 @@ jobs:
 
       - name: Check the kill switch
         id: kill
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
@@ -892,7 +893,7 @@ jobs:
         if: steps.who.outputs.proceed == 'true' && steps.superseded.outputs.superseded != 'true'
         env:
           API_BUDGET_TOKEN: github-token
-        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           lane: pr-merge
           activity: merge-pr
@@ -941,7 +942,7 @@ jobs:
       - name: Request the lane token
         id: lane-token
         if: steps.config.outcome == 'success' && steps.config.outputs.applies == 'true'
-        uses: ./.base/.github/actions/request-lane-token # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/request-lane-token # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           broker-url: ${{ vars.LANES_BROKER_URL }}
           audience: ${{ vars.LANES_BROKER_AUDIENCE }}
@@ -1189,6 +1190,7 @@ jobs:
         if: steps.lane-token.outputs.token != '' && steps.candidates.outputs.listed == 'true'
         env:
           MAIN_TIP_SHA: ${{ steps.tip.outputs.sha }}
+          BABYSIT_CONFIG_CHECKOUT: ${{ github.workspace }}/.base
           GH_TOKEN: ${{ github.token }}
           API_BUDGET_TOKEN: github-token
           BABYSIT_POSTMERGE_LANE_RECORDS: ${{ runner.temp }}/lane-records.json
@@ -1818,7 +1820,7 @@ jobs:
         if: always() && needs.dispatch-post-merge-runs.outputs.rate-limited == ''
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: lanes-app github-token
 
@@ -1938,7 +1940,7 @@ jobs:
 
       - name: Check the kill switch
         id: kill
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
@@ -1981,7 +1983,7 @@ jobs:
         env:
           API_BUDGET_TOKEN: github-token
           API_BUDGET_SCRIPT: resolve-config
-        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           lane: pr-merge
           activity: enable-auto-merge
@@ -1992,7 +1994,7 @@ jobs:
       - name: Request the lane token
         id: lane-token
         if: steps.config.outcome == 'success'
-        uses: ./.base/.github/actions/request-lane-token # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/request-lane-token # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           broker-url: ${{ vars.LANES_BROKER_URL }}
           audience: ${{ vars.LANES_BROKER_AUDIENCE }}
@@ -2356,7 +2358,7 @@ jobs:
         if: always() && needs.dispatch-post-merge-runs.outputs.rate-limited == ''
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: lanes-app github-token
 
@@ -2478,7 +2480,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
 
@@ -2518,6 +2520,9 @@ jobs:
           sparse-checkout: |
             /.github/actions/log-api-budget/
             /lib/publish-gate.mjs
+            /.github/scripts/pr-merge/cancel-orphaned-runs.mjs
+            /.github/scripts/lib/github-client.mjs
+            /.node-version
           sparse-checkout-cone-mode: false
 
       - name: Read main's full-run cover
@@ -2672,11 +2677,29 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Set up Node
+        id: node
+        if: ${{ !cancelled() && steps.tip.outputs.sha != '' }}
+        continue-on-error: true
+        uses: melodic-software/ci-workflows/.github/actions/setup-pinned-node@main
+        with:
+          node-version-file: .base/.node-version
+
+      - name: Cancel merge_group runs whose queue group is gone
+        if: >-
+          !cancelled() && steps.node.outcome == 'success'
+          && steps.cover.outputs.rate-limited != 'true' && steps.dispatch.outputs.rate-limited != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .base/.github/scripts/pr-merge/cancel-orphaned-runs.mjs
+
       - name: Log the API budget at the end
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
 
@@ -2730,6 +2753,10 @@ jobs:
         run: |
           set -euo pipefail
           { . .base/.github/actions/log-api-budget/api-budget.bash 2>/dev/null && api_budget_wrap_gh github-token; } || true
+          if [[ ! ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]]; then
+            echo "::warning::wake-eval-released: AUTOMATION_LANES_APP_SENDER_ID is unset or invalid; nothing woken (the next scheduled run arms released pull requests)"
+            exit 0
+          fi
           woken=0
           for pr in $RELEASED; do
             if [[ ! $pr =~ ^[1-9][0-9]{0,15}$ ]]; then
@@ -2743,39 +2770,39 @@ jobs:
             # Kept in step with pr-verify.yml's wake-pr-merge: the broker
             # mints for this wake on a lanes App pull request and on a
             # trusted person's (a User whose id is kind "human" on the
-            # trusted-actor list), whose draft or body Hold: line waits for
-            # the sweep. A failed read, an unread list for a User, or no lanes
-            # App id, dispatches anyway.
-            if [[ ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]] &&
-              answer=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
-                --jq '"\(.user.id) \(.user.type) \(.auto_merge != null) \([.labels[].name] | index("do-not-merge") != null) \(.draft) \((.body // "") | test("(^|[\\r\\n])[ \\t]*hold:"; "i"))"') &&
-              read -r id type armed held draft hold <<<"$answer"; then
-              if [ "$id $type" != "$LANES_APP_ID Bot" ]; then
-                person=false
-                if [ "$type" = User ]; then
-                  person=$(jq --argjson id "$id" 'any(.actors[]; .kind == "human" and .id == $id)' "$TRUSTED_ACTORS_PATH" 2>/dev/null) || person=unread
-                fi
-                if [ "$person" != true ] && [ "$person" != unread ]; then
-                  echo "::notice title=eval-release wake::pr=$pr not a lanes App or trusted person pull request; nothing woken"
-                  continue
-                fi
+            # trusted-actor list), whose draft waits for the sweep.
+            if ! answer=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
+              --jq '"\(.user.id) \(.user.type) \(.auto_merge != null) \([.labels[].name] | index("do-not-merge") != null) \(.draft)"') ||
+              ! read -r id type armed held draft <<<"$answer" ||
+              [ -z "${id:-}" ] || [ -z "${type:-}" ]; then
+              echo "::warning::wake-eval-released: pr=$pr pull request could not be read; nothing woken (the next scheduled run arms it)"
+              continue
+            fi
+            if [ "$id $type" != "$LANES_APP_ID Bot" ]; then
+              person=false
+              if [ "$type" = User ]; then
+                person=$(jq --argjson id "$id" 'any(.actors[]; .kind == "human" and .id == $id)' "$TRUSTED_ACTORS_PATH" 2>/dev/null) || person=unread
               fi
-              if [ "$armed" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr already armed; nothing woken"
+              if [ "$person" = unread ]; then
+                echo "::warning::wake-eval-released: pr=$pr trusted-actor list could not be read; nothing woken (the next scheduled run arms it)"
                 continue
               fi
-              if [ "$held" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr held (do-not-merge); nothing woken"
+              if [ "$person" != true ]; then
+                echo "::notice title=eval-release wake::pr=$pr not a lanes App or trusted person pull request; nothing woken"
                 continue
               fi
-              if [ "$type" = User ] && [ "$draft" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr a draft; nothing woken"
-                continue
-              fi
-              if [ "$type" = User ] && [ "$hold" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr held (body Hold: line); nothing woken"
-                continue
-              fi
+            fi
+            if [ "$armed" = true ]; then
+              echo "::notice title=eval-release wake::pr=$pr already armed; nothing woken"
+              continue
+            fi
+            if [ "$held" = true ]; then
+              echo "::notice title=eval-release wake::pr=$pr held (do-not-merge); nothing woken"
+              continue
+            fi
+            if [ "$type" = User ] && [ "$draft" = true ]; then
+              echo "::notice title=eval-release wake::pr=$pr a draft; nothing woken"
+              continue
             fi
             woken=$((woken + 1))
             if gh workflow run pr-merge.yml -R "$GITHUB_REPOSITORY" --ref main -f pr="$pr"; then
@@ -2789,7 +2816,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
 
@@ -2848,6 +2875,6 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token

@@ -15,10 +15,13 @@ SYNCED=(
   .github/actions/log-api-budget
   .github/actions/open-lane-output
   .github/actions/report-check-run
+  .github/actions/report-pr-unblock-not-run
   .github/actions/request-lane-token
   .github/actions/resolve-config
   .github/actions/seal-lane-output
+  .github/actions/select-pr-unblock-activity
   .github/actions/select-trusted-text
+  .github/actions/setup-maintenance-write
   .github/actions/setup-runner-isolation
   .github/actions/upload-fail-index
   .github/artifact-retention.json
@@ -28,6 +31,7 @@ SYNCED=(
   .github/scripts/merge-base
   .github/scripts/plugin-eval/eval-handoff.mjs
   .github/scripts/pr-merge
+  .github/scripts/pr-run-activity-read/report-pr-head.sh
   .github/scripts/pr-unblock
   .github/scripts/pr-verify
   .github/scripts/read-patch
@@ -51,6 +55,10 @@ SYNCED=(
   .github/workflows/pr-run-activity-read.yml
   .github/workflows/pr-run-activity-write.yml
   .github/workflows/pr-unblock-dispatch.yml
+  .github/workflows/pr-unblock-handoff.yml
+  .github/workflows/pr-unblock-not-run.yml
+  .github/workflows/pr-unblock-select.yml
+  .github/workflows/pr-unblock-subscription-handoff.yml
   .github/workflows/pr-unblock.yml
   .github/workflows/pr-verify.yml
   .github/workflows/work-resolve-issue.yml

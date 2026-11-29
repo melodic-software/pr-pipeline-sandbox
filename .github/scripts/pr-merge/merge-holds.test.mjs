@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import * as holdsModule from "./merge-holds.mjs";
-import { BODY_WRITERS_QUERY, CARRY_REFUSES, COMMENT_EDITED_QUERY, approvalCarry, ungatedSince, HOLD_PATH_CLASSES, HOLD_PATH_FLOOR, PULL_OPENED_QUERY, REVIEW_FLOOR, baseMergeCarry, baseMergesOnly, changeOf, mergedParents, costDecision, costHold, costNotices, decidedHead, decisionGaps, evidenceHold, fromRest, holds, laneChange, laneChangeIn, linkHold, main, passRefusalOf, pathHold, PIN_RE, pinHold, sameNetChange, unranHead, withPinEdit, diffFiles, needsDiff, DIFF, wholeCompare } from "./merge-holds.mjs";
+import { CARRY_REFUSES, COMMENT_EDITED_QUERY, approvalCarry, ungatedSince, HOLD_PATH_CLASSES, HOLD_PATH_FLOOR, PULL_OPENED_QUERY, REVIEW_FLOOR, baseMergeCarry, baseMergesOnly, changeOf, mergedParents, costDecision, costHold, costNotices, decidedHead, decisionGaps, evidenceHold, fromRest, holds, laneChange, laneChangeIn, linkHold, main, passRefusalOf, pathHold, PIN_RE, pinHold, sameNetChange, unranHead, withPinEdit, diffFiles, needsDiff, DIFF, wholeCompare } from "./merge-holds.mjs";
 import { tempDir } from "../../../lib/test-tmp.mjs";
 import { chain, DIFF_TEXT, LISTED, modifiedAs, PAGE_TWO } from "./capped-compare.fixture.mjs";
 
@@ -333,11 +334,11 @@ test("decisionGaps reads outside HTML comments and names each gap once", () => {
 });
 
 test("the cost hold's reason names what the linked decision comment lacks", () => {
-  const [reason] = holds("", [], ["infra/main.tf"], [], [], null, true, true, ["a verbatim quote"]);
+  const [reason] = holds(["infra/main.tf"], [], [], null, true, ["a verbatim quote"]);
   assert.match(reason, /the owner's words quoted verbatim/);
   assert.match(reason, /the linked decision comment lacks a verbatim quote$/);
-  assert.doesNotMatch(holds("", [], ["infra/main.tf"], [], [], null)[0], /lacks/);
-  assert.deepEqual(holds("", [], ["infra/main.tf"], [], [], LINK), []);
+  assert.doesNotMatch(holds(["infra/main.tf"], [], [], null)[0], /lacks/);
+  assert.deepEqual(holds(["infra/main.tf"], [], [], LINK), []);
 });
 
 test("costHold holds a cost path, case-folded, until a decision", () => {
@@ -350,7 +351,7 @@ test("costHold holds a cost path, case-folded, until a decision", () => {
 });
 
 const BASELINE = "docs/upstream/claude-code-native-surfaces.min.json";
-function ci(files, { reviews = [], body = "Closes #40", options, denied = [], writers = "fail", head = HEAD, queue, pull, baselineFile = BASELINE } = {}) {
+function ci(files, { reviews = [], body = "Closes #40", options, denied = [], head = HEAD, queue, pull, baselineFile = BASELINE } = {}) {
   const dir = tempDir("merge-holds-");
   const env = pull === undefined ? {} : { BABYSIT_VERIFY_PULL: join(dir, "pull"), LANES_APP_ID: "9", ...(baselineFile === null ? {} : { BASELINE_FILE: baselineFile }) };
   if (pull !== undefined) {
@@ -372,17 +373,7 @@ function ci(files, { reviews = [], body = "Closes #40", options, denied = [], wr
       argv.push(join(dir, "evidence"));
     }
   }
-  const { github: decisions } = world(options);
-  const github = async (method, path, data) => {
-    if (data?.query !== BODY_WRITERS_QUERY) {
-      return decisions(method, path, data);
-    }
-    assert.deepEqual(data.variables, { owner: "owner", name: "repo", number: 99 });
-    if (writers === "fail") {
-      throw new Error("unreadable");
-    }
-    return { data: { repository: { pullRequest: writers } } };
-  };
+  const { github } = world(options);
   const lines = [];
   const log = console.log;
   console.log = (line) => lines.push(line);
@@ -416,6 +407,7 @@ const FLOOR_FILES = [
   ".github/scripts/pr-merge/enable-auto-merge.mjs",
   ".github/scripts/pr-merge/superseded.mjs",
   ".github/scripts/pr-merge/clear-escalations.mjs",
+  ".github/scripts/pr-merge/verifier.mjs",
   ".github/scripts/pr-merge/gate-check.mjs",
   ".github/scripts/pr-merge/who.mjs",
   ".github/scripts/pr-merge/rate-stop.bash",
@@ -507,7 +499,7 @@ test("ci-status holds no other trusted path or manifest change, only a configure
   ]) {
     const passed = await ci([{ filename: path, status: "modified" }]);
     assert.equal(passed.code, 0, `${path}: ${passed.out}`);
-    assert.match(passed.out, /no member veto and no hold path\./);
+    assert.match(passed.out, /no hold path\./);
   }
   const held = await ci([{ filename: "docs/held.md", status: "modified" }], { denied: ["docs/held.md"] });
   assert.equal(held.code, 1);
@@ -519,25 +511,19 @@ test("ci-status holds no change to the retired synced trusted-actor list path: t
   for (const change of [{ filename: path, status: "modified" }, { filename: path, status: "added" }, [path, ".github/standards/trusted-actors/old.json", "renamed"]]) {
     const passed = await ci([change]);
     assert.equal(passed.code, 0, passed.out);
-    assert.match(passed.out, /no member veto and no hold path\./);
+    assert.match(passed.out, /no hold path\./);
   }
 });
 
-test("ci-status holds no body hold text, even a person's; a hold path or a member's veto still holds", async () => {
+test("ci-status holds on no body text or member comment; a hold path still holds", async () => {
   const body = "Closes #40\n\nHold: wait for the release.\n\ndo not merge";
-  const person = { __typename: "User" };
-  const written = await ci(["docs/a.md"], { body, writers: { author: person, userContentEdits: { totalCount: 0, nodes: [] } } });
+  const veto = { id: 1, user: { login: "kyle", id: 7, type: "User" }, author_association: "MEMBER", created_at: "2026-10-23T10:00:00Z", body: "Please do not merge this yet." };
+  const written = await ci(["docs/a.md"], { body, reviews: [veto] });
   assert.equal(written.code, 0, written.out);
   assert.match(written.out, /^#99: no member veto and no hold path\.$/m);
-  const pathed = await ci(["docs/held.md"], { body, denied: ["docs/held.md"] });
+  const pathed = await ci(["docs/held.md"], { body, reviews: [veto], denied: ["docs/held.md"] });
   assert.equal(pathed.code, 1, pathed.out);
   assert.match(pathed.out, /it changes docs\/held\.md, a hold path/);
-  assert.doesNotMatch(pathed.out, /its body holds it/);
-  const veto = { id: 1, user: { login: "kyle", id: 7, type: "User" }, author_association: "MEMBER", created_at: "2026-10-23T10:00:00Z", body: "Please do not merge this yet." };
-  const vetoed = await ci(["docs/a.md"], { body, reviews: [veto] });
-  assert.equal(vetoed.code, 1, vetoed.out);
-  assert.match(vetoed.out, /kyle asked not to merge it/);
-  assert.doesNotMatch(vetoed.out, /its body holds it/);
 });
 
 test("ci-status holds a cost path that an approval does not lift, and the owner's decision does", async () => {
@@ -549,7 +535,7 @@ test("ci-status holds a cost path that an approval does not lift, and the owner'
   assert.match(approved.out, /a cost path/);
   const decided = await ci(["infra/main.tf"], { body: `Closes #40\n\n${LINK}` });
   assert.equal(decided.code, 0, decided.out);
-  assert.match(decided.out, /no member veto and no hold path\./);
+  assert.match(decided.out, /no hold path\./);
   assert.equal((await ci(["infra/main.tf"], { body: `Closes #40\n\n${LINK}`, options: { node: { lastEditedAt: "2026-10-22T13:00:00Z" } } })).code, 1);
 });
 
@@ -1208,9 +1194,9 @@ test("in the merge queue, the lanes App's configured baseline file needs no veri
     assert.doesNotMatch(held.out, /changes only docs\/upstream/);
   }
   const veto = { user: { login: "owner-person", id: 5, type: "User" }, body: "do not merge", created_at: "2026-10-23T11:00:00Z", author_association: "OWNER" };
-  const vetoed = await ci([BASELINE], { pull: lanes, reviews: [veto], queue: { verdicts: [], link: { record: null, closing: { totalCount: 0, nodes: [] } }, evidence: report(null) } });
-  assert.equal(vetoed.code, 1, vetoed.out);
-  assert.doesNotMatch(vetoed.out, /no member veto/);
+  const commented = await ci([BASELINE], { pull: lanes, reviews: [veto], queue: { verdicts: [], link: { record: null, closing: { totalCount: 0, nodes: [] } }, evidence: report(null) } });
+  assert.equal(commented.code, 0, commented.out);
+  assert.match(commented.out, /^#99: no member veto and no hold path\.$/m);
 });
 
 test("in the merge queue, a pass the linked issue changed after holds until pr-verify judges the head again", async () => {
@@ -1908,32 +1894,68 @@ test("queueHolds: the kill switch holds only the lanes App's pull request, until
   assert.deepEqual(holdsModule.queueHolds({ pull: queuedPull(app), lanes: { appId: "", disabled: "true" } }), [], "no app id");
 });
 
+const QUEUED_PIN = JSON.parse(readFileSync(new URL("./fixtures/queued-pin-hold.json", import.meta.url), "utf8"));
+const editAnswer = (calls, answer = QUEUED_PIN.person.edited) => async (method, path, body) => {
+  calls.push([method, path, body.query, body.variables.id]);
+  if (answer instanceof Error) throw answer;
+  return answer;
+};
+const PINNED_TEXT = "the head the lanes App pinned when it armed auto-merge, so the arm's checks never judged this head";
+
+test("queuedPinHold: the lanes App's pull request queued past its pin holds with ci-status's #19830 text", async () => {
+  const { pull, comments } = QUEUED_PIN.lanes;
+  const calls = [];
+  const held = await holdsModule.queuedPinHold({ pull, comments: comments.slice(0, 1), reviews: [], appId: String(QUEUED_PIN.appId) }, editAnswer(calls));
+  assert.ok(held?.startsWith(`#19830: its head is not c3db96d8be179bed4d690f5fac1de8951755f650, ${PINNED_TEXT}; `), held);
+  assert.deepEqual(calls, [["POST", "/graphql", COMMENT_EDITED_QUERY, "IC_kwDOTCGFQM8AAAABr9LvWQ"]]);
+  assert.equal(
+    await holdsModule.queuedPinHold({ pull, comments, reviews: [], appId: String(QUEUED_PIN.appId) }, editAnswer([])),
+    null,
+    "the pin it merged under names its head",
+  );
+});
+
+test("queuedPinHold: a person's pull request the lanes App pinned at another head holds with ci-status's #19855 text", async () => {
+  const { pull, comments, reviews } = QUEUED_PIN.person;
+  const held = await holdsModule.queuedPinHold({ pull, comments, reviews, appId: String(QUEUED_PIN.appId) }, editAnswer([]));
+  assert.ok(held?.startsWith(`#19855: its head is not e83b6b7873b64072614f5c8d2bdc03f96ef33bd6, ${PINNED_TEXT}; `), held);
+  assert.ok(held.endsWith("."), held);
+});
+
+test("queuedPinHold: an unread pin edit time leaves the pin to ci-status", async () => {
+  const { pull, comments, reviews } = QUEUED_PIN.person;
+  const appId = String(QUEUED_PIN.appId);
+  assert.equal(await holdsModule.queuedPinHold({ pull, comments, reviews, appId }, editAnswer([], new Error("HTTP 502"))), null, "a failed read");
+  assert.equal(await holdsModule.queuedPinHold({ pull, comments, reviews, appId }, editAnswer([], { data: { node: null } })), null, "no node");
+});
+
+test("queuedPinHold: any person's approval of the queued head leaves the pin to ci-status's trusted-actor lift", async () => {
+  const { comments, reviews } = QUEUED_PIN.person;
+  const { approval } = QUEUED_PIN;
+  const pull = { ...QUEUED_PIN.person.pull, head: { sha: approval.commit_id } };
+  const appId = String(QUEUED_PIN.appId);
+  assert.ok((await holdsModule.queuedPinHold({ pull, comments, reviews, appId }, editAnswer([])))?.startsWith("#19855: its head is not e83b6b78"), "unapproved, it holds");
+  assert.equal(await holdsModule.queuedPinHold({ pull, comments, reviews: [...reviews, approval], appId }, editAnswer([])), null);
+});
+
+test("queuedPinHold: no reads, no lanes App id, or no pin answer null and read nothing", async () => {
+  const { pull, comments, reviews } = QUEUED_PIN.person;
+  const appId = String(QUEUED_PIN.appId);
+  const calls = [];
+  for (const [name, input] of [
+    ["no comments", { pull, reviews, appId }],
+    ["no reviews", { pull, comments, appId }],
+    ["no app id", { pull, comments, reviews, appId: "" }],
+    ["no pin", { pull, comments: [], reviews, appId }],
+  ]) {
+    assert.equal(await holdsModule.queuedPinHold(input, editAnswer(calls)), null, name);
+  }
+  assert.deepEqual(calls, []);
+});
+
 test("queueHolds: a pull request or label list that does not read throws", () => {
   assert.throws(() => holdsModule.queueHolds({ pull: { number: 7, head: {} } }), /does not read/);
   assert.throws(() => holdsModule.queueHolds({ pull: queuedPull({ labels: null }) }), /labels are not a list/);
-});
-
-test("a member naming the do-not-merge label is no veto; saying not to merge is", () => {
-  const said = (body) => [{ login: "kyle-sexton", isUser: true, association: "OWNER", at: "2026-10-30T01:00:00Z", body }];
-  for (const body of [
-    "Apply the `do-not-merge` label before writing any explanation.",
-    "Removed the do-not-merge label; the hold reason is gone.",
-  ]) {
-    assert.deepEqual(holdsModule.vetoers(said(body)), [], body);
-  }
-  for (const body of [
-    "Do not merge this yet.",
-    "don't merge",
-    "do-not-merge",
-    "do-not-merge: waiting on #10954",
-    "Not ready, do-not-merge until Friday.",
-    "The checks are failing, do-not-merge until they pass.",
-    "`do-not-merge` label please",
-    "Hold on, do-not-merge, I'm still reviewing.",
-    "Every hold stays: ci-status, gitleaks, do-not-merge, cost holds.",
-  ]) {
-    assert.deepEqual(holdsModule.vetoers(said(body)), ["kyle-sexton"], body);
-  }
 });
 
 test("authorSkip judges an author as resolve-pr.mjs and ci-status's queue author checks did", () => {
@@ -1994,4 +2016,49 @@ test("authorSkip judges an author as resolve-pr.mjs and ci-status's queue author
     assert.equal(holdsModule.authorSkip(user, mode, identity, OWNERS), want, JSON.stringify({ user, mode, identity }));
   }
   assert.equal(holdsModule.authorSkip(OWNER, "lane-or-owner", LANE_ID, []), "author-not-lane-or-owner", "an empty list");
+});
+
+test("judgedAuthorHolds holds another judged author's pull request on a FAIL, the repeated-fail cap included", () => {
+  for (const [refusal, want] of [
+    ["verify:fail", true],
+    ["verify:earlier-fail", true],
+    ["verify:repeated-fail", true],
+    ["verify:missing", false],
+    ["verify:spec-changed", false],
+    ["verify:unreadable", false],
+    [null, false],
+    ["", false],
+    ["VERIFY:FAIL", false],
+  ]) {
+    assert.equal(holdsModule.judgedAuthorHolds(refusal), want, String(refusal));
+  }
+});
+
+test("the lifters entry prints pathLifters over a reviews file and the trusted-actor list, and exits non-zero on an unreadable input", () => {
+  const dir = tempDir("merge-holds-lifters-");
+  const file = (name, text) => (writeFileSync(join(dir, name), text), join(dir, name));
+  const row = (id, login, state, commit = HEAD, at = "2026-10-23T11:00:00Z") => JSON.stringify({ user: { id, login, type: "User" }, state, commit_id: commit, submitted_at: at });
+  const actors = file("actors", JSON.stringify({ actors: [{ kind: "human", login: "owner-person", id: 5 }, { kind: "human", login: "a-person", id: 6 }, { kind: "human", login: "late-person", id: 7 }] }));
+  const reviews = file(
+    "reviews",
+    [row(5, "owner-person", "APPROVED"), row(6, "a-person", "APPROVED"), row(7, "late-person", "APPROVED"), row(7, "late-person", "CHANGES_REQUESTED", HEAD, "2026-10-23T12:00:00Z"), row(8, "stranger", "APPROVED"), row(5, "owner-person", "APPROVED", OLD), ""].join("\n"),
+  );
+  const cli = (...args) => spawnSync(process.execPath, [new URL("./merge-holds.mjs", import.meta.url).pathname, "lifters", ...args], { encoding: "utf8" });
+  const lifted = cli(reviews, actors, HEAD);
+  assert.equal(lifted.status, 0, lifted.stderr);
+  assert.equal(lifted.stdout, "a-person, owner-person\n");
+  const none = cli(file("none", ""), actors, HEAD);
+  assert.deepEqual([none.status, none.stdout], [0, "\n"], "no lifter prints an empty line");
+  for (const [label, args] of [
+    ["a missing reviews file", [join(dir, "missing"), actors, HEAD]],
+    ["a reviews line that is not JSON", [file("broken", "{"), actors, HEAD]],
+    ["a missing trusted-actor list", [reviews, join(dir, "missing"), HEAD]],
+    ["a trusted-actor list with no actors", [reviews, file("empty", "{}"), HEAD]],
+    ["a head that is not a SHA", [reviews, actors, "main"]],
+    ["no arguments", []],
+  ]) {
+    const run = cli(...args);
+    assert.notEqual(run.status, 0, label);
+    assert.equal(run.stdout, "", label);
+  }
 });

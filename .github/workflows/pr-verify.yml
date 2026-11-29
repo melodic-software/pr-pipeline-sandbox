@@ -10,7 +10,10 @@ on:
 permissions: {}
 
 concurrency:
-  group: pr-verify-${{ github.event.workflow_run.pull_requests[0].number || 'none' }}-${{ github.event.workflow_run.head_sha }}
+  group: >-
+    ${{ github.event.workflow_run.conclusion == 'cancelled'
+    && format('pr-verify-upstream-cancelled-{0}', github.run_id)
+    || format('pr-verify-{0}-{1}', github.event.workflow_run.pull_requests[0].number || 'none', github.event.workflow_run.head_sha) }}
   cancel-in-progress: false
 
 defaults:
@@ -40,6 +43,8 @@ jobs:
       pr-number: ${{ steps.pr.outputs.pr-number }}
       verdict: ${{ steps.upload-verdict.outcome == 'success' && steps.verdict.outputs.verdict || '' }}
       standards-sha: ${{ steps.standards.outputs.sha }}
+      resolve-reason: ${{ steps.pr.outputs.reason }}
+      judged-verdict: ${{ steps.pr.outputs.judged-verdict }}
     steps:
       - name: Resolve main's tip
         id: tip
@@ -64,7 +69,7 @@ jobs:
 
       - name: Check the kill switch
         id: kill
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
@@ -108,7 +113,7 @@ jobs:
         env:
           API_BUDGET_TOKEN: github-token
           GITHUB_READ_STORE: ${{ runner.temp }}/github-reads
-        uses: ./.base/.github/actions/check-trusted-trigger # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-trusted-trigger # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           standards-path: ${{ steps.standards.outputs.path }}
           triggering-actor: ${{ github.triggering_actor }}
@@ -138,7 +143,7 @@ jobs:
       - name: Check the token budget
         id: defer
         if: steps.gate.outputs.proceed == 'true'
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: "false"
           repo-value: "false"
@@ -168,7 +173,7 @@ jobs:
         if: steps.agree.outcome == 'success'
         env:
           API_BUDGET_TOKEN: github-token
-        uses: ./.base/.github/actions/select-trusted-text # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/select-trusted-text # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           pr-number: ${{ steps.pr.outputs.pr-number }}
           standards-path: ${{ steps.standards.outputs.path }}
@@ -271,7 +276,7 @@ jobs:
         if: steps.agree.outcome == 'success' && steps.credential.outputs.key-skipped != 'true'
         env:
           API_BUDGET_TOKEN: github-token
-        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           model-route: verify-pr
           output-path: ${{ runner.temp }}/pr-verify-models.json
@@ -314,7 +319,7 @@ jobs:
 
       - name: Isolate the runner
         if: steps.agree.outcome == 'success' && steps.credential.outputs.key-skipped != 'true'
-        uses: ./.base/.github/actions/setup-runner-isolation # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/setup-runner-isolation # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           install-subprocess-isolation: true
 
@@ -701,7 +706,7 @@ jobs:
         id: fail-index
         if: >-
           ${{ !cancelled() && steps.verdict.outcome == 'success' && steps.verdict.outputs.verdict == 'fail' }}
-        uses: ./.base/.github/actions/upload-fail-index # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/upload-fail-index # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           names: ${{ steps.verdict.outputs.index-names }}
           path: ${{ runner.temp }}/pr-verify-verdict/fail-index.txt
@@ -797,7 +802,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
 
@@ -831,6 +836,8 @@ jobs:
       next-reason: ${{ steps.next.outputs.next-reason }}
       pr-number: ${{ steps.pr.outputs.pr-number }}
       verdict: ${{ steps.upload-verdict.outcome == 'success' && steps.verdict.outputs.verdict || '' }}
+      resolve-reason: ${{ steps.pr.outputs.reason }}
+      judged-verdict: ${{ steps.pr.outputs.judged-verdict }}
     steps:
       - name: Resolve main's tip
         id: tip
@@ -857,7 +864,7 @@ jobs:
 
       - name: Check the kill switch
         id: kill
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
@@ -903,7 +910,7 @@ jobs:
         env:
           API_BUDGET_TOKEN: github-token
           GITHUB_READ_STORE: ${{ runner.temp }}/github-reads
-        uses: ./.base/.github/actions/check-trusted-trigger # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-trusted-trigger # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           standards-path: ${{ steps.standards.outputs.path }}
           triggering-actor: ${{ github.triggering_actor }}
@@ -938,7 +945,7 @@ jobs:
         if: steps.agree.outcome == 'success' && steps.pr.outputs.carried != 'true'
         env:
           API_BUDGET_TOKEN: github-token
-        uses: ./.base/.github/actions/select-trusted-text # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/select-trusted-text # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           pr-number: ${{ steps.pr.outputs.pr-number }}
           standards-path: ${{ steps.standards.outputs.path }}
@@ -990,7 +997,7 @@ jobs:
         if: steps.agree.outcome == 'success'
         env:
           API_BUDGET_TOKEN: github-token
-        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           model-route: verify-pr
           output-path: ${{ runner.temp }}/pr-verify-models.json
@@ -1013,7 +1020,7 @@ jobs:
 
       - name: Isolate the runner
         if: steps.agree.outcome == 'success'
-        uses: ./.base/.github/actions/setup-runner-isolation # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/setup-runner-isolation # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           install-subprocess-isolation: true
 
@@ -1394,7 +1401,7 @@ jobs:
         id: fail-index
         if: >-
           ${{ !cancelled() && steps.verdict.outcome == 'success' && steps.verdict.outputs.verdict == 'fail' }}
-        uses: ./.base/.github/actions/upload-fail-index # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/upload-fail-index # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           names: ${{ steps.verdict.outputs.index-names }}
           path: ${{ runner.temp }}/pr-verify-verdict/fail-index.txt
@@ -1459,7 +1466,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
 
@@ -1490,6 +1497,8 @@ jobs:
     outputs:
       pr-number: ${{ steps.pr.outputs.pr-number }}
       verdict: ${{ steps.upload-verdict.outcome == 'success' && steps.verdict.outputs.verdict || '' }}
+      resolve-reason: ${{ steps.pr.outputs.reason }}
+      judged-verdict: ${{ steps.pr.outputs.judged-verdict }}
     steps:
       - name: Resolve main's tip
         id: tip
@@ -1516,7 +1525,7 @@ jobs:
 
       - name: Check the kill switch
         id: kill
-        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
@@ -1562,7 +1571,7 @@ jobs:
         env:
           API_BUDGET_TOKEN: github-token
           GITHUB_READ_STORE: ${{ runner.temp }}/github-reads
-        uses: ./.base/.github/actions/check-trusted-trigger # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/check-trusted-trigger # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           standards-path: ${{ steps.standards.outputs.path }}
           triggering-actor: ${{ github.triggering_actor }}
@@ -1597,7 +1606,7 @@ jobs:
         if: steps.agree.outcome == 'success' && steps.pr.outputs.carried != 'true'
         env:
           API_BUDGET_TOKEN: github-token
-        uses: ./.base/.github/actions/select-trusted-text # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/select-trusted-text # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           pr-number: ${{ steps.pr.outputs.pr-number }}
           standards-path: ${{ steps.standards.outputs.path }}
@@ -1649,7 +1658,7 @@ jobs:
         if: steps.agree.outcome == 'success'
         env:
           API_BUDGET_TOKEN: github-token
-        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/resolve-config # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           model-route: verify-pr
           output-path: ${{ runner.temp }}/pr-verify-models.json
@@ -1672,7 +1681,7 @@ jobs:
 
       - name: Isolate the runner
         if: steps.agree.outcome == 'success'
-        uses: ./.base/.github/actions/setup-runner-isolation # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/setup-runner-isolation # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           install-subprocess-isolation: true
 
@@ -2006,7 +2015,7 @@ jobs:
         id: fail-index
         if: >-
           ${{ !cancelled() && steps.verdict.outcome == 'success' && steps.verdict.outputs.verdict == 'fail' }}
-        uses: ./.base/.github/actions/upload-fail-index # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/upload-fail-index # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           names: ${{ steps.verdict.outputs.index-names }}
           path: ${{ runner.temp }}/pr-verify-verdict/fail-index.txt
@@ -2061,7 +2070,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
 
@@ -2137,14 +2146,14 @@ jobs:
           done
           [[ $pr =~ ^[1-9][0-9]{0,15}$ ]] || exit 0
           { echo "pr=$pr"; echo "verdict=$verdict"; } >>"$GITHUB_OUTPUT"
-          # The Hold: test spells a line start as (^|[\r\n]), not ^ with a
-          # multiline flag: gh --jq runs gojq, whose Go regexp anchors and
-          # flags differ from jq's Oniguruma, and this form reads alike in both.
-          if [[ ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]] &&
-            answer=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
-              --jq '"\(.user.id) \(.user.type) \(.auto_merge != null) \([.labels[].name] | index("do-not-merge") != null) \(.draft) \((.body // "") | test("(^|[\\r\\n])[ \\t]*hold:"; "i"))"') &&
+          if [[ ! ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]]; then
+            echo "::warning::wake-pr-merge: AUTOMATION_LANES_APP_SENDER_ID is unset or invalid; skipping PR read"
+          elif answer=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
+            --jq '"\(.user.id) \(.user.type) \(.auto_merge != null) \([.labels[].name] | index("do-not-merge") != null) \(.draft)"') &&
             read -r _ type _ <<<"$answer"; then
             { echo "answer=$answer"; echo "type=$type"; } >>"$GITHUB_OUTPUT"
+          else
+            echo "::warning::wake-pr-merge: could not read pull request #$pr; nothing will be woken"
           fi
       - name: Download standards
         id: standards
@@ -2179,37 +2188,40 @@ jobs:
           # a pr-merge run the broker would refuse. One already armed or held
           # by do-not-merge needs no wake: the scheduled sweep runs the same
           # decision on it, disarms included, and ci-status holds do-not-merge
-          # in the merge queue. A person's draft or body Hold: line also
-          # waits for the sweep. A failed read, or no lanes App id, dispatches
-          # anyway: pr-merge decides all of this itself.
-          if [[ ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]] && [ -n "${ANSWER:-}" ] &&
-            read -r id type armed held draft hold <<<"$ANSWER"; then
-            if [ "$id $type" != "$LANES_APP_ID Bot" ]; then
-              person=false
-              if [ "$type" = User ]; then
-                person=$(jq --argjson id "$id" 'any(.actors[]; .kind == "human" and .id == $id)' "$TRUSTED_ACTORS_PATH" 2>/dev/null) || person=unread
-              fi
-              if [ "$person" != true ] && [ "$person" != unread ]; then
-                echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict not a lanes App or trusted person pull request; nothing woken"
-                exit 0
-              fi
+          # in the merge queue. A person's draft also waits for the sweep.
+          if [[ ! ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]]; then
+            echo "::warning::wake-pr-merge: pr=$pr verdict=$verdict AUTOMATION_LANES_APP_SENDER_ID is unset or invalid; nothing woken (the next scheduled run arms it)"
+            exit 0
+          fi
+          if [ -z "${ANSWER:-}" ] || ! read -r id type armed held draft <<<"$ANSWER" || [ -z "${id:-}" ] || [ -z "${type:-}" ]; then
+            echo "::warning::wake-pr-merge: pr=$pr verdict=$verdict pull request could not be read; nothing woken (the next scheduled run arms it)"
+            exit 0
+          fi
+          if [ "$id $type" != "$LANES_APP_ID Bot" ]; then
+            person=false
+            if [ "$type" = User ]; then
+              person=$(jq --argjson id "$id" 'any(.actors[]; .kind == "human" and .id == $id)' "$TRUSTED_ACTORS_PATH" 2>/dev/null) || person=unread
             fi
-            if [ "$armed" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict already armed; nothing woken"
+            if [ "$person" = unread ]; then
+              echo "::warning::wake-pr-merge: pr=$pr verdict=$verdict trusted-actor list could not be read; nothing woken (the next scheduled run arms it)"
               exit 0
             fi
-            if [ "$held" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict held (do-not-merge); nothing woken"
+            if [ "$person" != true ]; then
+              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict not a lanes App or trusted person pull request; nothing woken"
               exit 0
             fi
-            if [ "$type" = User ] && [ "$draft" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict a draft; nothing woken"
-              exit 0
-            fi
-            if [ "$type" = User ] && [ "$hold" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict held (body Hold: line); nothing woken"
-              exit 0
-            fi
+          fi
+          if [ "$armed" = true ]; then
+            echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict already armed; nothing woken"
+            exit 0
+          fi
+          if [ "$held" = true ]; then
+            echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict held (do-not-merge); nothing woken"
+            exit 0
+          fi
+          if [ "$type" = User ] && [ "$draft" = true ]; then
+            echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict a draft; nothing woken"
+            exit 0
           fi
           if gh workflow run pr-merge.yml -R "$GITHUB_REPOSITORY" --ref main -f pr="$pr"; then
             echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict pr-merge dispatched"
@@ -2221,6 +2233,168 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 1
-        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository]
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
+        with:
+          tokens: github-token
+
+  report-status:
+    name: Report Verdict Status
+    needs: [check-intent, check-intent-subscription, check-intent-fallback]
+    if: >-
+      !cancelled()
+      && github.ref == 'refs/heads/main'
+      && (needs.check-intent.outputs.verdict != ''
+      || needs.check-intent-subscription.outputs.verdict != ''
+      || needs.check-intent-fallback.outputs.verdict != ''
+      || needs.check-intent.outputs.resolve-reason != ''
+      || needs.check-intent-subscription.outputs.resolve-reason != ''
+      || needs.check-intent-fallback.outputs.resolve-reason != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+      contents: read
+      pull-requests: read
+    env:
+      API_BUDGET_TOKEN: github-token
+    steps:
+      - name: Resolve main's tip
+        id: tip
+        continue-on-error: true
+        uses: melodic-software/ci-workflows/.github/actions/resolve-branch-tip@main
+        with:
+          branch: main
+      - name: Check out the api-budget library and the lift rule
+        if: steps.tip.outputs.sha != ''
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.tip.outputs.sha }}
+          path: .base
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/actions/log-api-budget/
+            /.github/scripts/pr-merge/merge-holds.mjs
+            /.node-version
+          sparse-checkout-cone-mode: false
+
+      - name: Download standards
+        id: standards
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: melodic-software/ci-workflows/.github/actions/download-standards@main
+
+      - name: Set up Node
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: melodic-software/ci-workflows/.github/actions/setup-pinned-node@main
+        with:
+          node-version-file: .base/.node-version
+
+      - name: Post the pr-verify status on the head
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          KEY_VERDICT: ${{ needs.check-intent.outputs.verdict }}
+          SUB_VERDICT: ${{ needs.check-intent-subscription.outputs.verdict }}
+          FB_VERDICT: ${{ needs.check-intent-fallback.outputs.verdict }}
+          KEY_REASON: ${{ needs.check-intent.outputs.resolve-reason }}
+          SUB_REASON: ${{ needs.check-intent-subscription.outputs.resolve-reason }}
+          FB_REASON: ${{ needs.check-intent-fallback.outputs.resolve-reason }}
+          KEY_JUDGED: ${{ needs.check-intent.outputs.judged-verdict }}
+          SUB_JUDGED: ${{ needs.check-intent-subscription.outputs.judged-verdict }}
+          FB_JUDGED: ${{ needs.check-intent-fallback.outputs.judged-verdict }}
+          KEY_PR: ${{ needs.check-intent.outputs.pr-number }}
+          SUB_PR: ${{ needs.check-intent-subscription.outputs.pr-number }}
+          FB_PR: ${{ needs.check-intent-fallback.outputs.pr-number }}
+          TRUSTED_ACTORS: ${{ steps.standards.outputs.path }}/components/trusted-actors/trusted-actors.json
+        run: |
+          set -euo pipefail
+          { . .base/.github/actions/log-api-budget/api-budget.bash 2>/dev/null && api_budget_wrap_gh github-token; } || true
+          if [[ ! ${HEAD_SHA:-} =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::report-status: the upstream run's head '${HEAD_SHA:-}' is not a commit SHA; no pr-verify status posted"
+            exit 1
+          fi
+          # The trusted people whose latest review of the head approves it, for pull request $1 (merge-holds.mjs pathLifters).
+          lifters() {
+            [[ $1 =~ ^[1-9][0-9]{0,15}$ ]] &&
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$1/reviews?per_page=100" --paginate --jq '.[] | @json' >"$RUNNER_TEMP/reviews.jsonl" &&
+              node .base/.github/scripts/pr-merge/merge-holds.mjs lifters "$RUNNER_TEMP/reviews.jsonl" "$TRUSTED_ACTORS" "$HEAD_SHA"
+          }
+          # Sets the status for verdict $1 of pull request $2: a FAIL stands unless a trusted approval of the head lifts it.
+          judge() {
+            case $1 in
+            pass | pass-notes) state=success description="pr-verify ${1^^} on this head" ;;
+            fail)
+              state=failure description="pr-verify FAIL on this head" failed_pr=$2
+              if ! approvers=$(lifters "$2"); then
+                echo "::warning title=pr-verify status::the reviews of pull request '$2' or the trusted-actor list could not be read; the FAIL stands"
+              elif [ -n "$approvers" ]; then
+                state=success description="pr-verify FAIL lifted: $approvers approved this head"
+              fi
+              ;;
+            *) return 1 ;;
+            esac
+          }
+          state='' description=''
+          # One job per run judges; the first uploaded verdict in job order is it.
+          for leg in KEY SUB FB; do
+            verdict=${leg}_VERDICT pr=${leg}_PR
+            judge "${!verdict:-}" "${!pr:-}" && break
+          done
+          if [ -z "$state" ]; then
+            for leg in KEY SUB FB; do
+              reason=${leg}_REASON
+              [ -z "${!reason:-}" ] || break
+            done
+            reason=${!reason:-} judged=${leg}_JUDGED pr=${leg}_PR
+            case $reason in
+            native-baseline) state=success description="lanes App baseline-only change, not judged" ;;
+            already-judged)
+              if ! posted=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/status?per_page=100" --paginate --jq '.statuses[] | select(.context == "pr-verify") | .state'); then
+                echo "::error::report-status: could not read the pr-verify status of $HEAD_SHA; no status posted"
+                exit 1
+              fi
+              if [ -n "$posted" ]; then
+                echo "::notice title=pr-verify status::$HEAD_SHA is already judged and its pr-verify status is $posted; no status posted"
+                exit 0
+              fi
+              if ! judge "${!judged:-}" "${!pr:-}"; then
+                echo "::notice title=pr-verify status::$HEAD_SHA is already judged, but its verdict ('${!judged:-}') did not reach this job; no status posted"
+                exit 0
+              fi
+              ;;
+            *)
+              echo "::notice title=pr-verify status::no verdict and no lanes App baseline-only change for $HEAD_SHA (reason: ${reason:-none}); no status posted here"
+              exit 0
+              ;;
+            esac
+          fi
+          # Posts state $1 with description $2, retrying twice.
+          post() {
+            for attempt in 1 2 3; do
+              if gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+                -f state="$1" -f context=pr-verify -f description="${2:0:140}" \
+                -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null; then
+                echo "::notice title=pr-verify status::$1 ($2) on $HEAD_SHA"
+                return 0
+              fi
+              [ "$attempt" -eq 3 ] || sleep $((attempt * 5))
+            done
+            echo "::error::report-status: could not post pr-verify $1 on $HEAD_SHA; a re-run of this job posts it"
+            return 1
+          }
+          post "$state" "$description" || exit 1
+          # An approval that landed after the first reviews read may have met lift-verify-fail before this failure did.
+          if [ "$state" = failure ] && approvers=$(lifters "${failed_pr:-}") && [ -n "$approvers" ]; then
+            post success "pr-verify FAIL lifted: $approvers approved this head"
+          fi
+
+      - name: Log the API budget
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           tokens: github-token
