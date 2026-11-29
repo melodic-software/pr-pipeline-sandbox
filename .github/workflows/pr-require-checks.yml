@@ -62,9 +62,6 @@ jobs:
     name: PR Audit Workflows
     permissions:
       contents: read
-      # The reusable's job needs this grant, and a called workflow cannot widen the caller's token.
-      # https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
-      security-events: write
     uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@main
     with:
       runner: ubuntu-24.04
