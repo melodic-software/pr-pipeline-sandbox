@@ -50,6 +50,7 @@ SYNCED=(
   .github/scripts/pr-review-main/write-verdict.mjs
   .github/scripts/recurring-schedule/file-due.mjs
   .github/source-control-settings.json
+  docs/conventions/comment-policy.org.yaml
   docs/conventions/pr-pipeline/examples
   docs/conventions/pr-pipeline/pr-pipeline.schema.json
   .github/requirements-ci.txt
