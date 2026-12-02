@@ -13,7 +13,8 @@ import { dispatchDocsFixes } from "./fix-docs-dispatch.mjs";
 import { budgetedFetch } from "./request-budget.mjs";
 import { tempDir } from "../../../lib/test-tmp.mjs";
 
-const CHECK_NAME = "pr-unblock / resolve-conflicts";
+const CHECK_NAME = "pr-unblock-resolve-conflicts / resolve-conflicts";
+const EARLIER_CHECK_NAME = "pr-unblock / resolve-conflicts";
 // The lanes App bot's user id (https://github.com/melodic-software/standards/blob/main/components/trusted-actors/trusted-actors.json).
 const LANES_APP = 337595936;
 function pr_unblockTitle(activity, number) {
@@ -36,7 +37,7 @@ const recordText = (activity, fields) =>
   })}`;
 const resets = (at) => ({ resets: { at, window: "five_hour" } });
 const failedRun = (completed, fields = {}) => ({
-  name: CHECK_NAME,
+  name: EARLIER_CHECK_NAME,
   status: "completed",
   conclusion: "failure",
   completed_at: completed,
@@ -64,6 +65,8 @@ function pr(number, overrides = {}) {
   };
 }
 
+const listedIn = (runs, workflow) => (Array.isArray(runs) ? (workflow === "pr-unblock.yml" ? [] : runs) : (runs[workflow] ?? []));
+
 function fakeApi({
   baseTip = { oid: "b".repeat(40), committedAt: 0 },
   stops = new Map(),
@@ -80,6 +83,7 @@ function fakeApi({
   labelEvents = new Map(),
   reviewComments = new Map(),
   compare = () => assert.fail("no comparison expected"),
+  named = new Map(),
 } = {}) {
   const calls = { list: [], get: [], checks: [], stops: [], dispatch: [], runs: [], timeline: [], reviewComments: [], reviews: [], tips: [], docs: [], compares: [] };
   let round = 0;
@@ -131,6 +135,12 @@ function fakeApi({
       return answer.filter((node) => numbers.includes(node.number));
     },
     async listCheckRuns({ sha, checkName, appId }) {
+      if (named.has(`${sha} ${checkName}`)) {
+        return named.get(`${sha} ${checkName}`);
+      }
+      if (!checkName.startsWith("pr-unblock / ")) {
+        return [];
+      }
       if (checkName === "pr-unblock / apply-conflict-patch") {
         calls.stops.push({ sha, appId });
         return stops.get(sha) ?? [];
@@ -164,7 +174,7 @@ function fakeApi({
       if (workflowRuns instanceof Error) {
         throw workflowRuns;
       }
-      return workflowRuns;
+      return listedIn(workflowRuns, workflow);
     },
     async dispatchWorkflow({ workflow, ref, inputs }) {
       calls.dispatch.push({ workflow, ref, inputs });
@@ -288,7 +298,7 @@ test("skips a PR whose current head already has a pr-unblock / resolve-conflicts
   await run();
   assert.deepEqual(api.calls.checks[0], {
     sha: done.headRefOid,
-    checkName: CHECK_NAME,
+    checkName: EARLIER_CHECK_NAME,
     appId: 15368,
   });
   assert.deepEqual(dispatchedNumbers(api), ["12"]);
@@ -549,16 +559,18 @@ test("a bot's inline review-thread reply leaves another lane's escalation workab
   assert.deepEqual(dispatchedNumbers(api), ["81"]);
 });
 
-test("skips a PR while a resolve-conflicts run for it is queued or going", async () => {
-  for (const status of ["queued", "in_progress", "waiting", "pending"]) {
-    const { api, lines, run } = harness({
-      pages: [[pr(26), pr(27)]],
-      workflowRuns: [{ id: 1, status, display_title: pr_unblockTitle("resolve-conflicts", 26) }],
-    });
-    await run();
-    assert.deepEqual(api.calls.runs, ["pr-unblock.yml"], status);
-    assert.deepEqual(dispatchedNumbers(api), ["27"], status);
-    assert.ok(lines.some((line) => line.includes("#26") && line.includes("run 1")), status);
+test("skips a PR while a resolve-conflicts run for it is queued or going, in its own workflow file or in pr-unblock.yml", async () => {
+  for (const workflow of ["pr-unblock-resolve-conflicts.yml", "pr-unblock.yml"]) {
+    for (const status of ["queued", "in_progress", "waiting", "pending"]) {
+      const { api, lines, run } = harness({
+        pages: [[pr(26), pr(27)]],
+        workflowRuns: { [workflow]: [{ id: 1, status, display_title: pr_unblockTitle("resolve-conflicts", 26) }] },
+      });
+      await run();
+      assert.deepEqual(api.calls.runs, ["pr-unblock-resolve-conflicts.yml", "pr-unblock.yml"], `${workflow} ${status}`);
+      assert.deepEqual(dispatchedNumbers(api), ["27"], `${workflow} ${status}`);
+      assert.ok(lines.some((line) => line.includes("#26") && line.includes("run 1")), `${workflow} ${status}`);
+    }
   }
   const { api, run } = harness({
     pages: [[pr(26), pr(27)]],
@@ -634,12 +646,12 @@ test("a skipped PR does not use one of the maxDispatch slots", async () => {
   assert.deepEqual(dispatchedNumbers(api), ["42", "43", "44"]);
 });
 
-test("dispatches pr-unblock.yml on main with pr-number and dispatcher-run-id, logging workflow_run_id", async () => {
+test("dispatches pr-unblock-resolve-conflicts.yml on main with pr-number and dispatcher-run-id and no activity input, logging workflow_run_id", async () => {
   const { api, lines, run } = harness({ pages: [[pr(51)]] });
   const result = await run();
   assert.deepEqual(api.calls.dispatch, [
     {
-      workflow: "pr-unblock.yml",
+      workflow: "pr-unblock-resolve-conflicts.yml",
       ref: "refs/heads/main",
       inputs: { "pr-number": "51", "dispatcher-run-id": "4242" },
     },
@@ -945,7 +957,11 @@ test("main lists each workflow's runs once, and a rate-limited listing ends the 
   const { api, code, lines } = await mainWithFailedListing(rateLimitedListing());
   assert.equal(code, 0);
   assert.deepEqual(api.calls.dispatch, []);
-  assert.deepEqual(api.calls.runs, ["pr-unblock.yml"], "resolve-conflicts and fix-ci share one pr-unblock.yml listing, and no pr-refine.yml listing is read");
+  assert.deepEqual(
+    api.calls.runs,
+    ["pr-unblock-resolve-conflicts.yml", "pr-unblock.yml", "pr-unblock-fix-ci.yml"],
+    "resolve-conflicts and fix-ci each list their own file, pr-unblock.yml is listed once for both, and no pr-refine.yml listing is read",
+  );
   assert.ok(lines.includes("dispatched 0 run(s), 0 failure(s)"));
 });
 
@@ -954,7 +970,7 @@ test("main also ends green with nothing dispatched on a run listing that fails f
   assert.equal(code, 0);
   assert.deepEqual(api.calls.dispatch, []);
   assert.ok(lines.includes("dispatched 0 run(s), 0 failure(s)"));
-  assert.ok(lines.some((line) => line.startsWith("::warning::pr-unblock.yml run listing could not be read (GET runs returned 404)")), lines.join("\n"));
+  assert.ok(lines.some((line) => line.startsWith("::warning::pr-unblock-resolve-conflicts.yml run listing could not be read (GET runs returned 404)")), lines.join("\n"));
 });
 
 test("main ends green, dispatching and recording nothing, on an open pull request listing it cannot read", async () => {
@@ -1125,7 +1141,7 @@ test("the GitHub adapter sends the dispatch on a connection no earlier request u
     const pause = () => new Promise((resolve) => setTimeout(resolve, 50));
     await api.listOpenPulls({ base: "main" });
     await pause();
-    await api.listCheckRuns({ sha: "abc", checkName: CHECK_NAME, appId: 15368 });
+    await api.listCheckRuns({ sha: "abc", checkName: EARLIER_CHECK_NAME, appId: 15368 });
     await pause();
     assert.deepEqual(await api.dispatchWorkflow({ workflow: "pr-unblock.yml", ref: "refs/heads/main", inputs: {} }), { workflowRunId: 77 });
     const socket = (line) => line.split(" socket ")[1];
@@ -1185,7 +1201,7 @@ test("the GitHub adapter calls the documented endpoints", async () => {
     },
     { owner: "octo", name: "repo", base: "main" },
   );
-  assert.deepEqual(await api.listCheckRuns({ sha: "abc", checkName: CHECK_NAME, appId: 15368 }), [
+  assert.deepEqual(await api.listCheckRuns({ sha: "abc", checkName: EARLIER_CHECK_NAME, appId: 15368 }), [
     SUCCESS_RUN,
   ]);
   assert.equal(
@@ -1322,10 +1338,10 @@ test("the required-run read takes the newest pr-require-checks run that tested t
   await assert.rejects(api.readRequiredRun("main"), /not a commit SHA/);
 });
 
-test("the required-run read pages a run's jobs past 100, as a sharded test-selection matrix lists them, and refuses a listing short of total_count", async () => {
+test("the required-run read pages a run's jobs past 100, as a wide test-bash matrix lists them, and refuses a listing short of total_count", async () => {
   const head = "c".repeat(40);
   const run = { id: 31, path: ".github/workflows/pr-require-checks.yml", created_at: "2026-10-22T02:00:00Z", status: "completed", conclusion: "failure", head_repository: { full_name: "octo/repo" } };
-  const shards = Array.from({ length: 101 }, (_, index) => ({ name: `Test Selection (${index})`, conclusion: index === 100 ? "failure" : "success" }));
+  const shards = Array.from({ length: 101 }, (_, index) => ({ name: `Test Bash (${index})`, conclusion: index === 100 ? "failure" : "success" }));
   const jobs = [...shards, { name: "CI Status", conclusion: "failure" }];
   const read = (pagesServed) => {
     const urls = [];
@@ -1538,14 +1554,14 @@ test("main records a fix-ci head at the per-head cap in DISPATCH_RECORD, warns o
     const lines = [];
     return { api, lines, options: { api, sleep: async () => {}, log: (line) => lines.push(line), loadLimits: async () => LIMIT_DEFAULTS, loadAdoption: async () => ({}), loadOwnedBranches: async () => [] } };
   };
-  const warning = `::warning::#151: head ${fixCi.headRefOid}'s pr-unblock / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`;
+  const warning = `::warning::#151: head ${fixCi.headRefOid}'s pr-unblock-fix-ci / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`;
   try {
     writeFileSync(output, "");
     const first = once();
     assert.equal(await main(env, first.options), 0);
     assert.deepEqual(first.api.calls.dispatch, []);
     assert.deepEqual(first.lines.filter((line) => line.startsWith("::warning::#151")), [warning]);
-    assert.deepEqual(JSON.parse(readFileSync(path, "utf8")).handled, { "pr-unblock / fix-ci": [fixCi.headRefOid] });
+    assert.deepEqual(JSON.parse(readFileSync(path, "utf8")).handled, { "pr-unblock-fix-ci / fix-ci": [fixCi.headRefOid] });
 
     const second = once();
     assert.equal(await main(env, second.options), 0);
@@ -1719,8 +1735,8 @@ const copyRefusal = (head, reason = "shared-copy-sources-changed:lib/x.sh change
   },
   { event: "labeled", actor: COPY_APP, label: { name: "needs-human" }, created_at: "2026-10-18T10:00:00Z" },
 ];
-function copyApi({ timelines = new Map(), checks = new Map(), runs = [] } = {}) {
-  const calls = { dispatched: [], checkReads: [] };
+function copyApi({ timelines = new Map(), checks = new Map(), runs = [], named = new Map() } = {}) {
+  const calls = { dispatched: [], checkReads: [], runs: [] };
   return {
     calls,
     listTimeline: async (number) => timelines.get(number) ?? [],
@@ -1728,9 +1744,12 @@ function copyApi({ timelines = new Map(), checks = new Map(), runs = [] } = {}) 
     listReviews: async () => [],
     async listCheckRuns({ sha, checkName }) {
       calls.checkReads.push({ sha, checkName });
-      return checks.get(sha) ?? [];
+      return named.get(`${sha} ${checkName}`) ?? (checkName.startsWith("pr-unblock / ") ? checks.get(sha) : undefined) ?? [];
     },
-    listWorkflowRuns: async () => runs,
+    async listWorkflowRuns(workflow) {
+      calls.runs.push(workflow);
+      return listedIn(runs, workflow);
+    },
     async dispatchWorkflow(request) {
       calls.dispatched.push(request);
       return { workflowRunId: 7000 + calls.dispatched.length };
@@ -1746,9 +1765,12 @@ test("sync-shared-copies: dispatches a lanes App PR whose newest pr-merge refusa
   const result = await copyDispatch(api, [node]);
   assert.deepEqual(result, { dispatched: [{ number: 41, workflowRunId: "7001" }], failed: 0 });
   assert.deepEqual(api.calls.dispatched, [
-    { workflow: "pr-unblock.yml", ref: "refs/heads/main", inputs: { "pr-number": "41", activity: "sync-shared-copies", "dispatcher-run-id": "55" } },
+    { workflow: "pr-unblock-sync-shared-copies.yml", ref: "refs/heads/main", inputs: { "pr-number": "41", "dispatcher-run-id": "55" } },
   ]);
-  assert.deepEqual(api.calls.checkReads, [{ sha: node.headRefOid, checkName: "pr-unblock / sync-shared-copies" }]);
+  assert.deepEqual(api.calls.checkReads, [
+    { sha: node.headRefOid, checkName: "pr-unblock-sync-shared-copies / sync-shared-copies" },
+    { sha: node.headRefOid, checkName: "pr-unblock / sync-shared-copies" },
+  ]);
 });
 
 test("sync-shared-copies: no dispatch for another author, another reason, an older head, a draft or no label", async () => {
@@ -1777,8 +1799,11 @@ test("sync-shared-copies: a head with its check run is skipped, and recorded onc
   const next = copyApi({ timelines });
   assert.deepEqual(await copyDispatch(next, [node], { record }), { dispatched: [], failed: 0 });
   assert.deepEqual(next.calls.checkReads, []);
-  const flying = copyApi({ timelines, runs: [{ id: 9, status: "in_progress", display_title: pr_unblockTitle("sync-shared-copies", 43) }] });
-  assert.deepEqual(await copyDispatch(flying, [node]), { dispatched: [], failed: 0 });
+  for (const workflow of ["pr-unblock-sync-shared-copies.yml", "pr-unblock.yml"]) {
+    const flying = copyApi({ timelines, runs: { [workflow]: [{ id: 9, status: "in_progress", display_title: pr_unblockTitle("sync-shared-copies", 43) }] } });
+    assert.deepEqual(await copyDispatch(flying, [node]), { dispatched: [], failed: 0 }, `a run going in ${workflow} holds it`);
+    assert.deepEqual(flying.calls.runs, ["pr-unblock-sync-shared-copies.yml", "pr-unblock.yml"]);
+  }
 });
 
 test("sync-shared-copies: a failed select job's failure is retried until limit-stops-per-head failures stand on the head, then recorded", async () => {
@@ -1838,7 +1863,7 @@ test("sync-shared-copies: a head-lag stop on the current head is sent again once
   const lines = [];
   const once = copyApi({ timelines, checks: new Map([[node.headRefOid, [lagStop("10:00")]]]) });
   assert.equal((await copyDispatch(once, [node], { log: (line) => lines.push(line) })).dispatched.length, 1);
-  assert.ok(lines.includes(`refire: #45: head ${node.headRefOid}'s pr-unblock / sync-shared-copies was stopped head-lag; sending it again`), lines.join("\n"));
+  assert.ok(lines.includes(`refire: #45: head ${node.headRefOid}'s pr-unblock-sync-shared-copies / sync-shared-copies was stopped head-lag; sending it again`), lines.join("\n"));
   for (const [label, api] of [
     ["the round it sent is still going", copyApi({ timelines, checks: new Map([[node.headRefOid, [lagStop("10:00")]]]), runs: [{ id: 9, status: "queued", display_title: pr_unblockTitle("sync-shared-copies", 45) }] })],
     ["a newer round passed", copyApi({ timelines, checks: new Map([[node.headRefOid, [lagStop("10:00"), { status: "completed", conclusion: "success", output: { title: "Passed" } }]]]) })],
@@ -1976,4 +2001,79 @@ test("the adapter lists a PR's issue comments over pages and re-runs one job by 
   assert.deepEqual(requests[2], { url: "https://api.example/repos/octo/repo/actions/jobs/4242/rerun", method: "POST" });
   await assert.rejects(api.rerunJob("1/../2"), /not a job id/);
   assert.equal(requests.length, 3, "a refused job id sends nothing");
+});
+
+test("resolve-conflicts: a finished run under either check name handles the head", async () => {
+  for (const name of [EARLIER_CHECK_NAME, CHECK_NAME]) {
+    const done = pr(11);
+    const { api, lines, run } = harness({ pages: [[done]], named: new Map([[`${done.headRefOid} ${name}`, [SUCCESS_RUN]]]) });
+    await run();
+    assert.deepEqual(dispatchedNumbers(api), [], name);
+    assert.ok(lines.includes(`skip #11: head ${done.headRefOid} already has a ${CHECK_NAME} check run`), `${name}\n${lines.join("\n")}`);
+  }
+});
+
+test("resolve-conflicts: failures under both check names count together toward the per-head cap", async () => {
+  const capped = pr(61);
+  const failed = failedRun("2026-10-17T10:00:00Z", null);
+  const record = emptyRecord();
+  const split = harness(
+    { pages: [[capped]], checked: new Map([[capped.headRefOid, [failed, HELD_SKIP]]]), named: new Map([[`${capped.headRefOid} ${CHECK_NAME}`, [failed]]]) },
+    { record },
+  );
+  await split.run();
+  assert.deepEqual(dispatchedNumbers(split.api), []);
+  assert.deepEqual(split.lines.filter((line) => line.startsWith("::warning::")), [
+    `::warning::#61: head ${capped.headRefOid}'s ${CHECK_NAME} failed or was skipped while held 3 time(s), the most one head gets; no resolve-conflicts until a new push`,
+  ]);
+  assert.ok(record.handled.get(CHECK_NAME).has(capped.headRefOid));
+  const under = harness({ pages: [[capped]], checked: new Map([[capped.headRefOid, [failed, HELD_SKIP]]]) });
+  await under.run();
+  assert.deepEqual(dispatchedNumbers(under.api), ["61"], "two under one name stay under the cap");
+});
+
+test("resolve-conflicts: apply-conflict-patch stops under both check names release the head and count toward the stop cap", async () => {
+  const head = pr(1).headRefOid;
+  const newStop = `${head} pr-unblock-resolve-conflicts / apply-conflict-patch`;
+  const released = harness({ pages: [[pr(1)]], named: new Map([[`${head} ${CHECK_NAME}`, [modelRun("10:00")]], [newStop, [laneStopRun("10:05")]]]) });
+  await released.run();
+  assert.deepEqual(dispatchedNumbers(released.api), ["1"], "a stop under the pr-unblock-resolve-conflicts name releases the head");
+  const three = harness({
+    pages: [[pr(1)]],
+    checked: new Map([[head, [modelRun("10:00"), modelRun("10:30")]]]),
+    named: new Map([[`${head} ${CHECK_NAME}`, [modelRun("11:00")]], [newStop, [laneStopRun("11:05")]]]),
+    stops: new Map([[head, [laneStopRun("10:05"), laneStopRun("10:35")]]]),
+  });
+  await three.run();
+  assert.deepEqual(dispatchedNumbers(three.api), [], "three stops across both names: the cap");
+  assert.ok(three.lines.some((line) => line.startsWith("::warning::#1:") && line.includes("stopped 3 time(s)")), three.lines.join("\n"));
+});
+
+test("resolve-conflicts and sync-shared-copies: a head recorded under the pr-unblock name is skipped unread", async () => {
+  const record = emptyRecord();
+  markHandled(record, EARLIER_CHECK_NAME, pr(1).headRefOid);
+  const conflicts = harness({ pages: [[pr(1)]] }, { record });
+  await conflicts.run();
+  assert.deepEqual([dispatchedNumbers(conflicts.api), conflicts.api.calls.checks], [[], []]);
+  const node = copyPr(47);
+  markHandled(record, "pr-unblock / sync-shared-copies", node.headRefOid);
+  const copies = copyApi({ timelines: new Map([[47, copyRefusal(node.headRefOid)]]) });
+  assert.deepEqual(await copyDispatch(copies, [node], { record }), { dispatched: [], failed: 0 });
+  assert.deepEqual(copies.calls.checkReads, []);
+});
+
+test("sync-shared-copies: runs under both check names are read together", async () => {
+  const node = copyPr(48);
+  const timelines = new Map([[48, copyRefusal(node.headRefOid)]]);
+  const current = `${node.headRefOid} pr-unblock-sync-shared-copies / sync-shared-copies`;
+  const lines = [];
+  const done = copyApi({ timelines, named: new Map([[current, [SUCCESS_RUN]]]) });
+  assert.deepEqual(await copyDispatch(done, [node], { log: (line) => lines.push(line) }), { dispatched: [], failed: 0 });
+  assert.ok(lines.includes(`skip #48: head ${node.headRefOid} already has a pr-unblock-sync-shared-copies / sync-shared-copies check run`), lines.join("\n"));
+  const cap = LIMIT_DEFAULTS["limit-stops-per-head"];
+  const failure = { status: "completed", conclusion: "failure", completed_at: "2026-10-18T10:05:00Z", output: { title: "Failed", summary: "The activity step failed." } };
+  const record = emptyRecord();
+  const capped = copyApi({ timelines, checks: new Map([[node.headRefOid, Array(cap - 1).fill(failure)]]), named: new Map([[current, [failure]]]) });
+  assert.deepEqual(await copyDispatch(capped, [node], { record }), { dispatched: [], failed: 0 });
+  assert.ok(record.handled.get("pr-unblock-sync-shared-copies / sync-shared-copies").has(node.headRefOid), "the cap across both names records the head");
 });

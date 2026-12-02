@@ -54,6 +54,18 @@
       "close_previous": true
     },
     {
+      "id": "instruction-placement-audit",
+      "title": "Re-audit instruction placement across the in-scope repositories",
+      "cadence": "quarterly",
+      "area": [],
+      "category": "general",
+      "triggers": [],
+      "last_checked": "2026-11-30",
+      "next_due": "2027-02-28",
+      "notes": "Run /instruction-placement:audit (read-only) over the in-scope repositories to find new misplaced instructions: conventions stranded in docs, situational rules always loaded. Give each finding two independent agent reviews, one on load mechanics and one on substance. Apply path: /instruction-placement:realign applies each accepted move in that repository's worktree, one pull request per repository, and offers each decline's entry for that repository's tracked <home>/instruction-placement.yaml (docs/conventions by default), written only on the operator's explicit yes with their reason (quote the \"anchor/v1\": key where the YAML-subset parser reads the file). Per-finding acceptance stays with an operator until #20315 adds unattended application; until then an unattended run reports findings and applies nothing. Re-check the blocked findings: the ci-workflows and standards bare-baseline experiment, and the codify items medley#2515, ci-runner#656 and .github#332. Record the findings summary, the applied PRs and the declines in the body of the pull request that advances last_checked (/work-items:track recheck). First pass: melodic-software/control-hub#30 (2026-11-30).",
+      "close_previous": true
+    },
+    {
       "id": "model-fallback-targets-watch",
       "title": "Check the model-config fallback targets against the model-adaptation chapters",
       "cadence": "monthly",
@@ -72,8 +84,8 @@
       "area": [],
       "category": "general",
       "triggers": [],
-      "last_checked": "2026-10-24",
-      "next_due": "2026-11-24",
+      "last_checked": "2026-11-28",
+      "next_due": "2026-12-28",
       "notes": "Run github-iac eng/ci-perf snapshot.sh capture/compare read-only with --raw-root under .work/; append the scored rows to github-iac eng/ci-perf/GOAL.md's Run log; file an issue per row over target (targets p50 5 min, p95 12 min). Spec: #3932.",
       "close_previous": true
     },
@@ -84,8 +96,8 @@
       "area": [],
       "category": "general",
       "triggers": [],
-      "last_checked": "2026-10-26",
-      "next_due": "2026-11-26",
+      "last_checked": "2026-11-27",
+      "next_due": "2026-12-27",
       "notes": "Run gh run list -R melodic-software/claude-code-plugins --workflow pr-verify.yml --branch main --status failure -L 50 and read each failed run's log for ::error::no verdict: the run hit N permission denial(s) or ::error::no verdict: the run's legs hit N permission denial(s) (write-verdict.mjs); list the lane PRs the merge lane refused verify:missing behind those heads. A person decides, per denial, whether it was a benign read (the model reaching for a path outside pr-verify-data) or injected PR text. Injected PR text: the refusal worked; keep it and change nothing. Benign reads recurring (2 or more lane PRs refused verify:missing from benign-read denials in 30 days): file a fix issue, trying first an automatic pr-require-checks rerun on the stalled head, since it leaves the injection refusal intact, then a tighter prompt. Below that: comment the counts on the recurring issue and change nothing. Rejected for now (#8432): a fail verdict with the reason, which refuses that head verify:fail, holds the PR's later heads verify:earlier-fail until a later pass on a different change clears them, and counts toward the verify:repeated-fail cap; and ignoring denials, which lets an injected read still be judged. Spec: #8432.",
       "close_previous": true
     },

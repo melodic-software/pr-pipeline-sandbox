@@ -16,7 +16,9 @@ convention setup. The PR lifecycle also resolves merge conflicts.
 - [Hooks](#hooks)
   - [`pr-body-linkage-gate`](#pr-body-linkage-gate)
   - [`pr-linkage-mcp-gate`](#pr-linkage-mcp-gate)
+  - [`monitor-poll-background-gate`](#monitor-poll-background-gate)
   - [`worktree-add-claim`](#worktree-add-claim)
+  - [`session-end-release-claims`](#session-end-release-claims)
 - [Works in any repo](#works-in-any-repo)
 - [Install](#install)
 - [Configuration](#configuration)
@@ -207,8 +209,8 @@ space after `pr` keeps a bare `*` from matching `pr` and `create` inside unrelat
 such as `cp report.txt prod_create/`; the `if` glob has no word boundaries. A tab or a
 line continuation right after `pr` does not match, so that spelling skips the hook, though
 the gate's tokenizer would accept it. Every other `gh` call
-(`gh pr view`, `gh run list`) no longer starts the gate, and a plain `git status` still
-does not pay for it. What the filter cannot see is a `pr create`, `pr new` or `pr edit`
+(`gh pr view`, `gh run list`) does not start the gate, and neither does a plain
+`git status`. What the filter cannot see is a `pr create`, `pr new` or `pr edit`
 that only appears after a `$()`, a backtick or a `$VAR` expands;
 Claude Code spawns the hook regardless for such a command, so the gate still judges
 it, and the dotfiles fan-out harness reports those spawns as `RAN(best-effort)` on its
@@ -270,6 +272,18 @@ Telemetry matches the sibling's: one envelope per run (`ok`/`blocked`,
 `duration_ms`, and the tool name as its only data label), only when
 `HOOK_TELEMETRY_SINK` is set.
 
+### `monitor-poll-background-gate`
+
+A `PreToolUse` hook on the Bash tool. It blocks a Bash call with `run_in_background: true` that
+runs the pull-request skill's `monitor-poll.sh` without `--once`. A background Bash command
+notifies the session only when it exits, and a PR watch runs until the PR merges or closes, so
+the lines it prints sit unread. The block message points at the Monitor tool, with the arming
+call's `timeout_ms: 1800000` and the re-arm on the deadline notice, per §3.0.1 of the skill's
+`reference/monitor.md`. A foreground call, a call with `--once`, and a `--snapshot` or
+`--verdict` run, which exit on their own, pass. The `if` filter `Bash(*monitor-poll.sh*)` spawns
+the hook only for a command whose text names the script. Set `monitor_poll_background_gate_enabled`
+to `false` to turn it off.
+
 ### `worktree-add-claim`
 
 A `PostToolUse` hook on the Bash tool. After a raw `git worktree add` it
@@ -302,11 +316,11 @@ off; the script remains the documented gate.
 This hook and its `PreToolUse` sibling `worktree-add-containment-gate` are registered
 with the `if` filter `Bash(*worktree *add*)`: the hook process is spawned only for a command
 whose text carries `worktree` and a space, followed later by `add`, so every `git worktree add`
-spelling they judged before (including `git -C <dir> worktree add`, wrapped forms, and extra
-spaces between the words) still reaches them, except a tab or a line continuation right after
+spelling (including `git -C <dir> worktree add`, wrapped forms, and extra
+spaces between the words) reaches them, except a tab or a line continuation right after
 `worktree`, which skips the hook. Every other Bash call, including
-`git worktree list` and a path that merely contains `worktree`, no longer pays for two hook
-processes. The same best-effort caveat applies: a command containing `$()`, a
+`git worktree list` and a path that merely contains `worktree`, starts neither hook
+process. The same best-effort caveat applies: a command containing `$()`, a
 backtick or `$VAR` spawns both processes whatever its text, since the filter cannot see
 what the substitution expands to.
 
@@ -337,6 +351,17 @@ third time, and a block message that names a configured root reads the
 `worktreeroot.path` key. `hooks/worktree-gates-spawn-budget.test.sh` holds these
 numbers as ceilings, proves itself non-vacuous against seven mutants, one per change, and
 fails when a gate feeds its payload to a reader by here-string.
+
+### `session-end-release-claims`
+
+A `SessionEnd` hook. It runs `worktree-claim.sh release` on every worktree whose lock reason
+names the ending session, so a claim ends with its session and never blocks cleanup of a
+merged worktree. It reads the lock files of the session's working repository and of every
+repository with a worktree under a worktree root (the `worktreeroot.path` git config, the
+`worktree_root` option, or the plugin-data default `<data-dir>/worktrees`), and leaves other sessions' claims
+and reasonless locks alone. A crashed or killed session fires no `SessionEnd`; its claim waits
+for `worktree-claim.sh stale`, which the reaper and `cleanup` apply. Set
+`session_end_release_claims_enabled` to `false` to turn it off.
 
 ### `worktree-remove-gate`
 
@@ -370,15 +395,14 @@ see [hooks: WorktreeRemove](https://code.claude.com/docs/en/hooks#worktreeremove
   convention resolves from the layered source-control config (written by
   `/source-control:setup`) first, the tracked team file
   `docs/conventions/source-control.yaml` and a gitignored
-  `docs/conventions/source-control.local.yaml` personal override, merged per key
-  (`~/.claude/source-control.md` and `.claude/source-control.local.md` are still
-  read, with a warning, until `/source-control:setup apply` moves them), then the consuming project's own
+  `docs/conventions/source-control.local.yaml` personal override, merged per key,
+  then the consuming project's own
   `CLAUDE.md`, rules, and hooks; branch naming, PR template, merge style, and
   bot-identity wrappers also come from the project's own `CLAUDE.md` and
   rules. Defaults (Conventional Commits, squash merge) apply only when the
   project declares nothing.
 
-  This plugin still reads, or reports as retired, the `.claude/` paths named here; until the plugin migrates, keep config where this page says it is read, then move it where [config locations](reference/config-locations.md) says.
+  Retired `.claude/` paths are not read (`/source-control:setup check` reports a tracked `.claude/source-control.md` as retired). Config locations across all plugins: [config locations](reference/config-locations.md).
 
 ## Requirements
 
@@ -422,6 +446,7 @@ repo's owner.
 | `issue_status_app_login` | string | none: only a person's Work status values count |
 | `pr_body_linkage_gate_enabled` | boolean | `true` (the PR-body hook above; inert in a repo with no workflow matching `linkage_gate_uses_pattern`) |
 | `pr_linkage_mcp_gate_enabled` | boolean | `true` (the MCP-surface sibling; inert in a repo with no workflow matching `linkage_gate_uses_pattern`) |
+| `monitor_poll_background_gate_enabled` | boolean | `true` (the background `monitor-poll.sh` hook above) |
 | `linkage_gate_uses_pattern` | string (ERE) | unset: neither PR-linkage hook gates any repository; a repository's `docs/conventions/source-control.yaml` value wins |
 | `babysit_watched_owners` | string (multiple) | infer the current repo's owner |
 | `babysit_self_logins` | string (multiple) | your `gh api user` login (extras add to it) |
@@ -451,8 +476,10 @@ repo's owner.
 | `worktree_root` | directory | `worktrees/` under the plugin data dir (external root for `/source-control:worktree create`; never inside a repository or a repository-discovery root) |
 | `worktree_stale_days` | number | 14 (staleness threshold for `/source-control:worktree status`) |
 | `worktree_reap_after_hours` | number | 48 (last-commit age past which `/source-control:worktree cleanup` proposes a safe worktree by default) |
+| `leave_merged_worktree_to_reaper` | boolean | `false`: merge step 4.3 deletes the merged local branch. `true` leaves a merged branch checked out in a linked worktree, worktree and all, for `scripts/worktree-reap.sh`; set it only where that reaper runs on a schedule ([config-resolution.md](reference/config-resolution.md#yaml-keys-docsconventionssource-controlyaml)) |
 | `fetch_logs_max_bytes` | number | 52428800 (CI-log ZIP size cap for `fetch-logs`) |
 | `branch_issue_pattern` | string | deprecated fallback: set the `branch_issue_pattern` key in `docs/conventions/source-control.yaml` or another layer of the source-control config instead, which wins when present. Absent in both: the built-in `<type>/<N>-<slug>` (and `routine-issue-<N>`) branch-to-issue grammar; set an ERE (last capture group = the numeric GitHub issue number) for a scheme that places the number differently, e.g. `^[^/]+/([0-9]+)-` (`alice/1234-slug`) or `-([0-9]+)$` (`feat/add-widget-1234`) |
+| `native_suggestions` | string (`on`, `off`) | `on`: `/source-control:pull-request` and `/source-control:babysit-prs` suggest `/autofix-pr`. A repository's `native_suggestions` in `docs/conventions/source-control.yaml` wins; a personal `docs/conventions/source-control.local.yaml` wins over that |
 | `setup_inference_window` | string | `1 year` (`git log --since` window for `/source-control:setup`'s commit-history convention inference; any git-approxidate) |
 | `setup_inference_recency_days` | number | 90 (recent-vs-older split boundary in the inference report) |
 | `setup_inference_min_commits` | number | 50 (below this many classifiable subjects, inference widens to full history and reports low confidence) |
@@ -468,6 +495,8 @@ Remaining optional environment variables:
 | Variable | Used by | Effect |
 |---|---|---|
 | `FETCH_LOGS_SCRATCH` / `FETCH_LOGS_REPO` | `fetch-logs` | Scratch dir and repo override |
+| `SOURCE_CONTROL_GH` | the plugin's bash scripts, through [`lib/gh.sh`](lib/gh.sh) | The gh command they run. Unset or `gh`, plain gh. `reads` (off by default) sends every call through [`lib/gh-reads.sh`](lib/gh-reads.sh): one call-log line each, a conditional request for a repeated REST GET (an answered 304 does not count against the rate limit; writes are never sent conditionally or cached), and a cool-down after a rate-limited answer or a server error with a Retry-After, by the rule in ADR 0143 (calls exit 75 until it ends, or while a hold file does not parse; `GHX_SE_PASS=1` lets a call through a server-error cool-down, never a rate-limit one). Its state lives in `${XDG_STATE_HOME:-~/.local/state}/source-control/` on each host: `gh-calls.v1.log` (thirteen columns, ending ms, host and token key; `gh-reads.sh --budget [resource] [--host H]` answers the last logged remaining quota from it with no request) and `gh-calls.log` (the hub's ten columns), each trimmed to its newest 10000 lines past 20000, `gh-reads.path` (the newest copy's path), `gh-etag/` (entries unused for 24 h removed, held under 128 MiB), `cooldown-<pool>*`, `secondary-last` and `server-error-last`. Every call on a bash older than 4 or with no writable state folder runs plain `gh`; `GHX_ETAG=0` turns off the conditional requests. Any other value runs that command, and a value that names no executable command warns once on stderr and falls back to `gh`. Still on the `gh` on PATH: the `monitor-poll.sh` event stream, and `target-repo.sh`, `merge-readiness.sh` and `lane-push.sh`, the copies generated from the repository's `lib/` that other scripts here run |
+| `SOURCE_CONTROL_PR_EVENT_TYPES` | every `gh event listen` on a pull request, through [`lib/gh.sh`](lib/gh.sh) | Comma-separated event types that replace the default set in `GH_PR_EVENT_TYPES`. `gh` reuses a subscription only for the same resource and event types, so a set that differs from other sessions' opens a second subscription per pull request |
 
 The plugin-scope finding-classification gate accepts extra posting identities via its
 `--extra-self` flag (fed from `babysit_self_logins`), added to your
@@ -519,7 +548,7 @@ still surfaces a foreign live claim. The key is an on/off switch only.
 
 **`babysit_self_logins`.** The self set drives self-comment suppression, same-login
 classification, readiness-gate classification rows, the merge-gate self-exemption, and the
-resolve-thread bot-only test (a self-authored reply to a bot thread no longer counts as a
+resolve-thread bot-only test (a self-authored reply to a bot thread does not count as a
 disqualifying human participant). Which authors' PRs the queue discovers is `--author`'s job,
 independent of this set.
 
@@ -567,6 +596,12 @@ way, bounds the age of the events file a re-earn after a demotion record is read
 **`setup_inference_min_commits`.** Still below the threshold after widening, the inference is
 reported low-confidence rather than authoritative.
 
+**`native_suggestions`.** Whether skills suggest `/autofix-pr`, a Claude Code command only you can
+run. The layers and the invalid-value rule are in
+[config-resolution](reference/config-resolution.md#yaml-keys-docsconventionssource-controlyaml). A
+run called with `--unattended` never suggests it and writes
+`Withheld suggestion (unattended): /autofix-pr` instead.
+
 <!-- BEGIN GENERATED: plugin options. Edit plugin.json, then run scripts/sync-plugin-options-docs.py -->
 
 ### Options reference
@@ -579,17 +614,28 @@ these and hands them to the plugin, see [User configuration](https://code.claude
 | `pr_body_linkage_gate_enabled` | boolean | `true` | Blocks a gh pr create or gh pr edit whose statically readable PR body carries a negated closing reference (does not close #N), which GitHub still closes on merge. A missing closing line or section is advisory and passes. On by default. A body the hook cannot read statically always passes. |
 | `pr_linkage_mcp_gate_enabled` | boolean | `true` | Blocks a GitHub MCP create_pull_request or update_pull_request whose PR body carries a negated closing reference, covering sessions that open PRs without the gh CLI. On by default. Enforced only for the repository the origin remote names. |
 | `linkage_gate_uses_pattern` | string | *(none)* | A POSIX ERE; the two PR-linkage hooks run only in a repository where a .github/workflows file matches it, usually the uses: line of its PR-body check. The repository docs/conventions/source-control.yaml value wins. Unset: neither hook gates any repository. |
-| `branch_issue_pattern` | string | *(none)* | Deprecated fallback: set branch_issue_pattern in docs/conventions/source-control.yaml instead, which wins. A POSIX ERE whose last capture group extracts the numeric GitHub issue number from the branch name. Absent: the built-in <type>/<N>-<slug> (and routine-issue-<N>) convention. |
+| `branch_issue_pattern` | string | *(none)* | Deprecated fallback: set branch_issue_pattern in docs/conventions/source-control.yaml instead, which wins. A POSIX ERE whose last capture group extracts the numeric GitHub issue number from the branch name. Absent: the built-in `<type>/<N>-<slug>` (and `routine-issue-<N>`) convention. |
 | `pr_open_state` | string | `"ready"` | State /source-control:pull-request create leaves a PR in. ready (default) runs the ready action's gates and flips it; draft leaves it for ready to flip later. A repository's pr_open_state in docs/conventions/source-control.yaml wins over this value; a request for a draft wins over both. |
 | `review_venue` | string | `"auto"` | Who reviews a PR before the ready flip. auto (default) reviews locally only where no healthy CI lane does; local always reviews locally; ci leaves it to the CI lanes; both does both. A repository's review_venue in docs/conventions/source-control.yaml wins over this value. |
 | `pr_body_preview` | string | `"post"` | Whether /source-control:pull-request shows a PR body before posting it. post (default) posts it; preview prints the body and waits for a yes, in attended runs only (unattended runs always post). A repository's pr_body_preview in docs/conventions/source-control.yaml wins over this value. |
 | `pr_body_refresh` | boolean | `true` | After a push that makes an open PR's body stale (what changed, verification, Left out:), /source-control:pull-request rewrites those sections in place so the body describes the current head. On by default. A repository's pr_body_refresh in docs/conventions/source-control.yaml wins over this value. |
-| `fetch_logs_max_bytes` | number<br>*min 1* | `52428800` | Aborts a CI-log ZIP fetch larger than this many bytes. Default 52428800 (50 MiB). |
-| `worktree_root` | directory | *(none)* | External root under which /worktree create places worktrees, as <root>/<owner>-<repo>-<slug>, a path outside every repository (on Windows, the same drive as the repo). Absent: the worktrees/ subdirectory of the plugin data dir. Never the in-repo .claude/worktrees/ default. |
-| `worktree_stale_days` | number<br>*min 1* | `14` | Days since last commit before /worktree status classifies a worktree as stale. Default 14. |
-| `worktree_reap_after_hours` | number<br>*min 1* | `48` | Hours since last commit before /worktree cleanup proposes an already-safe worktree for removal by default. Default 48. |
+| `native_suggestions` | string | `"on"` | Whether skills suggest Claude Code commands only you can run, such as /autofix-pr. on (default) shows them in attended runs; off hides them. A repository's native_suggestions in docs/conventions/source-control.yaml wins over this value. |
+| `fetch_logs_max_bytes` | number, *min 1* | `52428800` | Aborts a CI-log ZIP fetch larger than this many bytes. Default 52428800 (50 MiB). |
+| `worktree_root` | directory | *(none)* | External root under which /worktree create places worktrees, as `<root>/<owner>-<repo>-<slug>`, a path outside every repository (on Windows, the same drive as the repo). Absent: the worktrees/ subdirectory of the plugin data dir. Never the in-repo .claude/worktrees/ default. |
+| `worktree_stale_days` | number, *min 1* | `14` | Days since last commit before /worktree status classifies a worktree as stale. Default 14. |
+| `worktree_reap_after_hours` | number, *min 1* | `48` | Hours since last commit before /worktree cleanup proposes an already-safe worktree for removal by default. Default 48. |
+| `worktree_held_release_days` | number, *min 1* | `30` | Days after the newest held file last changed before the daily reaper removes a held-files or no-manifest worktree, after archiving its files. Default 30. |
+| `worktree_recovery_max_archive_mib` | number, *min 1* | `1024` | Largest recovery archive the daily reaper writes before a removal; a larger one keeps the worktree with reason archive-too-large. Default 1024. |
+| `worktree_recovery_min_free_percent` | number, *min 1* | `10` | Free space the recovery archive's disk must keep after writing; below it the daily reaper keeps the worktree with reason low-disk. Default 10. |
+| `worktree_review_cap` | number, *min 1* | `25` | Most stranded or carried-edited review rows scripts/worktree-review-lane.sh judges in one run; the rest wait for the next run. Default 25. |
+| `worktree_review_recheck_days` | number, *min 1* | `14` | Days a review lane keep verdict stands before the lane judges the worktree again; a change to the worktree re-judges it sooner. Default 14. |
+| `worktree_review_publish_owners` | string (multiple) | *(none)* | GitHub owners (users or orgs) whose repositories the review lane may push a worktree's unlanded commits to and open a held draft PR in, after a clean secret scan. Empty (default): publishing is off and such worktrees are kept with reason publish-disabled. |
+| `worktree_review_publish_cap` | number, *min 1* | `2` | Most branches the review lane pushes for a draft PR in 20 hours, failed PR creations included; a further publish answer leaves the worktree unjudged for the next run. Default 2. |
+| `leave_merged_worktree_to_reaper` | boolean | `false` | When /source-control:pull-request merges a PR whose branch is checked out in a linked worktree, it leaves that worktree and branch for scripts/worktree-reap.sh to remove instead of deleting the branch itself. Off by default: the merge deletes the branch. |
+| `monitor_poll_background_gate_enabled` | boolean | `true` | Blocks a Bash call that starts the pull-request skill's monitor-poll.sh with run_in_background and no --once, pointing at the Monitor tool. On by default. A foreground call, a --once call, and a --snapshot or --verdict run pass. |
 | `worktree_add_containment_gate_enabled` | boolean | `true` | Blocks a raw Bash git worktree add whose resolved target lands inside a git repository (a working tree, or a .git or bare directory), naming the configured external root. On by default. A conforming target, or one the hook cannot resolve statically, passes silently. |
 | `worktree_add_claim_enabled` | boolean | `true` | After a raw Bash git worktree add, locks the parsed add target with a session-distinct claim (host, session id, timestamp) so concurrent adds cannot steal each other's trees. On by default. Off leaves plain-add trees unclaimed. |
+| `session_end_release_claims_enabled` | boolean | `true` | At SessionEnd, releases every worktree lock whose reason names the ending session. On by default. Off leaves a session's claims locked until the stale-lock proof clears them. |
 | `babysit_watched_owners` | string (multiple) | *(none)* | GitHub owners (users or orgs) babysit-prs may act under. Absent: the current repo's owner is inferred per run. |
 | `babysit_self_logins` | string (multiple) | *(none)* | Extra GitHub posting identities (for example a project bot account) added to your gh api user login to form the self set babysit-prs treats as its own. Not a discovery filter. Absent: your gh login alone. |
 | `babysit_intended_write_identity` | string | *(none)* | The single GitHub login babysit-prs's own writes should land under, typically the bot posting identity; a recorded write landing under a different self login surfaces an attribution-drift finding. Set it to one of your self logins. Absent: the check is dormant. |
@@ -614,15 +660,15 @@ these and hands them to the plugin, see [User configuration](https://code.claude
 | `babysit_advisory_fix_round_cap` | number | `100` | Per-PR cap on advisory-only fix rounds; never caps blocking defects. Default 100. |
 | `babysit_worker_concurrency_cap` | number | `10` | Maximum per-PR workers dispatched concurrently in one cycle. Default 10. |
 | `babysit_worktree_root` | directory | *(none)* | Root directory for babysit-managed ephemeral worktrees. Absent: the worktrees/ subdirectory of the plugin data dir. |
-| `lane_instance` | string | *(none)* | Writer identity for this machine's babysit-loop telemetry, the suffix of its telemetry marker, so concurrent lane instances never overwrite each other. Absent: a random id made once and kept in the plugin data dir. Must match ^\[a-z0-9\]\[a-z0-9-\]{0,31}$. It appears verbatim in tracker comments. |
-| `lane_app_slug` | string | *(none)* | Slug of the GitHub App whose installation token this lane runs under; babysit-loop's telemetry upsert resolves its write identity as <slug>\[bot\]. Absent: the identity comes from the token's user. Must match ^\[a-z0-9\]\[a-z0-9-\]*$. |
+| `lane_instance` | string | *(none)* | Writer identity for this machine's babysit-loop telemetry, the suffix of its telemetry marker, so concurrent lane instances never overwrite each other. Absent: a random id made once and kept in the plugin data dir. Must match ^\[a-z0-9\]\[a-z0-9-\]{0,31}\$. It appears verbatim in tracker comments. |
+| `lane_app_slug` | string | *(none)* | Slug of the GitHub App whose installation token this lane runs under; babysit-loop's telemetry upsert resolves its write identity as `<slug>[bot]`. Absent: the identity comes from the token's user. Must match ^\[a-z0-9\]\[a-z0-9-\]*\$. |
 | `unattended_merge_owners` | string (multiple) | *(none)* | GitHub owners whose repositories /source-control:pull-request may merge after AI review without asking (merge phase 4.2.1). User or managed settings only; nothing in a repository supplies it, so a pull request cannot widen it. Absent: nothing merges without the user. |
-| `review_lane_workflows` | string (multiple) | *(none)* | Reusable workflows whose runs count as a CI review lane, each as code-review=, security-review= or either= then <owner>/<repo>/.github/workflows/<file>. User or managed settings only, never a repository. Absent: no run counts, so every lane reads local. |
-| `review_lane_checks` | string (multiple) | *(none)* | AI review lane callers and check names the merge gate accepts, each as claude-review: or claude-security-review: then caller=<workflow path>, status=<check> or merge=<check>. User or managed settings only, never a repository. Absent: no check is AI review, so the gate holds. |
-| `owner_decisions_record` | string | *(none)* | Optional record whose line links must accompany a cost decision, as <owner>/<repo>/<path>. User or managed settings only; nothing in a repository supplies it, so a pull request cannot widen it. Absent: no row link is required; only the verbatim owner quote is checked. |
+| `review_lane_workflows` | string (multiple) | *(none)* | Reusable workflows whose runs count as a CI review lane, each as code-review=, security-review= or either= then `<owner>/<repo>/.github/workflows/<file>`. User or managed settings only, never a repository. Absent: no run counts, so every lane reads local. |
+| `review_lane_checks` | string (multiple) | *(none)* | AI review lane callers and check names the merge gate accepts, each as claude-review: or claude-security-review: then `caller=<workflow path>`, `status=<check>` or `merge=<check>`. User or managed settings only, never a repository. Absent: no check is AI review, so the gate holds. |
+| `owner_decisions_record` | string | *(none)* | Optional record whose line links must accompany a cost decision, as `<owner>/<repo>/<path>`. User or managed settings only; nothing in a repository supplies it, so a pull request cannot widen it. Absent: no row link is required; only the verbatim owner quote is checked. |
 | `free_runner_labels` | string (multiple) | *(none)* | Runner label globs the merge gate treats as free besides GitHub's standard labels; * stands for letters, digits and -. User or managed settings only; nothing in a repository supplies it, so a pull request cannot widen it. Absent: only GitHub's standard labels are free. |
 | `model_leg_actions` | string (multiple) | *(none)* | Action names besides run-claude-cli and claude-code* that start a model leg, for the merge gate's cost check; adds only. User or managed settings only; nothing in a repository supplies it, so a pull request cannot widen it. Absent: the built-in names only. |
-| `issue_status_app_login` | string | *(none)* | The one GitHub App login (<slug>\[bot\]) whose Work status field values the merge gate counts like a person's, when the trusted-actors list also lists it. User or managed settings only, never a repository. Absent: only a person's values count. |
+| `issue_status_app_login` | string | *(none)* | The one GitHub App login (`<slug>[bot]`) whose Work status field values the merge gate counts like a person's, when the trusted-actors list also lists it. User or managed settings only, never a repository. Absent: only a person's values count. |
 | `promotion_evidence_binding` | file | *(none)* | Absolute path to the security binding document the babysit-loop promotion-evidence seam reads, outside the target repository and lane worktrees, read-only to the lane. User or managed settings only; --settings does not count. Absent: every promotable cell stays effective-unpromoted. |
 | `promotion_evidence_root` | directory | *(none)* | Absolute path to the protected --probe-evidence-root directory isolation probe transcripts resolve against, outside the target repository and lane worktrees, read-only to the lane. User or managed settings only; --settings does not count. Absent: every promotable cell stays effective-unpromoted. |
 | `promotion_evidence_source` | file | *(none)* | Absolute path to the operator-published, epoch-scoped promotion-evidence events file (--evidence), outside the target repository and lane worktrees, read-only to the lane. User or managed settings only; --settings does not count. Absent: every promotable cell stays effective-unpromoted. |
@@ -630,8 +676,8 @@ these and hands them to the plugin, see [User configuration](https://code.claude
 | `promotion_evidence_credential_roots` | string | *(none)* | Comma-separated absolute paths trusted as credential stores (--credential-roots): no filesystem root, no .. segment, none under tmp/temp/shm or inside the repository or lane worktrees. User or managed settings only; --settings does not count. Absent: credential-probe isolation proofs stay unproven. |
 | `promotion_evidence_max_age_hours` | string | *(none)* | Positive whole number of hours: after a demotion record restarts the evidence window, a cell re-earns promotion only when the events file's sidecar generated_at is no older than this. User or managed settings only; --settings does not count. Absent: a demoted cell stays effective-unpromoted. |
 | `setup_inference_window` | string | `"1 year"` | git log --since window /source-control:setup samples for commit-subject convention inference; any git approxidate, for example 1 year or 6 months. Default 1 year. |
-| `setup_inference_recency_days` | number<br>*min 1* | `90` | Boundary for the recency split in /source-control:setup's convention-inference report: subjects newer than this many days are the recent bucket, weighted as the live convention when its share diverges from the older bucket. Default 90. |
-| `setup_inference_min_commits` | number<br>*min 1* | `50` | Below this many classifiable subjects in the window, /source-control:setup widens inference to full history; still below it, the inference is reported low-confidence. Default 50. |
+| `setup_inference_recency_days` | number, *min 1* | `90` | Boundary for the recency split in /source-control:setup's convention-inference report: subjects newer than this many days are the recent bucket, weighted as the live convention when its share diverges from the older bucket. Default 90. |
+| `setup_inference_min_commits` | number, *min 1* | `50` | Below this many classifiable subjects in the window, /source-control:setup widens inference to full history; still below it, the inference is reported low-confidence. Default 50. |
 
 ### How to set these
 

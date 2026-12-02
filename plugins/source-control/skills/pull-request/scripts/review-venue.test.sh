@@ -6,8 +6,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_TMPDIR"' EXIT
 TREE="$TEST_TMPDIR/tree/skills"
-mkdir -p "$TREE/pull-request/scripts" "$TREE/babysit-prs/scripts"
+mkdir -p "$TREE/pull-request/scripts" "$TREE/babysit-prs/scripts" "$TREE/../lib"
 cp "$SCRIPT_DIR/review-venue.sh" "$TREE/pull-request/scripts/"
+cp "$SCRIPT_DIR/../../../lib/gh.sh" "$TREE/../lib/"
 cp "$SCRIPT_DIR/../../babysit-prs/scripts/babysit-python.sh" "$TREE/babysit-prs/scripts/"
 printf 'import sys\nsys.stdout.write(open(%s).read())\n' "'$TEST_TMPDIR/settings.json'" \
   >"$TREE/babysit-prs/scripts/babysit_merge_settings.py"
@@ -35,6 +36,9 @@ cat >"$STUB_DIR/gh" <<STUB_EOF
 #!/usr/bin/env bash
 printf '%s\n' "\$*" >>"$TEST_TMPDIR/calls"
 [[ "\$1" == api ]] || { echo "gh-stub: unrouted \$*" >&2; exit 1; }
+# gh's own --paginate merges REST array pages into one array; without it the stub answers one page of 100.
+pg=0
+[[ "\$2" == --paginate ]] && pg=1 && set -- "\$1" "\${@:3}"
 case "\$2" in
   */actions/runs/*/jobs\?*)
     id="\${2#*/actions/runs/}"; id="\${id%%/*}"
@@ -44,7 +48,7 @@ case "\$2" in
   */check-runs/*/annotations*)
     id="\${2#*/check-runs/}"; id="\${id%%/*}"
     [[ -f "$TEST_TMPDIR/ann-\$id.json" ]] || exit 1
-    cat "$TEST_TMPDIR/ann-\$id.json"
+    if ((pg)); then cat "$TEST_TMPDIR/ann-\$id.json"; else jq -c '.[:100]' "$TEST_TMPDIR/ann-\$id.json"; fi
     ;;
   */commits/*/check-runs\?*)
     page="\${2##*page=}"
@@ -114,15 +118,15 @@ wf() {
     runs+=("$(jq -nc --arg s "$st" --arg c "$co" --arg t "$(ago "$h")" --arg e "${ev:-pull_request}" --argjson i "$rid" \
       '{id: $i, event: $e, status: $s, conclusion: (if $c == "" then null else $c end), created_at: $t}')")
     case "$co" in
-    startup_failure) echo '{"jobs": []}' >"$TEST_TMPDIR/jobs-$rid.json" ;;
-    failure | timed_out)
-      jq -nc --argjson j "$((rid * 10))" --arg c "$co" \
-        '{jobs: [{id: 1, conclusion: "success"}, {id: $j, conclusion: $c}]}' >"$TEST_TMPDIR/jobs-$rid.json"
-      jq -nc --arg c "${cl:-other}" '[
+      startup_failure) echo '{"jobs": []}' >"$TEST_TMPDIR/jobs-$rid.json" ;;
+      failure | timed_out)
+        jq -nc --argjson j "$((rid * 10))" --arg c "$co" \
+          '{jobs: [{id: 1, conclusion: "success"}, {id: $j, conclusion: $c}]}' >"$TEST_TMPDIR/jobs-$rid.json"
+        jq -nc --arg c "${cl:-other}" '[
         {annotation_level: "failure", message: "Process completed with exit code 1."},
         {annotation_level: "failure", message: "failure-class=\($c): why"}]' >"$TEST_TMPDIR/ann-$((rid * 10)).json"
-      ;;
-    *) ;;
+        ;;
+      *) ;;
     esac
   done
   jq -sc '{total_count: length, workflow_runs: .}' <<<"$(printf '%s\n' "${runs[@]}")" >"$TEST_TMPDIR/wf-$id.json"
@@ -188,6 +192,18 @@ out=$(run)
 assert_exit "a skipped-validation red is still a read" 0 "$?"
 assert_contains "a workflow-editing PR's red leaves the code lane healthy" "$out" "code-review ci healthy"
 assert_contains "a workflow-editing PR's red leaves the security lane healthy" "$out" "security-review ci healthy"
+
+reset
+page 1 "${BOTH_PAGE[@]}"
+wf 11 completed:failure:1::skipped-validation completed:success:3
+wf 22 completed:failure:1::skipped-validation completed:success:3
+for f in "$TEST_TMPDIR"/ann-*.json; do
+  jq -c '[range(100) | {annotation_level: "failure", message: "Process completed with exit code 1."}] + .[1:]' "$f" >"$TEST_TMPDIR/ann.tmp" &&
+    mv "$TEST_TMPDIR/ann.tmp" "$f"
+done
+out=$(run)
+assert_contains "a skipped-validation annotation at 101 of 101 is read (all pages)" "$out" "code-review ci healthy"
+assert_eq "the annotation read asks for every page" 2 "$(grep -c 'api --paginate .*/annotations' "$TEST_TMPDIR/calls")"
 
 reset
 page 1 "${BOTH_PAGE[@]}"

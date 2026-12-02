@@ -58,11 +58,16 @@ failed read, a list cut short or no such run keeps the FAIL.
   `verify:earlier-fail`. Counted PASS or PASS-NOTES verdicts at the
   head whose runs were all created after every such FAIL's run (each
   creation time read fresh from GitHub, which a re-attempt keeps; a missing
-  one keeps the refusal) clear it when the
+  one keeps the refusal) clear it, and those passes decide, as below: under
+  `merge.earlier-fail-supersede` `latest-pass` (the default), pr-verify's
+  newest verdict governs, whatever the change, and each such clear writes one
+  `babysit-verify-supersede` line to stderr (pull request, head, FAILed heads,
+  time, mode). The rest of this item is `same-change-carries`, which clears
+  only when the
   pull request's own change at the head differs from its change at every
   FAILed head (`change_digest`: a head that only merges the branch or adds
   an empty commit carries the FAIL forward, and a diff that holds no change
-  or answers 404 keeps the refusal), and those passes decide, as below. A
+  or answers 404 keeps the refusal). A
   FAILed head of the same change is cleared too when every counted FAIL at
   that head records `spec_kind` `refs` for this pull request and every
   counted pass at the head records `spec_kind` `closes` with exactly the
@@ -362,6 +367,7 @@ LEGACY_FAILS_VERSION = 1
 INDEX_RUNS_CAP = 120
 INDEX_NAMES_CAP = 100
 INDEX_READS_PREFIX = "babysit-index-reads"
+SUPERSEDE_PREFIX = "babysit-verify-supersede"
 EMPTY_ETAG_SUFFIX = ".empty-etag"
 EMPTY_ETAG_SEED_NAME = "babysit-empty-etag-seed"
 EMPTY_NAMED = {"total_count": 0, "artifacts": []}
@@ -615,7 +621,9 @@ BRIEFED_ISSUE_QUERY = (
 )
 ADMISSION_RECORD_MARKER = "<!-- issue-admission-record -->"
 VERDICT_MARKER = "<!-- intake-triage verdict -->"
+VERDICT_HEADING = "### intake-triage / apply-verdict"
 VERDICT_CLEAR = "The latest triage verdict holds nothing: "
+VERDICT_CLEARED = "Cleared: the triage verdict holds nothing, and "
 VERDICT_CLEAR_OUTCOMES = ("the issue is at `", "admission moved the issue to `")
 JUDGED_RE = re.compile(
     r"<!-- intake-triage judged title_sha256:([0-9a-f]{64}) body_sha256:([0-9a-f]{64}) -->"
@@ -935,9 +943,10 @@ def briefed_issue(issue: Any, app_id: int | None) -> bool:
 def triage_briefed(comments: list[Any], app_id: int, title: str, body: str) -> bool:
     """admit.mjs triageBriefed over GraphQL comment nodes: the first lanes App
     (`app_id`) comment opening with `VERDICT_MARKER`, last edited by none or
-    the App, whose second line opens with `VERDICT_CLEAR` and one of
-    `VERDICT_CLEAR_OUTCOMES`, and whose last line (`JUDGED_RE`) names `title`
-    and `body` by sha256. Pure.
+    the App, whose verdict line opens with `VERDICT_CLEAR` (second line) or,
+    under a `VERDICT_HEADING` second line, `VERDICT_CLEARED` (third line),
+    then one of `VERDICT_CLEAR_OUTCOMES`, and whose last line (`JUDGED_RE`)
+    names `title` and `body` by sha256. Pure.
 
     The owner's standing rule and its triage-verdict reading: row L318 of
     `docs/owner-decisions.md` in the org's architecture repository, and that
@@ -963,15 +972,16 @@ def triage_briefed(comments: list[Any], app_id: int, title: str, body: str) -> b
         return False
     lines = own["body"].split("\n")
     stamp = JUDGED_RE.fullmatch(lines[-1])
+    if lines[1] == VERDICT_HEADING:
+        verdict, clear = (lines[2] if len(lines) > 2 else ""), VERDICT_CLEARED
+    else:
+        verdict, clear = lines[1], VERDICT_CLEAR
 
     def digest(text: str) -> str:
         return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
 
     return (
-        any(
-            lines[1].startswith(VERDICT_CLEAR + outcome)
-            for outcome in VERDICT_CLEAR_OUTCOMES
-        )
+        any(verdict.startswith(clear + outcome) for outcome in VERDICT_CLEAR_OUTCOMES)
         and stamp is not None
         and stamp[1] == digest(title)
         and stamp[2] == digest(body)
@@ -1036,21 +1046,69 @@ def _event_time(text: Any) -> float | None:
         return None
 
 
+def status_field(text: str) -> dict[str, Any] | None:
+    """The Work status field's id and `field-events-since` cutoff (epoch
+    seconds, None when unset or no time) in the pipeline config `text`, or
+    None when it holds no `models.issue-status` block, so status lives in
+    labels. Raises `_Unreadable` on a block with no field id."""
+    key = merge_policy.ISSUE_STATUS_KEY
+    try:
+        rows = merge_policy._records_below(text, key)
+    except merge_policy.PolicyReadError as exc:
+        raise _Unreadable(f"{key}: {exc}") from exc
+    if not rows:
+        return None
+    field_id = rows.get("field-id", "")
+    if not field_id.isascii() or not field_id.isdigit():
+        raise _Unreadable(f"{key}: no field id")
+    return {"id": int(field_id), "since": _event_time(rows.get("field-events-since"))}
+
+
 def patch_cap_stopped(
-    comments: list[Any], events: list[Any], humans: frozenset[int], app_id: int | None
+    comments: list[Any],
+    events: list[Any],
+    humans: frozenset[int],
+    app_id: int | None,
+    field_events: list[Any] | None = None,
+    status: dict[str, Any] | None = None,
 ) -> bool:
     """admit.mjs patchCapStopped: whether the lanes App's report-outcome
     comment routed a scan-refused-patch stop to intake after a listed human
     last added agent-ready. The App's own adds do not reset it. `comments` and
-    `events` are the issue's REST comments and events. Pure."""
+    `events` are the issue's REST comments and events. With `status`
+    (`status_field`), as read-status.mjs statusEvents and admission-record.mjs
+    personAdmissions read it: a label add counts only before its cutoff, and a
+    listed human's set of that field to agent-ready in `field_events` (the
+    Work status query's timeline nodes) resets the stop too. Pure."""
+    since = None if status is None else status["since"]
+    cutoff = (
+        float("inf") if status is None else float("-inf") if since is None else since
+    )
+    field = None if status is None else str(status["id"])
     added = [
-        _event_time(event.get("created_at"))
+        at
         for event in map(json_object, events)
         if event.get("event") == "labeled"
         and json_object(event.get("label")).get("name") == AGENT_READY_LABEL
         and json_object(event.get("actor")).get("id") in humans
+        and (at := _event_time(event.get("created_at"))) is not None
+        and at < cutoff
     ]
-    reset = max((at for at in added if at is not None), default=float("-inf"))
+    for event in map(json_object, field_events or []):
+        kind = event.get("__typename")
+        actor = json_object(event.get("actor"))
+        if (
+            field is not None
+            and kind in ("IssueFieldAddedEvent", "IssueFieldChangedEvent")
+            and json_object(event.get("issueField")).get("fullDatabaseId") == field
+            and event.get("newValue" if kind == "IssueFieldChangedEvent" else "value")
+            == AGENT_READY_LABEL
+            and actor.get("__typename") == "User"
+            and actor.get("databaseId") in humans
+            and (at := _event_time(event.get("createdAt"))) is not None
+        ):
+            added.append(at)
+    reset = max(added, default=float("-inf"))
 
     def stopped(comment: dict[str, Any]) -> bool:
         rows = re.split(r"\r?\n", str(comment.get("body") or ""))
@@ -1402,6 +1460,8 @@ CARRIED_RUN_SECTION = "carried-run-record"
 CARRIED_RECORD_SECTION = "carried-fail-head-ref"
 CARRIED_ON_BRANCH = "carried-on-branch"
 UNREAD_RECORD_SECTION = "unreadable-fail-head-ref"
+DRAFT_JUDGMENT_SECTION = "draft-judgment"
+RUN_ARTIFACTS_SECTION = "run-artifacts"
 RUN_FIELDS = (
     "id",
     "path",
@@ -1766,8 +1826,11 @@ class Reader:
         default_factory=lambda: os.environ.get(HEAD_REFS_ENV) or None
     )
     max_fails: int = merge_policy.MAX_VERIFY_FAILS
+    earlier_fail_supersede: str = merge_policy.LATEST_PASS
     agent_identity: str | None = None
     baseline_file: str | None = None
+    synced_copy_apps: tuple[int, ...] = ()
+    synced_copy_branch: str | None = None
     listing_max_age: timedelta | None = LISTING_MAX_AGE
     _any_age: bool = False
     _artifacts: list[dict[str, Any]] | None = None
@@ -1830,6 +1893,7 @@ class Reader:
     )
     _own_agents: tuple[Any, datetime] | None = None
     _size_field: tuple[Any, datetime] | None = None
+    _status_field: tuple[Any, datetime] | None = None
     _own_agent_issues: dict[int, tuple[Any, tuple[datetime, ...]]] = field(
         default_factory=dict
     )
@@ -1856,6 +1920,11 @@ class Reader:
     _closing_refs: dict[int, dict[str, Any]] = field(default_factory=dict)
     _head_passes: dict[int, list[tuple[int, str, Any]]] = field(default_factory=dict)
     index_reads: int = 0
+
+    def configure(self, config: merge_policy.PipelineConfig) -> None:
+        """Judge under `config` from here on (`reader_settings`)."""
+        for name, value in reader_settings(config).items():
+            setattr(self, name, value)
 
     def _listing(self) -> list[dict[str, Any]]:
         """`_current_listing`, noting when it began to be read
@@ -3218,16 +3287,44 @@ class Reader:
 
     def _patch_capped(self, number: int) -> bool:
         """Whether issue `number`'s last run stopped over the scan job's
-        patch cap (`patch_cap_stopped`), once per Reader. A failed read raises
-        `_Unreadable`."""
+        patch cap (`patch_cap_stopped`), once per Reader, with the Work status
+        field (`status_field`) under the config at the default branch. A failed
+        read raises `_Unreadable`."""
         if number not in self._patch_caps:
             with run_cache.track() as taken:
                 run_cache.note(run_cache.now())
+                if self._status_field is None:
+                    self._status_field = self._default_branch_file(
+                        "issue-status-field",
+                        merge_policy.CONFIG_PATH,
+                        "pipeline config",
+                        status_field,
+                        self._text_file,
+                    )
+                status, at = self._status_field
+                run_cache.note(at)
+                nodes = None
+                if status is not None:
+                    node = self._graphql(
+                        merge_policy.ISSUE_STATUS_QUERY,
+                        number,
+                        "field events",
+                        env=self._env(),
+                    ).get("issue")
+                    nodes = json_object(json_object(node).get("timelineItems")).get(
+                        "nodes"
+                    )
+                    if not is_json_array(nodes):
+                        raise _Unreadable(
+                            f"#{number}: the Work status field could not be read"
+                        )
                 capped = patch_cap_stopped(
                     self._issue_listing(number, "comments"),
                     self._issue_listing(number, "events"),
                     self._trusted_humans(),
                     self._lane_app_id(),
+                    nodes,
+                    status,
                 )
             self._patch_caps[number] = (capped, tuple(taken))
         capped, read_at = self._patch_caps[number]
@@ -3751,7 +3848,25 @@ class Reader:
         no FAIL-shaped name may still be uploading its FAIL: while it has not
         completed, `_Unreadable`; once it is seen completed, its artifacts are
         read again, since the FAIL may have uploaded between the two reads,
-        and that read decides (no FAIL then: its FAIL upload failed)."""
+        and that read decides (no FAIL then: its FAIL upload failed). A set
+        that holds a FAIL can only refuse, so the run's gate processes share
+        it for `run_cache.MAX_AGE`, each noting when it was read; a set with
+        no FAIL is read by each process, since a re-run keeps the run's id
+        and may upload one."""
+
+        def holds_fail(found: list[dict[str, Any]]) -> bool:
+            return any(FAIL_PREFIX_RE.match(str(a.get("name") or "")) for a in found)
+
+        key = f"{self.repo}|{run_id}"
+        shared = run_cache.get_dated(RUN_ARTIFACTS_SECTION, key, run_cache.MAX_AGE)
+        if (
+            shared is not None
+            and is_json_array(shared[0])
+            and all(map(_listed_entry, shared[0]))
+            and holds_fail(shared[0])
+        ):
+            run_cache.note(shared[1])
+            return shared[0]
 
         def read() -> list[dict[str, Any]]:
             answer = self._api_object(
@@ -3773,8 +3888,9 @@ class Reader:
                 raise _Unreadable(f"the artifacts of run {run_id} could not be read")
             return [a for a in items if a["expired"] is False]
 
+        at = run_cache.now()
         items = read()
-        if not any(FAIL_PREFIX_RE.match(str(a.get("name") or "")) for a in items):
+        if not holds_fail(items):
             record = json_object(
                 self._actions(
                     ["api", f"repos/{self.repo}/actions/runs/{run_id}"], f"run {run_id}"
@@ -3786,6 +3902,9 @@ class Reader:
                     f"run {run_id} holds a FAIL index and is still running"
                 )
             items = read()
+        if holds_fail(items):
+            run_cache.put(RUN_ARTIFACTS_SECTION, key, items, at)
+        run_cache.note(at)
         return items
 
     def _index_hits(
@@ -4283,7 +4402,8 @@ class Reader:
                 refusal, detail = REPEATED_FAIL, capped(heads)
         elif fails and (
             not self._passes_follow(fails, passes)
-            or not self._change_differs(
+            or self.earlier_fail_supersede == merge_policy.SAME_CHANGE_CARRIES
+            and not self._change_differs(
                 head,
                 failed,
                 lambda sha: (
@@ -4317,6 +4437,21 @@ class Reader:
             detail = f"created {created.isoformat()}"
         else:
             refusal = MISSING
+        cleared = sorted(failed - {head})
+        if cleared and refusal not in (FAIL, REPEATED_FAIL, EARLIER_FAIL):
+            print(
+                f"{SUPERSEDE_PREFIX} "
+                + json.dumps(
+                    {
+                        "pr": number,
+                        "head": head,
+                        "failedHeads": cleared,
+                        "at": (self.now or datetime.now(UTC)).isoformat(),
+                        "mode": self.earlier_fail_supersede,
+                    }
+                ),
+                file=sys.stderr,
+            )
         return Evidence(
             refusal, head, tuple(verdicts), ignored, detail, head_superseded
         )
@@ -4497,9 +4632,9 @@ class Reader:
         return max(times, default=None)
 
     def _fresh_created(self, run_id: int) -> datetime | None:
-        """When the run was created, from a record this process read from
-        GitHub: a cached or carried record could be forged, so it is read
-        again. A re-attempt keeps `created_at` and moves `run_started_at`
+        """When the run was created, from the record this process reads from
+        GitHub, never from the run cache; the draft judgment resting on it is
+        shared only as a False read whole (`_draft_judged`). A re-attempt keeps `created_at` and moves `run_started_at`
         later, so a re-run of an old judgment never looks newer than a FAIL
         that followed it. None when the record holds no time; raises
         `_Unreadable` when the read fails."""
@@ -4527,13 +4662,25 @@ class Reader:
         completes, so the run it judged is among them. The verifier run's
         creation is read fresh (`_fresh_created`), so no carried record can
         turn a FAIL away. A failed read, a list cut short, a time that cannot
-        be read, or no run before it answers False: the FAIL counts."""
+        be read, or no run before it answers False: the FAIL counts. A False
+        read whole is shared by the run's gate processes, however long ago:
+        it rests on runs at a fixed head created before a fixed run. A True
+        dismisses the FAIL, so each process reads it fresh and none is
+        shared: a stored answer can keep a FAIL counted, never turn one
+        away."""
         key = (sha, run_id)
         if key not in self._draft_judgments:
-            try:
-                self._draft_judgments[key] = self._judged_a_draft(sha, run_id)
-            except _Unreadable:
-                self._draft_judgments[key] = False
+            shared_key = f"{self.repo}|{sha}|{run_id}"
+            judged = run_cache.get(DRAFT_JUDGMENT_SECTION, shared_key, None)
+            if judged is not False:
+                try:
+                    judged = self._judged_a_draft(sha, run_id)
+                except _Unreadable:
+                    judged = False
+                else:
+                    if not judged:
+                        run_cache.put(DRAFT_JUDGMENT_SECTION, shared_key, False)
+            self._draft_judgments[key] = judged
         return self._draft_judgments[key]
 
     def _judged_a_draft(self, sha: str, run_id: int) -> bool:
@@ -4549,17 +4696,21 @@ class Reader:
         )
         runs = listed.get("workflow_runs")
         if not is_json_array(runs) or listed.get("total_count") != len(runs):
-            return False
+            raise _Unreadable(
+                f"the checks runs at {sha[:12]} could not be listed whole"
+            )
         created = self._fresh_created(run_id)
         if created is None:
-            return False
+            raise _Unreadable(f"run {run_id}'s creation time could not be read")
         before: list[Any] = []
         for checks in map(json_object, runs):
             try:
                 if postmerge._time(checks.get("created_at")) < created:
                     before.append(checks.get("id"))
-            except postmerge.PostMergeReadError:
-                return False
+            except postmerge.PostMergeReadError as exc:
+                raise _Unreadable(
+                    f"a checks run at {sha[:12]} has no readable creation time"
+                ) from exc
         return bool(before) and all(self._draft_run(i) for i in before)
 
     def _draft_run(self, run_id: Any) -> bool:
@@ -4568,11 +4719,11 @@ class Reader:
         as `success` (a draft's run) or `skipped` (not), a condition that
         reads the run's own event, which a re-run keeps. The jobs API can list
         a finished job's steps empty or cut short (pr-require-checks.yml's
-        ci-status notes), so anything else raises `_Unreadable`: jobs not read
-        whole, no one ci-status job, the step not listed once, or no such
+        ci-status notes), so anything else raises `_Unreadable`: an id that is
+        not an integer, jobs not read whole, no one ci-status job, the step not listed once, or no such
         conclusion (resolve-pr.mjs `draftRun`)."""
         if type(run_id) is not int:
-            return False
+            raise _Unreadable(f"a checks run lists the id {run_id!r}")
         if run_id not in self._draft_runs:
             listed = json_object(
                 self._actions(
@@ -5105,7 +5256,9 @@ class Reader:
             if "trusted_actors_blob" in record:
                 return record["trusted_actors_blob"] != self._list_blob
             if self._list_copy is None:
-                self._list_copy = (
+                self._list_copy = not merge_policy.checkout_lacks(
+                    TRUSTED_ACTORS_PATH, tip
+                ) and (
                     merge_policy.checkout_file_at(TRUSTED_ACTORS_PATH, tip) is not None
                     or merge_policy._file_at(owner, name, TRUSTED_ACTORS_PATH, tip)
                     is not None
@@ -5128,16 +5281,13 @@ class Reader:
         head now. An unreadable pull request is a hold, but an unreadable
         verdict on a lanes App entry is `QUEUE_READS`: the merge queue's
         ci-status reads that entry's verdict itself and refuses it
-        fail-closed, while it reads none for any other author. A dependency
-        manager's entry is the lane's Dependabot class, which pr-verify never
-        judges, so it is not held here."""
+        fail-closed, while it reads none for any other author. An entry that
+        needs no verdict (`verdict_exemption`) is not held here."""
         try:
             pr = merge_policy.pull_request(self.repo, number)
         except merge_policy.PolicyReadError:
             return UNREADABLE
-        if dependency_bot(pr.get("user")) or _native_baseline(
-            self.repo, pr, self.agent_identity, self.baseline_file
-        ):
+        if verdict_exemption(self.repo, pr, self) is not None:
             return None
         head = str(json_object(pr.get("head")).get("sha"))
         refusal = self.evidence(number, head, pr).refusal
@@ -5784,10 +5934,15 @@ def capped_close(
             raise RuntimeError(f"#{issue} Work status: {exc}") from exc
         return states[issue]
 
+    mapped = (
+        [n for _, group in issue_status.labels for n in group]
+        if issue_status is not None and read_status
+        else []
+    )
     for node in live.values():
         if (
             refused := merge_policy.issue_hold_refusal(
-                node, issue_holds, read_status and status, hold_states
+                node, issue_holds, read_status and status, hold_states, mapped
             )
         ) is not None:
             return {"closed": False, "reason": refused}
@@ -5821,8 +5976,11 @@ def capped_close(
             f"repos/{repo}/issues/{issue}/comments?per_page=100", f"#{issue} comments"
         )
         found = _capped_record(comments, identity, number)
-        carried = admission.lower() in (
-            label.lower() for label in merge_policy._label_names(live[issue]) or []
+        carried = (
+            states.get(issue) == issue_status.ready_state
+            if issue_status is not None and read_status
+            else admission.lower()
+            in (label.lower() for label in merge_policy._label_names(live[issue]) or [])
         )
         if found is not None and found[0][3] is not None:
             prior, since = found
@@ -6014,14 +6172,9 @@ def _capped_close_main(args: argparse.Namespace, now: datetime | None) -> int:
         if base.error:
             raise merge_policy.PolicyReadError(base.error)
         config = merge_policy.with_default_branch(args.repo, base)
-        reader = Reader(
-            args.repo,
-            args.branch,
-            now=now,
-            max_fails=config.max_verify_fails,
-            agent_identity=config.agent_identity,
+        reader = configured_reader(
+            args.repo, args.branch, config, now=now, listing_max_age=None
         )
-        reader.listing_max_age = None
         holds = tuple(h for h in args.hold_label if h)
         owner, _, name = args.repo.partition("/")
         issue_holds = merge_policy.issue_hold_labels(
@@ -6938,8 +7091,80 @@ def _after_the_read_floor(judge: Callable[[], dict[str, Any]]) -> dict[str, Any]
     return report
 
 
+def reader_settings(config: merge_policy.PipelineConfig) -> dict[str, Any]:
+    """The `Reader` fields `config` sets: the FAIL cap,
+    `merge.earlier-fail-supersede`, the agent identity, and the keys
+    `verdict_exemption` reads."""
+    return {
+        "max_fails": config.max_verify_fails,
+        "earlier_fail_supersede": config.earlier_fail_supersede,
+        "agent_identity": config.agent_identity,
+        "baseline_file": config.baseline_file,
+        "synced_copy_apps": config.synced_copy_apps,
+        "synced_copy_branch": config.synced_copy_branch,
+    }
+
+
+def configured_reader(
+    repo: str, branch: str, config: merge_policy.PipelineConfig, **fields: Any
+) -> Reader:
+    """A `Reader` that judges under `config` (`reader_settings`); `fields`
+    sets any other field, and overrides a setting the caller resolved
+    itself."""
+    return Reader(repo, branch, **(reader_settings(config) | fields))
+
+
+DEPENDENCY_MANAGER = "dependency-manager"
+NATIVE_BASELINE = "native-baseline"
+SYNCED_COPY = "synced-copy"
+DEPENDENCY_MANAGER_DETAIL = (
+    "a dependency manager's pull request, which pr-verify never judges: "
+    "no verdict is read"
+)
+
+
+@dataclass(frozen=True)
+class Exemption:
+    """Why a pull request needs no verifier verdict: its `kind` and the
+    `detail` a report shows."""
+
+    kind: str
+    detail: str
+
+
+def verdict_exemption(
+    repo: str,
+    pr: Mapping[str, Any],
+    settings: Reader | merge_policy.PipelineConfig,
+) -> Exemption | None:
+    """Why the REST pull request `pr` needs no verifier verdict under
+    `settings`, or None when it needs one: a dependency manager's
+    (`dependency_bot`), which pr-verify never judges; a `merge.synced-copy`
+    App's sync; or the agent identity's change to `merge.baseline-file` alone
+    (`_native_baseline`). Every path that asks for a verdict asks here."""
+    if dependency_bot(pr.get("user")):
+        return Exemption(DEPENDENCY_MANAGER, DEPENDENCY_MANAGER_DETAIL)
+    if merge_policy.synced_copy(
+        pr, settings.synced_copy_apps, settings.synced_copy_branch
+    ):
+        return Exemption(
+            SYNCED_COPY, synced_copy_detail(str(settings.synced_copy_branch))
+        )
+    if _native_baseline(repo, pr, settings.agent_identity, settings.baseline_file):
+        return Exemption(NATIVE_BASELINE, baseline_detail(str(settings.baseline_file)))
+    return None
+
+
 def baseline_detail(baseline_file: str) -> str:
     return f"changes only {baseline_file} (merge.baseline-file): no issue link or verdict is read"
+
+
+def synced_copy_detail(branch: str) -> str:
+    return (
+        f"a merge.synced-copy App's pull request from {branch}, which the "
+        "managed-files guard holds to the standards sync manifest: no verdict "
+        "or risk score is read"
+    )
 
 
 def _link_shape(refusal: str | None) -> bool:
@@ -6949,7 +7174,7 @@ def _link_shape(refusal: str | None) -> bool:
 
 
 def _native_baseline(
-    repo: str, pr: dict[str, Any], identity: str | None, baseline_file: str | None
+    repo: str, pr: Mapping[str, Any], identity: str | None, baseline_file: str | None
 ) -> bool:
     if pr.get("changed_files") != 1 or not merge_policy.baseline_only(
         pr, identity, baseline_file, [str(baseline_file)]
@@ -6980,8 +7205,7 @@ def _evidence_report(args: argparse.Namespace, reader: Reader) -> dict[str, Any]
     except merge_policy.PolicyReadError as exc:
         refusal = Evidence(UNREADABLE, args.head, (), 0, f"config: {exc}")
         return refusal.report() | link
-    reader.max_fails = config.max_verify_fails
-    reader.agent_identity = config.agent_identity
+    reader.configure(config)
     if args.lane_reviews:
         try:
             pr = merge_policy.pull_request(args.repo, args.number)
@@ -6992,18 +7216,10 @@ def _evidence_report(args: argparse.Namespace, reader: Reader) -> dict[str, Any]
         pr = merge_policy.cached_pull_request(
             os.environ.get(PULL_ENV), args.repo, args.number, args.head
         )
-    native_baseline = (
-        args.lane_link
-        and args.lane_reviews
-        and _native_baseline(
-            args.repo, json_object(pr), config.agent_identity, config.baseline_file
-        )
-    )
-    if native_baseline:
+    exempt = verdict_exemption(args.repo, json_object(pr), config)
+    if exempt is not None:
         link["ineligible"] = None
-        evidence = Evidence(
-            None, args.head, (), 0, baseline_detail(str(config.baseline_file))
-        )
+        evidence = Evidence(None, args.head, (), 0, exempt.detail)
     elif link.get("ineligible") is not None:
         refusal = Evidence(INELIGIBLE, args.head, (), 0, link["ineligible"])
         return refusal.report() | link
@@ -7013,7 +7229,7 @@ def _evidence_report(args: argparse.Namespace, reader: Reader) -> dict[str, Any]
         evidence.refusal is None
         and reader.saved
         and not args.shared_listing
-        and not native_baseline
+        and exempt is None
     ):
         reader.refresh()
         evidence = reader.evidence(args.number, args.head, pr)
@@ -7023,6 +7239,8 @@ def _evidence_report(args: argparse.Namespace, reader: Reader) -> dict[str, Any]
         link["wholeReviewWanted"] = False
         if head != args.head:
             link["reviews"] = f"unreadable: the head is {head}, not {args.head}"
+        elif exempt is not None and exempt.kind == SYNCED_COPY:
+            link["reviews"] = None
         else:
             rung = merge_policy.effective_rung(
                 config_rung=config.rung,

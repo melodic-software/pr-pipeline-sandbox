@@ -4,6 +4,7 @@
 # test-scope: plugins/work-items/tools/work-item-tracker/lib/id.sh plugins/work-items/tools/work-item-tracker/lib/lease.sh
 # test-scope: plugins/work-items/tools/work-item-tracker/adapters/github/get-field-options.sh plugins/work-items/tools/work-item-tracker/adapters/github/common.sh
 set -uo pipefail
+unset RUNNER_TEMP GITHUB_ACTIONS
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DISPATCHER="$SCRIPT_DIR/work-item-tracker.sh"
@@ -157,6 +158,13 @@ ERR="$(run_dispatcher add-recurrence "fake:o/r#1" --source-link https://example.
 RC_CAPTURE=$?
 assert_eq "undeclared add-recurrence verb → exit 6" "6" "$RC_CAPTURE"
 assert_contains "exit-6 stderr names the add-recurrence verb" "$ERR" "add-recurrence"
+
+for v in set-native-status put-artifact list-artifacts get-artifact link-relates unlink-relates list-relates; do
+  ERR="$(run_dispatcher "$v" "fake:o/r#1" 2>&1 >/dev/null)"
+  RC_CAPTURE=$?
+  assert_eq "undeclared $v verb → exit 6" "6" "$RC_CAPTURE"
+  assert_contains "exit-6 stderr names the $v verb" "$ERR" "$v"
+done
 
 OUT="$(run_dispatcher capabilities)"
 assert_eq "capabilities → exit 0" "0" "$?"
@@ -475,7 +483,7 @@ ids() { jq -r '[.items[].id | sub("^fieldfake:o/r"; "")] | join(",")' <<<"$OUT";
 
 run_field_frontier field "$FIELD_ALL" --autonomous
 assert_eq "field storage: autonomous frontier → exit 0" "0" "$RC"
-assert_eq "a field hold holds; a field ready state frees nothing the labels hold" "#5" "$(ids)"
+assert_eq "on field storage a field hold holds and a hold label holds nothing" "#1,#3,#5" "$(ids)"
 assert_contains "the statuses are read for the candidates" "$(cat "$FIELD_LOG")" "get-statuses --field Work status fieldfake:o/r#1"
 
 run_field_frontier labels "$FIELD_ALL" --autonomous
@@ -491,7 +499,7 @@ assert_eq "a status read refused for its trust configuration fails closed with e
 assert_eq "a status read refused for its trust configuration prints no envelope" "" "$OUT"
 
 run_field_frontier field '{"fieldfake:o/r#1":null,"fieldfake:o/r#2":"needs-owner-decision","fieldfake:o/r#3":null,"fieldfake:o/r#4":null,"fieldfake:o/r#5":"ready"}' --autonomous
-assert_eq "an answered hold on an item without a hold label drops it from the frontier" "#5" "$(ids)"
+assert_eq "a hold state on the field drops the item from the frontier" "#1,#3,#5" "$(ids)"
 
 run_field_frontier unreachable "$FIELD_ALL" --autonomous
 assert_eq "an unread status storage fails closed with the adapter's exit" "8" "$RC"

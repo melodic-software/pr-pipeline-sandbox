@@ -7,21 +7,8 @@ effort, turn budget) and the App token grant. The config's contract is the
 
 ## Inputs
 
-| Input | Default | Meaning |
-|---|---|---|
-| `lane` | empty | The lane, its workflow's file stem; required unless `model-route` is set |
-| `activity` | empty | The activity to select from the lane's slots |
-| `model-route` | empty | A run that is no lane activity (`verify-pr`, `review-code`, `review-security`, `triage-issue`, `summarize-reuse`, `adjudicate-feedback`, and `resolve-issue` for the upkeep and release intake model jobs): resolve only its models profile. Set it or `lane`, not both |
-| `base-path` | `.base` | The base-SHA checkout; every config, schema and vocabulary read is under it |
-| `standards-path` | empty | A standards checkout (`download-standards`' `path`), made before head code ran; when set, the vocabulary and trusted-actor list are read from under it instead |
-| `config-path` | `docs/conventions/pr-pipeline.yaml` | The config, relative to `base-path`; for test callers only |
-| `output-path` | required | Where the `ResolvedConfig` JSON file is written |
-| `event-name`, `event-path` | the run's event | Decide an `events` predicate |
-| `pr-number` | empty | `check-trusted-trigger`'s `pr-number` output |
-| `head-sha` | empty | The gated head SHA; a `mergeable` predicate needs it |
-| `prepare-supported` | `false` | `true` only from a runner that performs a leaf's `prepare` step |
-| `applied-by-supported` | empty | The `applied-by` keys this runner hands on, comma- or space-separated; `pr-run-activity-read.yml` passes `patch` |
-| `github-token` | `${{ github.token }}` | Read-only; used only when a predicate needs the PR's labels, draft state, mergeability or changed files |
+[`action.yml`](action.yml) declares each input with its default and description.
+`pr-run-activity-read.yml` passes `applied-by-supported: patch`.
 
 It reads the config and `docs/conventions/pr-pipeline/pr-pipeline.schema.json` under `base-path`,
 and the vocabulary and the trusted-actor list from `components/github-actions-conventions/` and
@@ -123,7 +110,7 @@ instead), and with `models.issue-status` set the trusted Work status is folded i
 The file at `output-path` holds `version`, `source` (`base-path`, `config-path`), `lane` (name,
 stage, enabled, and every slot resolved), `selected` (the requested activity's slot, or null),
 `loop`, `review-threads`, `limits` and `merge`. A slot whose activity sets `applied-by` carries it. Every default is applied: `scope` `diff`, `enabled` true, `loop` 2 and 3,
-`review-threads.reviewer-ids` `[]`,
+`review-threads.reviewer-ids` `[]` (`review-threads.lane-cleared` passes through only when set),
 the `limits` ([README, Limits](../../../docs/conventions/pr-pipeline/README.md#limits)),
 `merge.rung` `off`, `stack-landing` `manual`. A skill slot carries `models`: its profile name and
 that profile's `model`, `effort` (null when unset), `subagent-model` (`inherit` when unset) and
@@ -157,12 +144,14 @@ field events with actor, time and values, and `fieldSetters` folds them to each 
 setter. `write-status.mjs` holds the state writer (`statusWriter`, whose `set` and
 `leaveAgentReady` throw `StatusWriteError`). `read-status.mjs` hands the
 status-label readers outside resolve (the WIP cap, born-triaged, intake re-entry, the triage
-sweep, work-unblock) the issue's labels as that field decides them: a trusted field state replaces
-the queue labels, hold labels and agent-ready stay. An unset field leaves the labels, and so does
-an unset `models.issue-status`; a failed read, a read past the reader's limit, or a config that
-cannot be loaded throws `StatusReadError`. Its `statusEvents` adds the field's changes to the REST events as label events,
-and `resolve-config.mjs`'s `issuesByStatus` lists open issues by trusted field state, or by label
-where the field is unset; an issue whose field value and newest event still disagree is left out,
+sweep, work-unblock) the issue's labels as that field decides them: every mapped status label,
+holds and agent-ready included, is dropped, and a trusted field state adds its own first label.
+An unset field adds none, and an unset `models.issue-status` leaves the labels as they are; a
+failed read, a read past the reader's limit, or a config that cannot be loaded throws
+`StatusReadError`. Its `statusEvents` adds the field's changes to the REST events as label events
+and drops the REST events of mapped status labels from `field-events-since` on, and
+`resolve-config.mjs`'s `issuesByStatus` lists open issues by trusted field state, an unset field
+listing as `needs-triage`, the floor; an issue whose field value and newest event still disagree is left out,
 named in the result's `held` and a `::notice::`. A slot's `applies-when` replaces its activity's. `merge.diff-check.denied-paths` resolves
 to the config's own list, with nothing added.
 

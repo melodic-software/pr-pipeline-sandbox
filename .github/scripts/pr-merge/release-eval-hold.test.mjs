@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { after, test } from "node:test";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
 
-import { EVAL_GATED_LABEL as REPORT_OUTCOME_EVAL_GATED_LABEL } from "../work-resolve-issue/report-outcome.mjs";
+import { EVAL_GATED_LABEL as REPORT_OUTCOME_EVAL_GATED_LABEL, evalHoldComment as laneHoldComment, personHoldComment } from "../work-resolve-issue/report-outcome.mjs";
 import {
   CANNOT_START_CAUSES,
-  CANNOT_START_JOB,
   cannotStartCause,
   cannotStartMarker,
   citedRun,
@@ -23,54 +20,66 @@ import {
   markers,
   mayRelease,
   onDefaultBranch,
+  OWN_LABEL_WINDOW_MS,
   ownLines,
   RELEASES_PER_RUN,
-  VERDICT_JOB,
   verdictFailed,
   runVouches,
 } from "./release-eval-hold.mjs";
+import {
+  APP,
+  CANNOT_RUN_ID,
+  CAPTURED_JOBS,
+  CAPTURED_LABEL_EVENT,
+  HEAD,
+  HUMANS,
+  LABELED_AT,
+  LOSS_RUN_ID,
+  OLD,
+  PERSON,
+  RAN,
+  REPO,
+  RUN_ID,
+  SKILL_FILE,
+  STRANGER,
+  TIP,
+  TRUSTED,
+  WORKFLOW,
+  appEvents,
+  cannotStartJob,
+  cannotStartJobs,
+  ciRecord,
+  comment,
+  compareRun,
+  events,
+  fakeGitHub,
+  holdComment,
+  holdLine,
+  isWrite,
+  labeledBy,
+  listedRun,
+  lossJobs,
+  lossRun,
+  outputFile,
+  pull,
+  quiet,
+  quietMain,
+  recordComment,
+  recordLine,
+  recordedToo,
+  withJob,
+} from "./release-eval-hold.fixture.mjs";
 
-const REPO = "melodic-software/claude-code-plugins";
-const PERSON = { login: "kyle-sexton", id: 153232337, type: "User" };
-const STRANGER = { login: "someone", id: 42, type: "User" };
-const APP = { login: "melodic-automation-lanes[bot]", id: 337595936, type: "Bot" };
-const HEAD = "b".repeat(40);
-const OLD = "c".repeat(40);
-const LABELED_AT = "2026-11-06T10:00:00Z";
-const HUMANS = new Set([PERSON.id]);
-
-const holdLine = (reason) => `<!-- pr-hold reason=${reason} -->`;
-const recordLine = (head) => `<!-- eval-pair verdict=no-loss validity=VALID head=${head} -->`;
-
-let nextId = 100;
-const comment = (body, { user = PERSON, at = "2026-11-06T11:00:00Z", app = null } = {}) => ({
-  id: nextId++,
-  html_url: `https://github.com/${REPO}/pull/7#issuecomment-${nextId}`,
-  user,
-  author_association: user === PERSON ? "OWNER" : "NONE",
-  performed_via_github_app: app,
-  created_at: at,
-  body,
+test("the captured labeled event is a person's do-not-merge label, the shape labeledBy builds on", () => {
+  assert.deepEqual(CAPTURED_LABEL_EVENT.actor, PERSON);
+  assert.equal(CAPTURED_LABEL_EVENT.event, "labeled");
+  assert.equal(CAPTURED_LABEL_EVENT.label.name, LABEL);
+  assert.equal(CAPTURED_LABEL_EVENT.performed_via_github_app, null);
+  assert.equal(decide({ pull: pull(), comments: [holdComment("2026-11-28T04:23:12Z"), recordComment(HEAD, { at: "2026-11-28T05:00:00Z" })], events: [CAPTURED_LABEL_EVENT], humans: HUMANS }).release, true);
 });
-
-const SKILL_FILE = { filename: "plugins/alpha/skills/x/SKILL.md" };
-const pull = ({ labels = [LABEL], head = HEAD, body = "Closes #1", user = APP, changedFiles = 1 } = {}) => ({
-  number: 7,
-  user,
-  state: "open",
-  head: { sha: head },
-  base: { repo: { default_branch: "main" } },
-  body,
-  changed_files: changedFiles,
-  labels: labels.map((name) => ({ name })),
-});
-
-const events = [{ event: "labeled", label: { name: LABEL }, created_at: LABELED_AT }];
-const holdComment = () => comment(`Held for eval.\n${holdLine("eval")}`, { at: "2026-11-06T10:01:00Z" });
-const recordComment = (head = HEAD, options = {}) => comment(`Paired eval: no loss.\n\n${recordLine(head)}\n`, options);
 
 const run = (overrides = {}) =>
-  decide({ pull: pull(), comments: [holdComment(), recordComment()], reviews: [], events, humans: HUMANS, ...overrides });
+  decide({ pull: pull(), comments: [holdComment(), recordComment()], events, humans: HUMANS, ...overrides });
 
 test("a listed human's VALID no-loss record at the current head releases an eval hold", () => {
   const result = run();
@@ -132,9 +141,9 @@ test("a hold line any account posted counts: an App's other reason keeps the hol
 
 test("the lanes App's eval hold line is a hold reason; the record is still a listed human's", () => {
   const app = comment(`Held for the eval.\n\n${holdLine("eval")}`, { user: APP, at: "2026-11-06T10:01:00Z", app: { id: 1, slug: "lanes" } });
-  assert.equal(run({ comments: [app, recordComment()] }).release, true);
+  assert.equal(run({ comments: [app, recordComment()], events: appEvents }).release, true);
   const appRecord = comment(recordLine(HEAD), { user: APP, app: { id: 1, slug: "lanes" } });
-  assert.equal(run({ comments: [app, appRecord] }).reason, "no-record");
+  assert.equal(run({ comments: [app, appRecord], events: appEvents }).reason, "no-record");
   const imposter = comment(holdLine("eval"), { user: { ...APP, login: "other[bot]" }, at: "2026-11-06T10:01:00Z" });
   assert.equal(run({ comments: [imposter, recordComment()] }).reason, "hold-reason-unlisted-author");
 });
@@ -144,7 +153,7 @@ test("a hold with no recorded reason is kept", () => {
 });
 
 test("only reasons and records since the newest label event count", () => {
-  const relabeled = [...events, { event: "labeled", label: { name: LABEL }, created_at: "2026-11-06T12:00:00Z" }];
+  const relabeled = [...events, labeledBy(PERSON, "2026-11-06T12:00:00Z")];
   assert.equal(run({ events: relabeled }).reason, "no-hold-reason");
   const newHold = comment(holdLine("eval"), { at: "2026-11-06T12:01:00Z" });
   assert.equal(run({ events: relabeled, comments: [holdComment(), recordComment(), newHold] }).reason, "no-record");
@@ -154,98 +163,17 @@ test("a pull request without the label is left alone", () => {
   assert.deepEqual(run({ pull: pull({ labels: [] }) }), { release: false, reason: "no-label" });
 });
 
-test("a body hold or a member veto keeps the hold", () => {
-  assert.equal(run({ pull: pull({ body: "Closes #1\n\nHold: waiting on the desk" }) }).reason, "body-hold");
+test("body hold phrases and a member's comment keep nothing; only the hold reason line does", () => {
+  assert.equal(run({ pull: pull({ body: "Closes #1\n\nHold: waiting on the desk" }) }).release, true);
   const veto = comment(`Paired eval: no loss, but do not merge yet.\n${recordLine(HEAD)}`);
-  assert.match(run({ comments: [holdComment(), veto] }).reason, /^member-veto-/);
+  assert.equal(run({ comments: [holdComment(), veto] }).release, true);
+  const other = comment(holdLine("superseded"), { at: "2026-11-06T10:02:00Z" });
+  assert.equal(run({ comments: [holdComment(), recordComment(), other] }).reason, "hold-reason-superseded");
 });
 
 test("ownLines drops fenced and quoted lines and keeps the rest", () => {
   assert.deepEqual([...ownLines("a\n```\nb\n```\n> c\nd")], ["a", "d"]);
 });
-
-const TRUSTED_DIR = mkdtempSync(join(tmpdir(), "release-eval-hold-"));
-after(() => rmSync(TRUSTED_DIR, { recursive: true, force: true }));
-const TRUSTED = join(TRUSTED_DIR, "trusted-actors.json");
-writeFileSync(
-  TRUSTED,
-  JSON.stringify({
-    version: 1,
-    actors: [
-      { id: PERSON.id, login: PERSON.login, kind: "human" },
-      { id: APP.id, login: APP.login, kind: "bot" },
-    ],
-  }),
-);
-
-let outputs = 0;
-const outputFile = () => {
-  const path = join(TRUSTED_DIR, `output-${outputs++}`);
-  writeFileSync(path, "");
-  return path;
-};
-
-const TIP = "9".repeat(40);
-const RAN = { total_count: 2, jobs: [
-  { name: "Compare Prepare", status: "completed", conclusion: "success" },
-  { name: "Compare Record", status: "completed", conclusion: "success" },
-] };
-function fakeGitHub(pulls, { failDelete = [], open = [], labeled = Object.keys(pulls), runs = {}, jobs = {}, compareStatus = "ahead", tip = TIP, listed = [], timeline = events } = {}) {
-  const calls = [];
-  const github = async (method, path, body) => {
-    calls.push({ method, path, body });
-    if (method === "GET" && path.startsWith(`/repos/${REPO}${COMPARE_RUNS_LIST}&page=`)) {
-      if (listed === null) throw new Error("HTTP 502");
-      const page = Number(path.slice(`/repos/${REPO}${COMPARE_RUNS_LIST}&page=`.length));
-      return { total_count: listed.length, workflow_runs: listed.slice((page - 1) * 100, page * 100) };
-    }
-    const jobsPath = /^\/repos\/[^/]+\/[^/]+\/actions\/runs\/([0-9]+)\/jobs\?/.exec(path);
-    if (method === "GET" && jobsPath) {
-      if (!(jobsPath[1] in runs) && !(listed ?? []).some((run) => String(run.id) === jobsPath[1])) throw new Error("HTTP 404");
-      return jobs[jobsPath[1]] ?? RAN;
-    }
-    if (method === "GET" && path === `/repos/${REPO}/git/ref/heads/main`) {
-      if (tip === null) throw new Error("HTTP 404");
-      return { ref: "refs/heads/main", object: { sha: tip } };
-    }
-    if (method === "GET" && new RegExp(`^/repos/[^/]+/[^/]+/compare/[0-9a-f]{40}\\.\\.\\.${TIP}$`).test(path)) {
-      return { status: compareStatus };
-    }
-    const runPath = /^\/repos\/[^/]+\/[^/]+\/actions\/runs\/([0-9]+)$/.exec(path);
-    if (method === "GET" && runPath) {
-      if (!(runPath[1] in runs)) throw new Error("HTTP 404");
-      return runs[runPath[1]];
-    }
-    if (method === "POST" && path === "/graphql") {
-      return { data: { repository: { pullRequests: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: open } } } };
-    }
-    if (method === "DELETE" && failDelete.some((n) => path.includes(`/issues/${n}/labels/`))) {
-      throw new Error("HTTP 502");
-    }
-    const page = /[?&]page=([0-9]+)/.exec(path);
-    if (page && page[1] !== "1") {
-      return [];
-    }
-    if (method === "GET" && path.startsWith(`/repos/${REPO}/issues?state=open&labels=${LABEL}`)) {
-      return labeled.map((n) => ({ number: Number(n), pull_request: {}, labels: [{ name: LABEL }] }));
-    }
-    const match = /^\/repos\/[^/]+\/[^/]+\/(pulls|issues)\/([0-9]+)(\/[a-z]+)?/.exec(path);
-    const entry = pulls[match?.[2]];
-    if (method === "GET" && match[1] === "pulls" && !match[3]) return entry.pull;
-    if (method === "GET" && match[1] === "pulls" && match[3] === "/files") {
-      if (entry.files === null) throw new Error("HTTP 502");
-      return entry.files ?? [SKILL_FILE];
-    }
-    if (method === "GET" && match[3] === "/comments") return entry.comments;
-    if (method === "GET" && match[3] === "/events") return timeline;
-    if (method === "GET" && match[3] === "/reviews") return [];
-    if (method === "POST" || method === "DELETE") return null;
-    throw new Error(`unexpected ${method} ${path}`);
-  };
-  return { github, calls };
-}
-
-const isWrite = (call) => call.method !== "GET" && call.path !== "/graphql";
 
 test("main comments with the record's URL and head, then removes the label, and logs the outcome", async () => {
   const record = recordComment();
@@ -293,7 +221,7 @@ test("mayRelease lets the lanes App's eval hold line through, and no one else's"
 
 test("main releases a hold whose eval reason line is the lanes App's", async () => {
   const app = comment(holdLine("eval"), { user: APP, at: "2026-11-06T10:01:00Z", app: { id: 1, slug: "lanes" } });
-  const { github, calls } = fakeGitHub({ 7: { pull: pull(), comments: [app, recordComment()] } });
+  const { github, calls } = fakeGitHub({ 7: { pull: pull(), comments: [app, recordComment()] } }, { timeline: appEvents });
   const log = console.log;
   console.log = () => {};
   try {
@@ -303,25 +231,6 @@ test("main releases a hold whose eval reason line is the lanes App's", async () 
   }
   assert.ok(calls.some((call) => call.method === "DELETE" && call.path === `/repos/${REPO}/issues/7/labels/${LABEL}`));
 });
-
-const WORKFLOW = { login: "github-actions[bot]", id: 41898282, type: "Bot" };
-const RUN_ID = "44900000001";
-const compareRun = (overrides = {}) => ({
-  id: Number(RUN_ID),
-  path: ".github/workflows/pr-run-plugin-evals.yml",
-  event: "workflow_dispatch",
-  head_branch: "main",
-  status: "completed",
-  conclusion: "success",
-  run_attempt: 1,
-  head_sha: "e".repeat(40),
-  display_title: `eval-compare pr=7 head=${HEAD}`,
-  repository: { full_name: REPO },
-  head_repository: { full_name: REPO },
-  ...overrides,
-});
-const ciRecord = (head = HEAD, { id = RUN_ID, user = WORKFLOW } = {}) =>
-  comment(`Compare eval: PASS.\n\n${recordLine(head)}\n<!-- eval-pair-run id=${id} -->\n`, { user, app: { id: 15368, slug: "github-actions" } });
 
 const vouched = (run) => {
   const vouch = runVouches(run, REPO, "main");
@@ -371,18 +280,6 @@ test("mayRelease lets a cited run through to be read, and nothing without a reco
   assert.equal(mayRelease([holdComment(), ciRecord()], HUMANS), null);
   assert.equal(mayRelease([holdComment(), ciRecord(HEAD, { user: STRANGER })], HUMANS), "no-record");
 });
-
-const quietMain = async (github) => {
-  const log = console.log;
-  const lines = [];
-  console.log = (line) => lines.push(line);
-  try {
-    const code = await main({ env: { GITHUB_REPOSITORY: REPO, KILL_SWITCH: "proceed", TRUSTED_ACTORS_PATH: TRUSTED, GITHUB_OUTPUT: outputFile() }, github, now: () => Date.parse("2026-11-06T11:30:00Z") });
-    return { code, lines };
-  } finally {
-    console.log = log;
-  }
-};
 
 test("main reads the cited run and releases on a compare run of this pull request at its head", async () => {
   const { github, calls } = fakeGitHub({ 7: { pull: pull(), comments: [holdComment(), ciRecord()] } }, { runs: { [RUN_ID]: compareRun() } });
@@ -514,17 +411,6 @@ test("holdDecision leaves a pull request already held, held for eval before, rec
   assert.equal(decideHold({ pull: { ...pull({ labels: [] }), merged_at: "2026-11-06T12:00:00Z" } }).reason, "not-open");
 });
 
-const quiet = async (fn) => {
-  const lines = [];
-  const log = console.log;
-  console.log = (line) => lines.push(line);
-  try {
-    return { code: await fn(), lines };
-  } finally {
-    console.log = log;
-  }
-};
-
 test("main holds a session-opened pull request that closes an eval-gated issue: the label, then the eval reason comment", async () => {
   const { github, calls } = fakeGitHub({ 9: { pull: pull({ labels: [], user: PERSON }), comments: [] } }, { open: [openNode(9)], labeled: [] });
   const { code, lines } = await quiet(() => main({ env: { GITHUB_REPOSITORY: REPO, KILL_SWITCH: "proceed", TRUSTED_ACTORS_PATH: TRUSTED }, github }));
@@ -540,8 +426,8 @@ test("main holds a session-opened pull request that closes an eval-gated issue: 
   assert.ok(lines.includes("release-eval-hold: #9 held for eval: it closes eval-gated #1"));
   assert.ok(lines.includes("release-eval-hold: eval-gated=1 holds-added=1 not-held=0 failed=0"));
   const posted = comment(writes[1].body.body, { user: APP, at: "2026-11-06T10:01:00Z", app: { id: 1, slug: "lanes" } });
-  assert.equal(run({ comments: [posted, recordComment()] }).release, true);
-  assert.equal(run({ comments: [posted] }).reason, "no-record");
+  assert.equal(run({ comments: [posted, recordComment()], events: appEvents }).release, true);
+  assert.equal(run({ comments: [posted], events: appEvents }).reason, "no-record");
 });
 
 test("main leaves a lane-opened pull request as report-outcome held it, and reads nothing for one whose issue is not eval-gated", async () => {
@@ -569,27 +455,6 @@ test("a failed read of the open pull requests fails the run and still runs the r
   assert.ok(calls.some((call) => call.method === "DELETE" && call.path === `/repos/${REPO}/issues/7/labels/${LABEL}`));
 });
 
-const CANNOT_RUN_ID = "44900000002";
-const CAPTURED_JOBS = JSON.parse(readFileSync(new URL("./fixtures/release-eval-hold-compare-jobs.json", import.meta.url), "utf8"));
-const withJob = (answer, job) => ({ ...answer, total_count: answer.total_count + 1, jobs: [...answer.jobs, job] });
-const cannotStartJob = (cause, overrides = {}) => {
-  const prepare = CAPTURED_JOBS.jobs.find((job) => job.name === "Compare Prepare");
-  return { ...prepare, id: prepare.id + 1, name: `${CANNOT_START_JOB}: ${cause}`, conclusion: "success", ...overrides };
-};
-const cannotStartJobs = (cause = "compare-refused", overrides = {}) =>
-  withJob(
-    { ...CAPTURED_JOBS, jobs: CAPTURED_JOBS.jobs.map((job) => (job.name === "Compare Prepare" ? { ...job, conclusion: "success" } : job)) },
-    cannotStartJob(cause, overrides),
-  );
-const recordedToo = (answer) => ({ ...answer, jobs: answer.jobs.map((job) => (job.name === "Compare Record" ? { ...job, conclusion: "success" } : job)) });
-const listedRun = (overrides = {}) =>
-  compareRun({
-    id: Number(CANNOT_RUN_ID),
-    html_url: `https://github.com/${REPO}/actions/runs/${CANNOT_RUN_ID}`,
-    created_at: "2026-11-06T10:30:00Z",
-    display_title: `eval-compare pr=7 head=${HEAD} target=plugins/alpha`,
-    ...overrides,
-  });
 const cannotStart = (head = HEAD, cause = "compare-refused") => ({
   head,
   cause,
@@ -602,6 +467,7 @@ test("cannotStartCause reads the one Compare Cannot Start job's cause, and only 
   }
   const cases = {
     "a cause not on the list": cannotStartJobs("credit-stop"),
+    "a cause that keeps the hold: only the selected cases need an ungranted tool": cannotStartJobs("compare-selection-not-granted"),
     "an evals-disabled job, a cause no run records any more": cannotStartJobs("evals-disabled"),
     "a job that failed": cannotStartJobs("compare-refused", { conclusion: "failure" }),
     "a job that skipped": cannotStartJobs("compare-refused", { conclusion: "skipped" }),
@@ -629,6 +495,57 @@ test("a compare run that recorded it cannot start at the current head releases a
   }
 });
 
+test("a lane PR held for a person as well as for the eval keeps its label after a VALID record or a cannot-start record; an eval-only one releases", () => {
+  const laneHold = (personHold) => comment(laneHoldComment(77, personHold), { user: APP, at: "2026-11-06T10:01:00Z", app: { id: 1, slug: "lanes" } });
+  for (const [name, evidence] of [
+    ["a VALID record", { comments: [laneHold(true), recordComment()] }],
+    ["a cannot-start record", { comments: [laneHold(true)], cannotStart: cannotStart() }],
+  ]) {
+    assert.deepEqual(run({ ...evidence, events: appEvents }), { release: false, reason: "hold-reason-person" }, name);
+  }
+  assert.equal(run({ comments: [laneHold(false), recordComment()], events: appEvents }).release, true, "an eval-only lane hold releases on a VALID record");
+  assert.equal(run({ comments: [laneHold(false)], cannotStart: cannotStart(), events: appEvents }).release, true, "an eval-only lane hold releases on a cannot-start record");
+});
+
+test("only a label the eval hold set is released: same actor as an eval reason line that followed it within the window", () => {
+  const laneHold = (at) => comment(laneHoldComment(77, false), { user: APP, at, app: { id: 1, slug: "lanes" } });
+  const evidence = [
+    ["a VALID record", { comments: [laneHold("2026-11-06T10:01:00Z"), recordComment()] }],
+    ["a cannot-start record", { comments: [laneHold("2026-11-06T10:01:00Z")], cannotStart: cannotStart() }],
+  ];
+  for (const [name, overrides] of evidence) {
+    assert.equal(run({ ...overrides, events: appEvents }).release, true, `the lanes App's label and eval comment in one report-outcome run release on ${name}`);
+    assert.deepEqual(run({ ...overrides, events }), { release: false, reason: "label-not-eval-owned" }, `a person's label with a later lanes eval comment stays on ${name}`);
+  }
+  const late = laneHold(new Date(Date.parse(LABELED_AT) + OWN_LABEL_WINDOW_MS + 1000).toISOString());
+  assert.equal(run({ comments: [late, recordComment()], events: appEvents }).reason, "label-not-eval-owned", "an eval comment past the window does not own the label");
+  const edge = laneHold(new Date(Date.parse(LABELED_AT) + OWN_LABEL_WINDOW_MS).toISOString());
+  assert.equal(run({ comments: [edge, recordComment()], events: appEvents }).release, true, "an eval comment at the window's end owns the label");
+  const other = { login: "member", id: 7, type: "User" };
+  const otherHold = comment(holdLine("eval"), { user: other, at: "2026-11-06T10:01:00Z" });
+  assert.equal(run({ comments: [otherHold, recordComment()], humans: new Set([PERSON.id, other.id]) }).reason, "label-not-eval-owned", "another listed human's eval comment does not own the label");
+  const unread = [{ ...labeledBy(PERSON), actor: undefined }];
+  assert.equal(run({ events: unread }).reason, "label-not-eval-owned", "a label event with no actor is not the eval hold's");
+});
+
+test("a label re-added by a different actor after an eval release stays, even with a new record and a new lanes eval comment", () => {
+  const laneHold = comment(laneHoldComment(77, false), { user: APP, at: "2026-11-06T10:01:00Z", app: { id: 1, slug: "lanes" } });
+  const timeline = [...appEvents, { event: "unlabeled", label: { name: LABEL }, created_at: "2026-11-06T11:00:00Z" }, labeledBy(PERSON, "2026-11-06T12:00:00Z")];
+  const record = recordComment(HEAD, { at: "2026-11-06T12:30:00Z" });
+  assert.equal(run({ comments: [laneHold, recordComment()], events: appEvents }).release, true, "the first, App-set label releases");
+  assert.equal(run({ comments: [laneHold, recordComment(), record], events: timeline }).reason, "no-hold-reason");
+  const laneAgain = comment(laneHoldComment(77, false), { user: APP, at: "2026-11-06T12:02:00Z", app: { id: 1, slug: "lanes" } });
+  assert.equal(run({ comments: [laneHold, laneAgain, record], events: timeline }).reason, "label-not-eval-owned");
+  assert.equal(run({ comments: [laneHold, laneAgain], events: timeline, cannotStart: cannotStart() }).reason, "label-not-eval-owned");
+});
+
+test("report-outcome's person hold on a PR that is not eval-gated outlasts a later eval-only reason line by the same App", () => {
+  const person = comment(personHoldComment(77), { user: APP, at: "2026-11-06T10:00:30Z", app: { id: 1, slug: "lanes" } });
+  const laneEval = comment(laneHoldComment(77, false), { user: APP, at: "2026-11-06T10:01:00Z", app: { id: 1, slug: "lanes" } });
+  assert.deepEqual(run({ comments: [person, laneEval, recordComment()], events: appEvents }), { release: false, reason: "hold-reason-person" });
+  assert.deepEqual(run({ comments: [person, laneEval], events: appEvents, cannotStart: cannotStart() }), { release: false, reason: "hold-reason-person" });
+});
+
 test("a missing record alone, or a cannot-start record for another head or with an unknown cause, keeps the hold", () => {
   assert.equal(run({ comments: [holdComment()] }).reason, "no-record");
   assert.equal(run({ comments: [holdComment()], cannotStart: cannotStart(OLD) }).reason, "no-record");
@@ -637,14 +554,14 @@ test("a missing record alone, or a cannot-start record for another head or with 
   assert.equal(run({ comments: [holdComment()], cannotStart: { ...cannotStart(), cause: "evals-disabled" } }).reason, "no-record");
 });
 
-test("a cannot-start record lifts only an eval hold: another reason, a body hold or a veto still keeps it", () => {
+test("a cannot-start record lifts only an eval hold: another reason still keeps it, body text and comments do not", () => {
   const superseded = comment(holdLine("superseded"), { at: "2026-11-06T10:02:00Z" });
   assert.equal(run({ comments: [holdComment(), superseded], cannotStart: cannotStart() }).reason, "hold-reason-superseded");
   const split = comment(holdLine("eval-split"), { at: "2026-11-06T10:02:00Z" });
-  assert.equal(run({ comments: [holdComment(), split], cannotStart: cannotStart() }).reason, "hold-reason-eval-split");
-  assert.equal(run({ pull: pull({ body: "Closes #1\n\nHold: waiting on the desk" }), comments: [holdComment()], cannotStart: cannotStart() }).reason, "body-hold");
+  assert.equal(run({ comments: [holdComment(), split], cannotStart: cannotStart() }).reason, "split-no-runs");
+  assert.equal(run({ pull: pull({ body: "Closes #1\n\nHold: waiting on the desk" }), comments: [holdComment()], cannotStart: cannotStart() }).release, true);
   const veto = comment("Do not merge yet.", { at: "2026-11-06T10:05:00Z" });
-  assert.match(run({ comments: [holdComment(), veto], cannotStart: cannotStart() }).reason, /^member-veto-/);
+  assert.equal(run({ comments: [holdComment(), veto], cannotStart: cannotStart() }).release, true);
 });
 
 test("a VALID no-loss record at the head still wins over a cannot-start record", () => {
@@ -674,6 +591,20 @@ test("main lists the compare runs, reads the newest one naming the pull request 
   assert.match(body, /a FAIL reverts it/);
   assert.ok(body.includes(`https://github.com/${REPO}/actions/runs/${CANNOT_RUN_ID}`));
   assert.ok(lines.includes(`release-eval-hold: #7 released head=${HEAD} cannot-start=compare-refused run=https://github.com/${REPO}/actions/runs/${CANNOT_RUN_ID}`));
+});
+
+test("main releases on a compare run that recorded a stopped evals key, and its comment carries the marker the merging session lists", async () => {
+  const { github, calls } = fakeGitHub({ 7: { pull: pull(), comments: [holdComment()] } }, { listed: [listedRun()], jobs: { [CANNOT_RUN_ID]: cannotStartJobs("compare-key-stopped") } });
+  const { code } = await quietMain(github);
+  assert.equal(code, 0);
+  const writes = calls.filter(isWrite);
+  assert.deepEqual(
+    writes.map((call) => `${call.method} ${call.path}`),
+    [`POST /repos/${REPO}/issues/7/comments`, `DELETE /repos/${REPO}/issues/7/labels/${LABEL}`],
+  );
+  const marker = [...ownLines(writes[0].body.body)][0];
+  assert.equal(marker, `<!-- eval-hold-released head=${HEAD} cannot-start=compare-key-stopped run=${CANNOT_RUN_ID} -->`);
+  assert.ok(marker.includes("cannot-start=compare-"), "docs/review/evals.md lists the merged PRs that owe their run by this text");
 });
 
 test("main does not comment twice for a cannot-start release it already explained", async () => {
@@ -727,7 +658,7 @@ const RELABELED_AT = "2026-11-06T12:00:00Z";
 const relabeled = [
   ...events,
   { event: "unlabeled", label: { name: LABEL }, created_at: "2026-11-06T11:00:00Z" },
-  { event: "labeled", label: { name: LABEL }, created_at: RELABELED_AT },
+  labeledBy(PERSON, RELABELED_AT),
 ];
 const reHold = () => comment(`Held again.\n${holdLine("eval")}`, { at: "2026-11-06T12:01:00Z" });
 
@@ -786,15 +717,6 @@ test("a compare run list cut off before the hold's start releases nothing", asyn
   assert.ok(lines.includes(`release-eval-hold: #7 the compare runs since ${LABELED_AT} run past ${COMPARE_RUN_PAGES} pages; no cannot-start run counts`));
   assert.ok(lines.includes("release-eval-hold: #7 kept: no-record"));
 });
-
-const LOSS_RUN_ID = 44900000003;
-const lossJobs = () => ({
-  ...CAPTURED_JOBS,
-  jobs: CAPTURED_JOBS.jobs.map((job) =>
-    job.name === "Compare Prepare" ? { ...job, conclusion: "success" } : job.name === VERDICT_JOB ? { ...job, conclusion: "failure" } : job,
-  ),
-});
-const lossRun = (overrides = {}) => listedRun({ id: LOSS_RUN_ID, created_at: "2026-11-06T10:20:00Z", conclusion: "failure", ...overrides });
 
 test("verdictFailed reads a failed Compare Verdict, and counts an unreadable or partial answer", () => {
   assert.equal(verdictFailed(lossJobs()), true);

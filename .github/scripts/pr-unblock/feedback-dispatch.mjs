@@ -3,31 +3,37 @@ import { pathToFileURL } from "node:url";
 
 import { commitPulls, detailSuffix, errorLabel, responseDetail } from "../lib/github-client.mjs";
 import { trustedListPath } from "../lib/trusted-actors.mjs";
-import { countRequests, DISPATCH_FLOOR_GRACE_MS, rateLimitLatch } from "../../actions/log-api-budget/rate-guard.mjs";
+import { apiLimitsOrBuiltIn, countRequests, DISPATCH_FLOOR_GRACE_MS, rateLimitLatch, resetLabel } from "../../actions/log-api-budget/rate-guard.mjs";
 import { postingRunId } from "../../actions/report-check-run/posting-run.mjs";
 import { LaneRunPending } from "../lib/lane-binding.mjs";
 import { ACTIONS_BOT_ID, FEEDBACK_HOLDS } from "../lib/lane-vocabulary.mjs";
 import { isPrUnblockTitle } from "../lib/run-title.mjs";
 import { LOOKBACK_HOURS, LOST } from "../maintenance-reconcile-lost-runs/infra-failure.mjs";
-import { tokenRefusal } from "../pr-merge/refire-refused.mjs";
-import { answeredIds, anyListed, askedComments, fixRequesters, HOLD_LINE, humanGatedLabelFrom, isFixRequest, laneReader, MARKER_AUTHOR_ID, NO_ADOPTION, onReviewedHead, ownerAdoption, ownerAuthored, readTriggers, REQUEST_HISTORY_QUERY, requestHistoryOf, requestSkip, requestSkipLine, restMentions, reviewedHeads, reviewerIdsFrom, threadAuthors, trustedHumansFrom, VERIFY_NOTE_MARKER, withLaneBinding } from "./address-feedback.mjs";
+import { LANES as REFIRE_LANES, tokenRefusal } from "../pr-merge/refire-refused.mjs";
+import { answeredIds, anyListed, askedComments, fixRequesters, humanGatedLabelFrom, isFixRequest, laneReader, MARKER_AUTHOR_ID, NO_ADOPTION, onReviewedHead, ownerAdoption, ownerAuthored, ownerPull, readTriggers, REQUEST_HISTORY_QUERY, requestHistoryOf, requestSkip, requestSkipLine, restMentions, reviewedHeads, reviewerIdsFrom, threadAuthors, trustedHumansFrom, VERIFY_NOTE_MARKER, withLaneBinding } from "./address-feedback.mjs";
 
-export { HOLD_LINE, NO_ADOPTION, ownerAdoption, ownerAuthored };
-import { commentItems, gateSource, listLabelEvents, prHold, reviewReader } from "./gate-source.mjs";
-import { emptyRecord, isHandled, markHandled, readRecord, RUN_ID, startOf, writeRecord } from "./dispatch-record.mjs";
-import { anyHandles, KILL_SWITCH_STOP, LANE_STOP, laneStop, limitResetsAt, permanentlyHandles } from "./limit-stop.mjs";
+export { NO_ADOPTION, ownerAdoption, ownerAuthored };
+import { commentItems, gateSource, listLabelEvents, prHold, reviewReader, unblockCheckNames, unblockLane } from "./gate-source.mjs";
+import { emptyRecord, isHandled, markHandled, readRecord, RUN_ID, sendDispatch, startOf, writeRecord } from "./dispatch-record.mjs";
+import { anyHandles, KILL_SWITCH_STOP, LANE_STOP, laneStop, limitResetsAt, permanentlyHandles, staleStopHold, SWEEP_HEAD_CAP, unblockRuns, unblockWorkflow } from "./limit-stop.mjs";
 import { laneRecordStore } from "./lane-record-cache.mjs";
+import { clearable, clearedRoots, laneClearedFrom } from "./resolve-threads.mjs";
 import { budgetedFetch } from "./request-budget.mjs";
 import { FAIL as VERIFY_FAIL, final as capFinal, deadlineWarning, verifyReader } from "./verify-cap.mjs";
 
+const [checkName, earlierCheckName] = unblockCheckNames("address-feedback", "address-feedback");
+const [replyCheckName, earlierReplyCheckName] = unblockCheckNames("address-feedback", "publish-feedback");
+
 export const DEFAULTS = Object.freeze({
   base: "main",
-  workflow: "pr-unblock.yml",
-  lane: "pr-unblock",
+  workflow: unblockWorkflow("address-feedback"),
+  lane: unblockLane("address-feedback"),
   activity: "address-feedback",
   replyActivity: "publish-feedback",
-  checkName: "pr-unblock / address-feedback",
-  replyCheckName: "pr-unblock / publish-feedback",
+  checkName,
+  earlierCheckName,
+  replyCheckName,
+  earlierReplyCheckName,
   reviewWorkflows: Object.freeze([
     ".github/workflows/pr-review-hosted.yml",
     ".github/workflows/pr-review-security-hosted.yml",
@@ -45,9 +51,6 @@ const WORKFLOW_PATH = /^\.github\/workflows\/[a-z0-9][a-z0-9-]{0,80}\.ya?ml$/;
 export const autoMergeArmed = (pull) => pull?.auto_merge != null;
 
 export async function ownerSkip({ api, pull, adoption, now }) {
-  if (HOLD_LINE.test(String(pull.body ?? ""))) {
-    return "held by a Hold: line";
-  }
   if (autoMergeArmed(pull)) {
     return "";
   }
@@ -59,14 +62,18 @@ export async function ownerSkip({ api, pull, adoption, now }) {
 }
 
 export const SWEEP_WORKFLOW = ".github/workflows/pr-unblock-dispatch.yml";
-export const SWEEP_HEAD_CAP = 3;
+export { SWEEP_HEAD_CAP };
 
 const newestStarted = (runs) => runs.reduce((a, b) => (startOf(b) > startOf(a) ? b : a), runs[0]);
 const isoSeconds = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 const heldLabels = (pull, settings) => (pull.labels ?? []).map((label) => label.name).filter((name) => settings.holdLabels.includes(name));
+const namedRuns = async (api, sha, appId, names) => (await Promise.all(names.map((checkName) => api.listCheckRuns({ sha, checkName, appId })))).flat();
+const roundRuns = (api, settings, sha) => namedRuns(api, sha, settings.appId, [settings.checkName, settings.earlierCheckName]);
+const replyRuns = (api, settings, sha) => namedRuns(api, sha, settings.appId, [settings.replyCheckName, settings.earlierReplyCheckName]);
 const slotEnabled = (resolved, name) => resolved?.lane.slots.some((slot) => slot.name === name && slot.enabled === true);
+const listRuns = (api, settings) => unblockRuns(api, "listWorkflowRuns", settings.workflow);
 const runSince = async ({ api, settings }, number, since) =>
-  (await api.listWorkflowRuns(settings.workflow)).find(
+  (await listRuns(api, settings)).find(
     (run) => isPrUnblockTitle(run.display_title, settings.activity, number) && !(Date.parse(run.created_at ?? "") < since),
   );
 const RELEASES = new Set(["Skipped: no-model-turn", "Skipped: finding-stands", LANE_STOP, KILL_SWITCH_STOP]);
@@ -208,7 +215,16 @@ export async function relayUpstream({ api, upstream, repository, appSenderId, tr
 }
 export const MERGE_WORKFLOW = ".github/workflows/pr-merge.yml";
 
-export async function reviewRunAt({ api, head, repository, settings = DEFAULTS }) {
+export function trustedReviewRun(run, { appSenderId, trustedHumans = new Set() } = {}) {
+  const bot = (user) => Number.isSafeInteger(user?.id) && user.id === appSenderId;
+  const human = (user) => Number.isSafeInteger(user?.id) && user.id !== appSenderId && trustedHumans.has(user.id);
+  return (
+    (bot(run?.actor) || human(run?.actor)) &&
+    ((run?.run_attempt === 1 && bot(run?.triggering_actor)) || human(run?.triggering_actor))
+  );
+}
+
+export async function reviewRunAt({ api, head, repository, settings = DEFAULTS, appSenderId, trustedHumans = new Set() }) {
   const listings = [];
   for (const path of settings.reviewWorkflows) {
     listings.push(await api.listCompletedRuns(path, head));
@@ -220,7 +236,8 @@ export async function reviewRunAt({ api, head, repository, settings = DEFAULTS }
         run.head_sha === head &&
         run.event === "pull_request" &&
         run.head_repository?.full_name === repository &&
-        !["skipped", "cancelled"].includes(run.conclusion),
+        !["skipped", "cancelled"].includes(run.conclusion) &&
+        trustedReviewRun(run, { appSenderId, trustedHumans }),
     );
   runs.sort((a, b) => Date.parse(b.created_at ?? "") - Date.parse(a.created_at ?? ""));
   return runs[0] ?? null;
@@ -287,9 +304,14 @@ export async function dispatchFeedback({
   ) {
     return skip(`run ${upstreamRunId} is not a completed same-repository review or relay run`);
   }
+  if (!relayed && !trustedReviewRun(upstream, { appSenderId, trustedHumans })) {
+    return skip(
+      `run ${upstreamRunId} (attempt ${upstream.run_attempt ?? "unknown"}, actor ${upstream.actor?.login ?? "unknown"}, triggering_actor ${upstream.triggering_actor?.login ?? "unknown"}) is not a broker-accepted review run; push a fresh head or have a listed human re-run a review workflow`,
+    );
+  }
   const head = upstream.head_sha;
   const cutoff = notesSince ?? requestSince;
-  if (cutoff === null && isHandled(record, settings.checkName, head)) {
+  if (cutoff === null && (isHandled(record, settings.checkName, head) || isHandled(record, settings.earlierCheckName, head))) {
     return skip(`head ${head} already has a ${settings.checkName} check run (recorded)`);
   }
   const titled = (run, number) => isPrUnblockTitle(run.display_title, settings.activity, number);
@@ -391,7 +413,7 @@ export async function dispatchFeedback({
   }
   let runs;
   try {
-    runs = await api.listWorkflowRuns(settings.workflow);
+    runs = await listRuns(api, settings);
   } catch (error) {
     if (!error.rateLimited) {
       throw error;
@@ -414,11 +436,11 @@ export async function dispatchFeedback({
   if (!passOnly) {
     const sinceNotes = (run) => cutoff === null || !(Date.parse(run.started_at ?? "") <= cutoff);
     const counts = (run) => sinceNotes(run) || (requestSince !== null && limitResetsAt(run, resolved.limits) !== null);
-    let existing = (await api.listCheckRuns({ sha: head, checkName: settings.checkName, appId: settings.appId })).filter(counts);
+    let existing = (await roundRuns(api, settings, head)).filter(counts);
     let replies = [];
     const selectStopped = existing.some(laneStop);
     if (anyHandles(existing, { now, limits: resolved.limits })) {
-      replies = roundReplies(await api.listCheckRuns({ sha: head, checkName: settings.replyCheckName, appId: settings.appId })).filter(sinceNotes);
+      replies = roundReplies(await replyRuns(api, settings, head)).filter(sinceNotes);
       const newest = newestStarted(replies);
       if (releases(newest) && !selectStopped) {
         const cut = startOf(newest);
@@ -464,40 +486,87 @@ export async function dispatchFeedback({
   if (noThread && earlierFail.length === 0) {
     return skip(`#${number} has no unresolved review thread`);
   }
-  const request = {
-    workflow: settings.workflow,
-    ref: `refs/heads/${settings.base}`,
-    inputs: {
-      "pr-number": String(number),
-      activity: settings.activity,
-      "dispatcher-run-id": String(runId),
-      ...(passOnly ? { "verify-pass-head": head } : {}),
-      ...(passOnly && supersededAtHead === true ? { "verify-superseded-head": head } : {}),
-      ...(earlierFail.length > 0 ? { "verify-earlier-fail-heads": earlierFail.join(" ") } : {}),
-      ...(relayed ? { "upstream-relay": "true" } : {}),
-    },
+  const inputs = {
+    "pr-number": String(number),
+    "dispatcher-run-id": String(runId),
+    ...(passOnly ? { "verify-pass-head": head } : {}),
+    ...(passOnly && supersededAtHead === true ? { "verify-superseded-head": head } : {}),
+    ...(earlierFail.length > 0 ? { "verify-earlier-fail-heads": earlierFail.join(" ") } : {}),
+    ...(relayed ? { "upstream-relay": "true" } : {}),
   };
   const send = async () => {
-    let workflowRunId;
-    try {
-      ({ workflowRunId } = await api.dispatchWorkflow(request));
-    } catch (error) {
-      if (!connectionLost(error)) {
-        throw error;
-      }
-      const started = (await api.listRecentRuns(settings.workflow, isoSeconds(now - 60_000))).find((run) => holds(run, number));
-      log(`::warning::#${number}: the ${settings.workflow} dispatch got no answer (${errorLabel(error)}); ${started ? `run ${started.id} for it is listed, so it is not sent again` : "sending it once more"}`);
-      ({ workflowRunId } = started ? { workflowRunId: started.id } : await api.dispatchWorkflow(request));
-    }
-    const id = String(workflowRunId);
-    if (!RUN_ID.test(id)) {
-      throw new Error(`#${number}: dispatch returned no valid workflow_run_id`);
-    }
+    const id = await sendDispatch(api, log, {
+      workflow: settings.workflow,
+      base: settings.base,
+      node: { number, headRefOid: head },
+      inputs,
+      note: () => `, upstream run ${upstreamRunId}`,
+      findStarted: async () => (await api.listRecentRuns(settings.workflow, isoSeconds(now - 60_000))).find((run) => holds(run, number)),
+      throws: true,
+    });
     record.dispatched.set(head, { number, runId: id });
-    log(`dispatched #${number} head ${head} upstream run ${upstreamRunId} workflow_run_id=${id}`);
     return { number, workflowRunId: id };
   };
   return defer ? { number, send } : send();
+}
+
+export async function dispatchCleared({ api, repository, runId, upstream, appSenderId, trustedHumans = new Set(), reviewerIds = [], resolveSlot, log, settings = DEFAULTS }) {
+  const head = upstream?.head_sha;
+  if (
+    !settings.reviewWorkflows.includes(upstream?.path) ||
+    upstream.event !== "pull_request" ||
+    upstream.status !== "completed" ||
+    upstream.repository?.full_name !== repository ||
+    upstream.head_repository?.full_name !== repository ||
+    !SHA.test(head ?? "") ||
+    !trustedReviewRun(upstream, { appSenderId, trustedHumans })
+  ) {
+    return null;
+  }
+  const pulls = (await api.pullsForCommit(head)).filter(
+    (pull) => pull.state === "open" && pull.head?.sha === head && pull.head?.repo?.full_name === repository && pull.base?.ref === settings.base,
+  );
+  if (pulls.length !== 1 || pulls[0].draft !== false || !ownerPull(pulls[0], trustedHumans) || heldLabels(pulls[0], settings).length > 0) {
+    return null;
+  }
+  const { number } = pulls[0];
+  const roots = clearedRoots({ comments: await api.listIssueComments(number), head, repository, pr: number });
+  if (roots.size === 0) {
+    return null;
+  }
+  const resolved = await resolveSlot({ number, head });
+  const laneCleared = laneClearedFrom(JSON.stringify(resolved?.["review-threads"]?.["lane-cleared"] ?? {}));
+  const judged = { cleared: roots, trustedHumans, appId: appSenderId, reviewerId: settings.reviewerId, reviewerIds, laneCleared };
+  const open = laneCleared.resolve ? (await api.listReviewThreads(number)).filter((thread) => clearable({ thread, ...judged })) : [];
+  if (open.length === 0) {
+    log(`skip: #${number}: no open thread its lane cleared at head ${head} would resolve`);
+    return null;
+  }
+  let runs;
+  try {
+    runs = await listRuns(api, settings);
+  } catch (error) {
+    if (!error.rateLimited) {
+      throw error;
+    }
+    log(`::warning::${settings.workflow} run listing is rate limited (${error.message}); #${number}'s cleared threads wait for the next review run`);
+    return null;
+  }
+  const active = runs.find((run) => run.status !== "completed" && isPrUnblockTitle(run.display_title, settings.activity, number));
+  if (active) {
+    log(`skip: #${number}: ${settings.workflow} run ${active.id} for ${settings.activity} is not done yet; it resolves the cleared threads`);
+    return null;
+  }
+  const id = await sendDispatch(api, log, {
+    workflow: settings.workflow,
+    base: settings.base,
+    node: { number, headRefOid: head },
+    inputs: { "pr-number": String(number), "dispatcher-run-id": String(runId), "cleared-head": head },
+    note: () => `, to resolve ${open.length} cleared thread(s), upstream run ${upstream.id}`,
+    findStarted: activeRun(api, settings, number),
+    throws: true,
+  });
+  return { number, workflowRunId: id };
 }
 
 export const EARLIER_FAIL_READS = 3;
@@ -509,8 +578,10 @@ export const earlierFailNoted = (threads, head) =>
     return first?.author?.databaseId === MARKER_AUTHOR_ID && String(first.body ?? "").split("\n")[0].replace(/\r$/, "") === VERIFY_NOTE_MARKER && first.pullRequestReview?.commit?.oid !== head;
   });
 
-const LOST_CONNECTION = new Set(["ECONNRESET", "UND_ERR_SOCKET"]);
-const connectionLost = (error) => error?.name === "TypeError" && error.message === "fetch failed" && LOST_CONNECTION.has(error.cause?.code);
+const activeRun = (api, settings, number, now = Date.now()) => async () =>
+  (await api.listRecentRuns(settings.workflow, isoSeconds(now - 60_000))).find(
+    (run) => run.status !== "completed" && isPrUnblockTitle(run.display_title, settings.activity, number),
+  );
 
 export const SWEEP_TICK_CAP = 5;
 /**
@@ -522,9 +593,39 @@ export const SWEEP_TICK_CAP = 5;
  */
 export const SWEEP_DECIDE_BUDGET_MS = 5 * 60_000;
 
-export async function sweepReleased({ api, repository, appSenderId, log, settings = DEFAULTS, onSent = () => {}, clock = Date.now, ...rest }) {
+const WHOLE = /^\d+$/;
+/**
+ * The notice line when the core pool is under the `sweep-hold` share of its limit and resets
+ * within `sweep-hold-minutes`, else null. Rounds sent then hit the stop floor before they finish,
+ * so they spend the window's last calls for nothing; the first tick after the reset decides them
+ * again from GitHub's state. A missing or unreadable reading never holds.
+ */
+export function lateWindowHold(reading, limits, now, pending) {
+  const { limit, remaining, reset } = reading ?? {};
+  if (![limit, remaining, reset].every((value) => WHOLE.test(String(value ?? ""))) || !(Number(limit) > 0)) {
+    return null;
+  }
+  const share = limits["sweep-hold"];
+  const minutes = limits["sweep-hold-minutes"];
+  const left = Number(reset) * 1000 - now;
+  if (!(Number(remaining) < share * Number(limit) && left > 0 && left < minutes * 60_000)) {
+    return null;
+  }
+  return (
+    `::notice::sweep: held, no round sent: core remaining=${remaining} of ${limit}, under sweep-hold ${share}, ` +
+    `and it resets ${resetLabel(Number(reset))} in ${Math.ceil(left / 60_000)} min, under sweep-hold-minutes ${minutes}; ` +
+    `${pending} open PRs wait for the first tick after the reset`
+  );
+}
+
+export async function sweepReleased({ api, repository, appSenderId, log, settings = DEFAULTS, onSent = () => {}, clock = Date.now, hold = () => null, ...rest }) {
   const context = { api, repository, appSenderId, log, settings, rest: { ...rest, defer: true } };
   const listed = await openPulls(context);
+  const held = hold(listed.length);
+  if (held !== null) {
+    log(held);
+    return null;
+  }
   const pulls = listed.filter((pull) => pull.user?.id === appSenderId);
   const owners = listed.filter((pull) => pull.user?.id !== appSenderId);
   const decided = [];
@@ -591,7 +692,7 @@ async function sweepIdleOwner(context) {
   if (!(updated <= since)) {
     return null;
   }
-  const rounds = await api.listCheckRuns({ sha: pull.head.sha, checkName: settings.checkName, appId: settings.appId });
+  const rounds = await roundRuns(api, settings, pull.head.sha);
   if (rounds.length > 0) {
     return (await sweepOne(context)) ?? sweepStale(context);
   }
@@ -654,9 +755,13 @@ async function sweepStale({ api, pull, repository, appSenderId, log, settings, r
   if ((await api.listReviewThreads(number)).some((thread) => thread.isResolved === false)) {
     return null;
   }
-  const since = await runSince({ api, settings }, number, Date.parse(status.created_at ?? ""));
-  if (since) {
-    log(`skip: #${number}: ${settings.workflow} run ${since.id} for ${settings.activity} started after the stop on head ${head}`);
+  const hold = staleStopHold(await listRuns(api, settings), { activity: settings.activity, number, stoppedAt: Date.parse(status.created_at ?? "") });
+  if (hold?.pending) {
+    log(`skip: #${number}: ${settings.workflow} run ${hold.pending.id} for ${settings.activity} started after the stop on head ${head} and is not done yet`);
+    return null;
+  }
+  if (hold) {
+    log(`skip: #${number}: ${hold.finished} ${settings.workflow} runs for ${settings.activity} finished since the stop on head ${head} and left it, the sweep's cap`);
     return null;
   }
   const resolved = await rest.resolveSlot({ number, head });
@@ -664,22 +769,21 @@ async function sweepStale({ api, pull, repository, appSenderId, log, settings, r
     log(`skip: #${number}: ${settings.activity} is not enabled or does not apply`);
     return null;
   }
-  const upstream = await reviewRunAt({ api, head, repository, settings });
+  const upstream = await reviewRunAt({ api, head, repository, settings, appSenderId, trustedHumans: rest.trustedHumans });
   if (upstream === null) {
     log(`skip: #${number}: head ${head} has no completed review run`);
     return null;
   }
   const send = async () => {
-    const { workflowRunId } = await api.dispatchWorkflow({
+    const id = await sendDispatch(api, log, {
       workflow: settings.workflow,
-      ref: `refs/heads/${settings.base}`,
-      inputs: { "pr-number": String(number), activity: settings.activity, "dispatcher-run-id": String(rest.runId) },
+      base: settings.base,
+      node: { number, headRefOid: head },
+      inputs: { "pr-number": String(number), "dispatcher-run-id": String(rest.runId) },
+      note: () => `, to clear a stop with no thread left, upstream run ${upstream.id}`,
+      findStarted: activeRun(api, settings, number, rest.now ?? Date.now()),
+      throws: true,
     });
-    const id = String(workflowRunId);
-    if (!RUN_ID.test(id)) {
-      throw new Error(`#${number}: dispatch returned no valid workflow_run_id`);
-    }
-    log(`dispatched #${number} head ${head} to clear a stop with no thread left, upstream run ${upstream.id} workflow_run_id=${id}`);
     return { number, workflowRunId: id, upstreamRunId: upstream.id };
   };
   return rest.defer ? { number, send, upstreamRunId: upstream.id } : send();
@@ -695,7 +799,7 @@ export const UNSENT_GRACE_MS = 10 * 60_000;
 async function sweepUnsent(context) {
   const { api, pull, repository, appSenderId, log, settings, rest } = context;
   const head = pull.head.sha;
-  if ((await api.listCheckRuns({ sha: head, checkName: settings.checkName, appId: settings.appId })).length > 0) {
+  if ((await roundRuns(api, settings, head)).length > 0) {
     return null;
   }
   const threads = await api.listReviewThreads(pull.number);
@@ -703,7 +807,7 @@ async function sweepUnsent(context) {
   if (unresolved.length === 0 && !earlierFailNoted(threads, head)) {
     return null;
   }
-  const upstream = await reviewRunAt({ api, head, repository, settings });
+  const upstream = await reviewRunAt({ api, head, repository, settings, appSenderId, trustedHumans: rest.trustedHumans });
   if (upstream === null) {
     return null;
   }
@@ -730,7 +834,7 @@ async function sweepUnsent(context) {
 
 async function releaseState({ api, pull, log, settings }) {
   const head = pull.head.sha;
-  const replies = roundReplies(await api.listCheckRuns({ sha: head, checkName: settings.replyCheckName, appId: settings.appId }));
+  const replies = roundReplies(await replyRuns(api, settings, head));
   const released = releases(newestStarted(replies));
   const skips = replies.filter(releases).length;
   const capped = released && skips >= SWEEP_HEAD_CAP;
@@ -775,7 +879,7 @@ async function dispatchSince(context, requestSince, what) {
   const { api, pull, log, settings } = context;
   const number = pull.number;
   const head = pull.head.sha;
-  const rounds = await api.listCheckRuns({ sha: head, checkName: settings.checkName, appId: settings.appId });
+  const rounds = await roundRuns(api, settings, head);
   if (rounds.some((run) => !(startOf(run) <= requestSince))) {
     log(`skip: #${number}: head ${head} has a ${settings.checkName} check run since its newest ${what}`);
     return null;
@@ -794,7 +898,7 @@ async function dispatchSince(context, requestSince, what) {
 
 async function dispatchAtHead({ api, pull, repository, appSenderId, log, settings, rest }, options = {}) {
   const head = pull.head.sha;
-  const upstream = await reviewRunAt({ api, head, repository, settings });
+  const upstream = await reviewRunAt({ api, head, repository, settings, appSenderId, trustedHumans: rest.trustedHumans });
   if (upstream === null) {
     log(`skip: #${pull.number}: head ${head} has no completed review run`);
     return null;
@@ -807,23 +911,23 @@ async function sweepRefused(context) {
   const { api, pull, log, settings, rest } = context;
   const head = pull.head.sha;
   const since = (rest.now ?? Date.now()) - FAILED_RUN_WINDOW_HOURS * 3_600_000;
-  const [last] = (await api.listWorkflowRuns(settings.workflow))
+  const [last] = (await listRuns(api, settings))
     .filter((run) => isPrUnblockTitle(run.display_title, settings.activity, pull.number))
     .sort((a, b) => Date.parse(b.created_at ?? "") - Date.parse(a.created_at ?? ""));
   if (last?.status !== "completed" || !RUN_ID.test(String(last.id)) || !(Date.parse(last.updated_at ?? "") >= since)) {
     return null;
   }
-  const rounds = await api.listCheckRuns({ sha: head, checkName: settings.checkName, appId: settings.appId });
+  const rounds = await roundRuns(api, settings, head);
   const own = (checks) => checks.filter((check) => postingRunId(check) === String(last.id));
   let stop = own(rounds).some(headLagStop) ? "stopped head-lag" : "";
   if (!stop) {
     if (last.conclusion !== "failure") {
       return null;
     }
-    if (own(rounds).length === 0 && own(await api.listCheckRuns({ sha: head, checkName: settings.replyCheckName, appId: settings.appId })).length === 0) {
+    if (own(rounds).length === 0 && own(await replyRuns(api, settings, head)).length === 0) {
       return null;
     }
-    const why = await tokenRefusal({ jobs: await api.listRunJobs(last.id), readAnnotations: api.listAnnotations, activity: settings.activity });
+    const why = await tokenRefusal({ jobs: await api.listRunJobs(last.id), readAnnotations: api.listAnnotations, lane: REFIRE_LANES[String(last.path).split("/").at(-1)], activity: settings.activity });
     if (why?.kind !== "workflow-modified") {
       return null;
     }
@@ -884,7 +988,7 @@ export async function recoverLost({ api, repository, appSenderId, log, settings 
   const context = { api, repository, appSenderId, log, settings, rest };
   let finished;
   const sentSince = async (number) => {
-    finished ??= api.listFinishedRunsSince(settings.workflow, lost.created_at);
+    finished ??= unblockRuns(api, "listFinishedRunsSince", settings.workflow, lost.created_at);
     return (await finished).find((run) => isPrUnblockTitle(run.display_title, settings.activity, number));
   };
   const dispatched = await sweepPulls(context, async (pull) => {
@@ -1193,8 +1297,9 @@ export async function main(env, deps = {}) {
   }
 }
 
-async function dispatchTick(env, { api, actions, github, resolveSlot, verifyCapped, log = (line) => console.log(line), now = Date.now() }, tick, eventRun) {
+async function dispatchTick(env, { api, actions, github, resolveSlot, verifyCapped, reading: seen, log = (line) => console.log(line), now = Date.now() }, tick, eventRun) {
   const budget = api ? null : budgetedFetch({ log, floorGraceMs: DISPATCH_FLOOR_GRACE_MS });
+  const reading = seen ?? ((resource) => budget?.reading(resource) ?? null);
   const { record, text } = readRecord(env.DISPATCH_RECORD);
   const reads =
     api ??
@@ -1252,7 +1357,13 @@ async function dispatchTick(env, { api, actions, github, resolveSlot, verifyCapp
       const refire = swept.refireOf ? `refire-of${suffix}=${swept.refireOf}\n` : "";
       appendFileSync(env.GITHUB_OUTPUT, `run-id${suffix}=${swept.workflowRunId}\nupstream-run-id${suffix}=${swept.upstreamRunId}\n${refire}`);
     };
-    const sweep = async () => (await sweepReleased({ ...common, onSent: write })) ?? recoverLost({ ...common, now });
+    let held = false;
+    const hold = (pending) => {
+      const line = lateWindowHold(reading("core"), apiLimitsOrBuiltIn({ resolvedPath: "", log })["github-token"], now, pending);
+      held = line !== null;
+      return line;
+    };
+    const sweep = async () => (await sweepReleased({ ...common, onSent: write, hold })) ?? (held ? null : recoverLost({ ...common, now }));
     const swept = await sweep().finally(summary);
     if (swept !== null && sends === 0) {
       write(swept);
@@ -1269,7 +1380,7 @@ async function dispatchTick(env, { api, actions, github, resolveSlot, verifyCapp
     if ((await releaseState({ api: client, pull, log, settings: DEFAULTS })).capped) {
       return 0;
     }
-    upstream = await reviewRunAt({ api: client, head, repository: common.repository });
+    upstream = await reviewRunAt({ api: client, head, repository: common.repository, appSenderId: common.appSenderId, trustedHumans: common.trustedHumans });
     if (upstream === null) {
       log(`skip: head ${head} has no completed review run yet; the review run dispatches when it completes`);
       return 0;
@@ -1302,13 +1413,44 @@ async function dispatchTick(env, { api, actions, github, resolveSlot, verifyCapp
     if (Number.isNaN(notesSince)) {
       throw new Error(`pr-verify run ${upstream.id} has no readable creation time`);
     }
-    upstream = await reviewRunAt({ api: client, head, repository: common.repository });
+    upstream = await reviewRunAt({ api: client, head, repository: common.repository, appSenderId: common.appSenderId, trustedHumans: common.trustedHumans });
     if (upstream === null) {
       log(`skip: head ${head} has no completed review run yet; the review run dispatches when it completes`);
       return 0;
     }
   }
-  const dispatched = await dispatchFeedback({ ...common, record, upstream, notesSince, requestSince, passOnly }).finally(summary);
+  if (
+    DEFAULTS.reviewWorkflows.includes(upstream?.path) &&
+    upstream.event === "pull_request" &&
+    upstream.status === "completed" &&
+    upstream.repository?.full_name === common.repository &&
+    upstream.head_repository?.full_name === common.repository &&
+    SHA.test(upstream.head_sha ?? "") &&
+    !trustedReviewRun(upstream, { appSenderId: common.appSenderId, trustedHumans: common.trustedHumans })
+  ) {
+    const sibling = await reviewRunAt({
+      api: client,
+      head: upstream.head_sha,
+      repository: common.repository,
+      appSenderId: common.appSenderId,
+      trustedHumans: common.trustedHumans,
+    });
+    if (sibling !== null) {
+      log(
+        `upstream review run ${upstream.id} (attempt ${upstream.run_attempt ?? "unknown"}, triggering_actor ${upstream.triggering_actor?.login ?? "unknown"}) is not broker-accepted; using sibling review run ${sibling.id}`,
+      );
+      upstream = sibling;
+    }
+  }
+  let dispatched;
+  try {
+    dispatched = await dispatchFeedback({ ...common, record, upstream, notesSince, requestSince, passOnly });
+    if (dispatched === null && !passOnly && notesSince === null && requestSince === null) {
+      dispatched = await dispatchCleared({ ...common, upstream });
+    }
+  } finally {
+    summary();
+  }
   if (dispatched !== null) {
     appendFileSync(env.GITHUB_OUTPUT, `run-id=${dispatched.workflowRunId}\nupstream-run-id=${upstream.id}\n`);
   }

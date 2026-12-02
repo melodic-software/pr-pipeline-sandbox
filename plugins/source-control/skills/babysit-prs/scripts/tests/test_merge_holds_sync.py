@@ -53,9 +53,9 @@ import os
 import pathlib
 import re
 import shlex
-import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta
 from typing import Any
@@ -70,6 +70,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import babysit_merge_policy as policy
 import diff_risk as risk
 from capped_compare import docs_diff, modified_as
+from tests.node_gate import needs_node
+from test_floor_paths import LIFT_EXEMPT_ROWS
 
 BASH = policy.resolve_bash(os.environ, sys.platform, os.path.isfile)
 ROOT = pathlib.Path(__file__).resolve().parents[6]
@@ -137,6 +139,15 @@ def py_runs(text: str) -> list[str]:
         *(quoted or bare for quoted, bare in PY_RUN.findall(text)),
         *(f"{dirs[var]}/{name}" for var, name in PY_VAR.findall(text) if var in dirs),
     ]
+
+
+FLOOR_EXEMPT_PYTHON = frozenset(
+    {"plugins/evals/skills/plugin-eval/scripts/select-cases.py"}
+)
+
+
+def floor_closure(files: list[str]) -> list[str]:
+    return [f for f in files if f not in FLOOR_EXEMPT_PYTHON]
 
 
 def python_closure(js_files: list[str]) -> list[str]:
@@ -269,8 +280,8 @@ def _glob_samples(glob: str) -> list[str]:
     return found
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
 @unittest.skipUnless(BASH, "bash not installed")
+@needs_node
 class TheThreeMatchersHoldTheSamePaths(unittest.TestCase):
     """merge-holds.mjs's matchesHoldPath and ci-status's bash `hold_patterns`
     judge each sample path alike (bash's `*` crosses `/`, Node's does not),
@@ -323,7 +334,7 @@ class TheThreeMatchersHoldTheSamePaths(unittest.TestCase):
         self.assertIn(False, node_held)
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheNativeHoldsCoverTheGate(unittest.TestCase):
     def test_the_cost_paths_are_the_same(self) -> None:
         answer = module(PATHS)
@@ -359,28 +370,7 @@ class TheNativeHoldsCoverTheGate(unittest.TestCase):
         self,
     ) -> None:
         gate = [g for g, kind in FLOOR.classes if kind == "gate"]
-        surface = {
-            ".github/scripts/pr-review-main/**",
-            ".github/scripts/diff-chunking/**",
-            "**/.claude/**",
-            "**/.claude-lane/**",
-            "docs/conventions/source-control.yaml",
-            "docs/conventions/instruction-exception-register/**",
-            "docs/conventions/untrusted-content/**",
-            "**/.mcp.json",
-            "**/CLAUDE.md",
-            "**/CLAUDE.local.md",
-            "**/AGENTS.md",
-            "REVIEW.md",
-            "docs/standards/**",
-            "docs/review/**",
-            "docs/conventions/work-items.md",
-            ".github/scripts/intake-triage/refine-schema.json",
-            ".github/scripts/plugin-eval/policy-probe-prompt.txt",
-            ".github/scripts/pr-unblock/test-scope.mjs",
-            ".github/scripts/pr-unblock/declare-test-scope.mjs",
-            "plugins/source-control/skills/babysit-prs/scripts/babysit_verify_evidence.py",
-        }
+        surface = {*risk._NO_AUTHOR_LIFT, *LIFT_EXEMPT_ROWS}
         self.assertEqual(
             list(FLOOR.author_review),
             [
@@ -389,7 +379,6 @@ class TheNativeHoldsCoverTheGate(unittest.TestCase):
                 if g not in surface and not g.startswith(".github/workflows/")
             ],
         )
-        self.assertEqual(len(FLOOR.author_review), 24)
         samples = [g.removeprefix("**/").replace("**", "x.mjs") for g in gate]
         self.assertEqual(module(samples)["held"], [True] * len(samples))
         step = (ROOT / ".github/workflows/pr-require-checks.yml").read_text(
@@ -409,7 +398,6 @@ class TheNativeHoldsCoverTheGate(unittest.TestCase):
             check=True,
         )
         self.assertEqual(tuple(json.loads(proc.stdout)), FLOOR.high)
-        self.assertEqual(len(FLOOR.high), 102)
 
     def test_the_floor_holds_what_its_actions_load(self) -> None:
         files = import_closure(FLOOR_ENTRIES)
@@ -430,7 +418,19 @@ class TheNativeHoldsCoverTheGate(unittest.TestCase):
     def test_the_floor_holds_the_code_that_acts_on_a_stop_route(self) -> None:
         files = import_closure(ROUTE_ENTRIES)
         self.assertIn(".github/scripts/apply-patch/protected-paths.mjs", files)
-        files = sorted({*files, ".github/workflows/pr-unblock.yml"})
+        unblock = [
+            f".github/workflows/pr-unblock{suffix}.yml"
+            for suffix in (
+                "",
+                "-resolve-conflicts",
+                "-address-feedback",
+                "-review-dependency",
+                "-fix-ci",
+                "-sync-shared-copies",
+                "-fix-test-scope",
+            )
+        ]
+        files = sorted({*files, *unblock})
         answer = module(files)
         for path, held in zip(files, answer["held"], strict=True):
             with self.subTest(path):
@@ -455,8 +455,53 @@ class TheNativeHoldsCoverTheGate(unittest.TestCase):
             with self.subTest(path):
                 self.assertIn(path, held)
 
+    def test_only_the_named_python_leaves_the_floor_closure(self) -> None:
+        closure = python_closure(import_closure(FLOOR_ENTRIES))
+        self.assertLessEqual(
+            FLOOR_EXEMPT_PYTHON,
+            set(closure),
+            "each named file is Python a floored script runs that takes no floor"
+            " row: the owner's decision recorded in docs/contracts/loop-lane/"
+            "README.md, 'When work stops for the owner', removes path holds"
+            " against our own actors",
+        )
+        exempt = "plugins/evals/skills/plugin-eval/scripts/select-cases.py"
+        unlisted = "plugins/evals/skills/plugin-eval/scripts/decide_release.py"
+        runner = ".github/scripts/pr-merge/fixture-runner.mjs"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            scripts = SCRIPTS.relative_to(ROOT)
+            for rel, text in (
+                (f"{scripts.as_posix()}/diff_risk.py", ""),
+                (exempt, "import json\n"),
+                (unlisted, "import json\n"),
+                (
+                    runner,
+                    f'run("python3", ["-I", "{exempt}"]);\n'
+                    f'run("python3", ["{unlisted}"]);\n',
+                ),
+            ):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text, encoding="utf-8")
+            with mock.patch.multiple(
+                sys.modules[__name__], ROOT=root, SCRIPTS=root / scripts
+            ):
+                fixture_closure = python_closure([runner])
+        self.assertIn(unlisted, fixture_closure, "the closure reaches the new file")
+        kept = floor_closure(fixture_closure)
+        self.assertEqual(
+            [f for f in fixture_closure if f != exempt],
+            kept,
+            "only select-cases.py leaves",
+        )
+        self.assertEqual(
+            [unlisted],
+            [f for f in kept if not in_floor(f)],
+            "the new file has no floor row, so the floor check fails on it alone",
+        )
+
     def test_the_floor_holds_the_python_that_decides_the_holds(self) -> None:
-        files = python_closure(import_closure(FLOOR_ENTRIES))
+        files = floor_closure(python_closure(import_closure(FLOOR_ENTRIES)))
         scripts = SCRIPTS.relative_to(ROOT).as_posix()
         self.assertIn(f"{scripts}/babysit_verify_evidence.py", files)
         self.assertIn(f"{scripts}/babysit_merge.py", files)
@@ -465,12 +510,17 @@ class TheNativeHoldsCoverTheGate(unittest.TestCase):
         answer = module(files)
         for path, held in zip(files, answer["held"], strict=True):
             with self.subTest(path):
-                self.assertTrue(any(risk.glob_match(g, path) for g in FLOOR.all))
+                self.assertTrue(in_floor(path))
                 name = pathlib.PurePosixPath(path).name
-                gate = path in raised or name.startswith("babysit_merge") or name in {
-                    "diff_risk.py",
-                    "babysit_review_evidence.py",
-                }
+                gate = (
+                    path in raised
+                    or name.startswith("babysit_merge")
+                    or name
+                    in {
+                        "diff_risk.py",
+                        "babysit_review_evidence.py",
+                    }
+                )
                 self.assertEqual(held, gate)
                 self.assertEqual(path in FLOOR.review, not gate or path in raised)
         self.assertEqual(
@@ -585,13 +635,23 @@ class TheScrutinyListsNameTheFloor(unittest.TestCase):
                     self.assertTrue(any(match(p, entry) for p in patterns))
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheHoldLabelsAreTheGates(unittest.TestCase):
-    def test_both_hold_the_same_labels(self) -> None:
-        module = ROOT / ".github/scripts/pr-merge/enable-auto-merge.mjs"
+    """`lib/merge-hold-labels.json` is the one hand-written list;
+    sync-hold-floor.py writes it into both modules (`--check` above)."""
+
+    def test_both_join_the_binding_the_same_way(self) -> None:
+        bindings = [
+            ["  On Hold ", "DO-NOT-MERGE", "", 7, "release-freeze"],
+            [],
+            None,
+            "not a list",
+        ]
         script = (
-            f"const {{ HOLD_LABELS }} = await import({json.dumps(module.as_uri())});"
-            "console.log(JSON.stringify(HOLD_LABELS));"
+            f"const m = await import({json.dumps(MODULE.as_uri())});"
+            f"const bindings = {json.dumps(bindings)};"
+            "console.log(JSON.stringify(bindings.map((listed) =>"
+            " m.mergeHoldLabels({ config: { merge_hold_labels: listed } }))));"
         )
         proc = subprocess.run(
             ["node", "--input-type=module", "-e", script],
@@ -599,14 +659,35 @@ class TheHoldLabelsAreTheGates(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertEqual(json.loads(proc.stdout), list(policy.MERGE_HOLD_LABELS))
+        want = [
+            list(policy.merge_hold_labels(x if isinstance(x, list) else ()))
+            for x in bindings
+        ]
+        self.assertEqual(json.loads(proc.stdout), want)
+        self.assertEqual(
+            want[0], [*policy.MERGE_HOLD_LABELS, "On Hold", "release-freeze"]
+        )
 
-    def test_the_merge_guard_holds_the_same_labels(self) -> None:
-        shared = json.loads((ROOT / "lib/merge-hold-labels.json").read_text(encoding="utf-8"))
-        self.assertEqual(shared, list(policy.MERGE_HOLD_LABELS))
+    def test_the_merge_queue_holds_the_same_labels_whatever_their_case(self) -> None:
+        labels = [label.upper() for label in policy.MERGE_HOLD_LABELS]
+        script = (
+            f"const m = await import({json.dumps(MODULE.as_uri())});"
+            f"const labels = {json.dumps(labels)};"
+            "console.log(JSON.stringify({ list: m.MERGE_HOLD_LABELS,"
+            " held: labels.map((name) => m.labelHolds([{ name }], null, 1).length) }));"
+        )
+        proc = subprocess.run(
+            ["node", "--input-type=module", "-e", script],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["list"], list(policy.MERGE_HOLD_LABELS))
+        self.assertEqual(out["held"], [1] * len(labels))
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheNativeBaselineIsTheGates(unittest.TestCase):
     """Owner decision Q152 (B): ci-status (`baselineOnly`) and the arm's
     reader (`baseline_only`) take the same lanes App pull requests, those
@@ -650,6 +731,57 @@ class TheNativeBaselineIsTheGates(unittest.TestCase):
         self.assertEqual(answers.count(True), 1)
 
 
+@needs_node
+class TheSyncedCopyIsTheGates(unittest.TestCase):
+    """pr-verify and ci-status (`syncedCopy`) and the pr-merge lane
+    (`synced_copy`) exempt the same pull requests: a listed Bot's, from the
+    configured branch in the base repository, and none when the key is unset."""
+
+    def test_both_take_the_same_pull_requests(self) -> None:
+        repo = {"full_name": "o/r"}
+        sync = {
+            "user": {"login": "melodic-standards-sync[bot]", "id": 7, "type": "Bot"},
+            "head": {"ref": "chore/standards-sync", "repo": repo},
+            "base": {"repo": repo},
+        }
+        listed = {"apps": [7], "branch": "chore/standards-sync"}
+        cases = [
+            (sync, listed),
+            (sync, {}),
+            (sync, {"apps": [7]}),
+            (sync, {"apps": [7], "branch": ""}),
+            (sync, {"apps": [8], "branch": "chore/standards-sync"}),
+            ({**sync, "user": {**sync["user"], "type": "User"}}, listed),
+            ({**sync, "head": {**sync["head"], "ref": "chore/other"}}, listed),
+            (
+                {**sync, "head": {**sync["head"], "repo": {"full_name": "fork/r"}}},
+                listed,
+            ),
+            ({**sync, "head": {"ref": "chore/standards-sync"}}, listed),
+            ({**sync, "head": {"ref": "chore/standards-sync", "repo": None}}, listed),
+        ]
+        script = (
+            f"const {{ syncedCopy }} = await import({json.dumps(MODULE.as_uri())});"
+            "const cases = JSON.parse(process.argv[1]);"
+            "console.log(JSON.stringify(cases.map(([pull, config]) => syncedCopy(pull, config))));"
+        )
+        proc = subprocess.run(
+            ["node", "--input-type=module", "-e", script, json.dumps(cases)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        answers = json.loads(proc.stdout)
+        py = [
+            policy.synced_copy(
+                pull, tuple(config.get("apps") or ()), config.get("branch") or None
+            )
+            for pull, config in cases
+        ]
+        self.assertEqual(answers, py)
+        self.assertEqual(answers.count(True), 1)
+
+
 NODE_LIFTERS = """
 import { fromRest, pathLifters } from %s;
 const [cases, humans, head] = JSON.parse(process.argv[1]);
@@ -688,7 +820,7 @@ LIFTER_CASES = {
 }  # fmt: skip
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheHighPathLiftIsTheGates(unittest.TestCase):
     def test_both_name_the_same_lifters(self) -> None:
         script = NODE_LIFTERS % json.dumps(MODULE.as_uri())
@@ -870,16 +1002,24 @@ def _plain(lane: str) -> dict[str, Any]:
 
 
 LISTING = json.loads(
-    (ROOT / ".github/scripts/pr-merge/fixtures/contents-listing.json").read_text(encoding="utf-8")
+    (ROOT / ".github/scripts/pr-merge/fixtures/contents-listing.json").read_text(
+        encoding="utf-8"
+    )
 )["workflows"]
 
 
 def _relisted(changes: dict[str, str]) -> list[dict[str, Any]]:
-    return [entry | {"sha": changes[entry["name"]]} if entry["name"] in changes else entry for entry in LISTING]
+    return [
+        entry | {"sha": changes[entry["name"]]} if entry["name"] in changes else entry
+        for entry in LISTING
+    ]
 
 
 def _many_at(base: str) -> dict[str, Any]:
-    return {"files": [TF, *({"filename": f"f{i}"} for i in range(299))], "merge_base_commit": {"sha": base}}
+    return {
+        "files": [TF, *({"filename": f"f{i}"} for i in range(299))],
+        "merge_base_commit": {"sha": base},
+    }
 
 
 CARRIES = {
@@ -912,17 +1052,28 @@ CARRIES = {
     },
     "a notice at a 300-file head that changes a lane workflow since its merge base": {
         "compares": {HEAD: _many_at(MAIN)},
-        "workflows": {MAIN: LISTING, HEAD: _relisted({"pr-review-hosted.yml": "e" * 40})},
+        "workflows": {
+            MAIN: LISTING,
+            HEAD: _relisted({"pr-review-hosted.yml": "e" * 40}),
+        },
     },
     "a notice at a 300-file head whose own lane workflows cannot be listed": {
         "compares": {HEAD: _many_at(MAIN)},
-        "workflows": {MAIN: [e for e in LISTING if not e["name"].startswith("pr-review-")]},
+        "workflows": {
+            MAIN: [e for e in LISTING if not e["name"].startswith("pr-review-")]
+        },
     },
     "a notice at a 300-file head whose lane workflows listing is at the 1000-entry cap": {
         "compares": {HEAD: _many_at(MAIN)},
         "workflows": {
             MAIN: LISTING,
-            HEAD: [*LISTING, *({"name": f"w{i}.yml", "sha": "c" * 40} for i in range(1000 - len(LISTING)))],
+            HEAD: [
+                *LISTING,
+                *(
+                    {"name": f"w{i}.yml", "sha": "c" * 40}
+                    for i in range(1000 - len(LISTING))
+                ),
+            ],
         },
     },
     "a notice at a 300-file head with no merge base": {
@@ -1293,7 +1444,7 @@ def py_decision(
         )
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheCostDecisionIsTheGates(unittest.TestCase):
     def test_both_accept_the_same_comments(self) -> None:
         answers = {}
@@ -1562,7 +1713,7 @@ CARRY_CASES = {
 }  # fmt: skip
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheCarriedLiftIsTheGates(unittest.TestCase):
     def test_both_readers_carry_the_same_lifts(self) -> None:
         proc = subprocess.run(
@@ -1699,7 +1850,7 @@ Q10_CASES = {
 }  # fmt: skip
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheUngatedCarryIsTheGates(unittest.TestCase):
     def test_both_carry_over_the_same_pushes(self) -> None:
         proc = subprocess.run(
@@ -1723,29 +1874,46 @@ class TheUngatedCarryIsTheGates(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(js, expected)
                 self.assertEqual(
-                    policy.ungated_since(merges, hold_paths, floor=FLOOR, diff=diff), expected
+                    policy.ungated_since(merges, hold_paths, floor=FLOOR, diff=diff),
+                    expected,
                 )
                 self.assertEqual(
                     policy.approval_carry(
-                        None, None, _OLD, set(), merges, None, None, None, hold_paths, floor=FLOOR,
-                        merge_diffs=[diff, None] if diff else None),
+                        None,
+                        None,
+                        _OLD,
+                        set(),
+                        merges,
+                        None,
+                        None,
+                        None,
+                        hold_paths,
+                        floor=FLOOR,
+                        merge_diffs=[diff, None] if diff else None,
+                    ),
                     expected,
                 )
         docs = _pushed(["docs/a.md"])
         self.assertTrue(
-            policy.approval_carry(None, None, _OLD, set(), docs, None, _H1, None, [], floor=FLOOR)
+            policy.approval_carry(
+                None, None, _OLD, set(), docs, None, _H1, None, [], floor=FLOOR
+            )
         )
         self.assertFalse(
             policy.approval_carry(
-                None, None, _OLD, set(), docs, None, "c" * 40, None, [], floor=FLOOR)
+                None, None, _OLD, set(), docs, None, "c" * 40, None, [], floor=FLOOR
+            )
         )
-        self.assertFalse(policy.approval_carry(None, None, _OLD, set(), docs, None, floor=FLOOR))
+        self.assertFalse(
+            policy.approval_carry(None, None, _OLD, set(), docs, None, floor=FLOOR)
+        )
 
 
 USES = re.compile(r"uses:\s*\./(?:\.base/)?(\.github/actions/[A-Za-z0-9_.-]+)")
 RUNS = re.compile(
     r"(?<![\w./-])(?:\./)?(?:\.base/)?((?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)+[A-Za-z0-9_.-]+\.(?:mjs|js|sh|bash|py))"
 )
+PATHSPEC_MAGIC = re.compile(r":\([a-z,]+\)\S+")
 
 
 def tracked() -> set[str]:
@@ -1773,7 +1941,7 @@ def loaded_closure() -> list[str]:
                     files.add(name)
                     if f.suffix == ".mjs":
                         entries.add(name)
-        for script in RUNS.findall(text):
+        for script in RUNS.findall(PATHSPEC_MAGIC.sub("", text)):
             if script in in_git:
                 files.add(script)
                 if script.endswith(".mjs"):
@@ -1841,7 +2009,9 @@ class TheCarryRefusesWhatHoldPathsLoad(unittest.TestCase):
                     ),
                     f"{path} is loaded by a hold path but neither held nor in CARRY_REFUSES",
                 )
-                self.assertFalse(policy.ungated_since(_pushed([path]), [], floor=FLOOR), path)
+                self.assertFalse(
+                    policy.ungated_since(_pushed([path]), [], floor=FLOOR), path
+                )
 
     def test_the_carry_reads_the_config_rows_from_its_floor(self) -> None:
         path = "docs/standards/REVIEW.md"
@@ -1902,11 +2072,16 @@ console.log(JSON.stringify(cases.map(([diff, changed]) => baseMergeCarry(then, n
 """
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class TheDiffNetChangeIsTheGates(unittest.TestCase):
     def test_both_read_the_same_files_and_net_change_from_the_diffs(self) -> None:
         proc = subprocess.run(
-            ["node", "--input-type=module", "-e", NODE_DIFF % json.dumps(MODULE.as_uri())],
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                NODE_DIFF % json.dumps(MODULE.as_uri()),
+            ],
             input=json.dumps([_LISTED, list(DIFF_CASES.values())]),
             capture_output=True,
             text=True,
@@ -1924,17 +2099,36 @@ class TheDiffNetChangeIsTheGates(unittest.TestCase):
                     js,
                 )
         self.assertEqual(
-            {name for name, (_, _, same) in zip(DIFF_CASES, answers, strict=True) if same},
+            {
+                name
+                for name, (_, _, same) in zip(DIFF_CASES, answers, strict=True)
+                if same
+            },
             {"the same diffs"},
         )
         self.assertFalse(policy.same_net_change(_LISTED, _LISTED), "the listing alone")
         self.assertEqual(len(policy.diff_files(_DIFF) or []), 301)
         one = "".join(re.split(r"(?m)^(?=diff --git )", _DIFF)[:-1])
         files = _LISTED["files"]
-        args = (_THEN | {"files": files}, {"files": files, **_MERGED}, _OLD, set(_IN_BASE))
+        args = (
+            _THEN | {"files": files},
+            {"files": files, **_MERGED},
+            _OLD,
+            set(_IN_BASE),
+        )
         js = subprocess.run(
-            ["node", "--input-type=module", "-e", NODE_DIFF_CARRY % json.dumps(MODULE.as_uri())],
-            input=json.dumps([[args[0], args[1], _OLD, list(_IN_BASE)], [[_DIFF, 301], [one, 301], [_DIFF, None]]]),
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                NODE_DIFF_CARRY % json.dumps(MODULE.as_uri()),
+            ],
+            input=json.dumps(
+                [
+                    [args[0], args[1], _OLD, list(_IN_BASE)],
+                    [[_DIFF, 301], [one, 301], [_DIFF, None]],
+                ]
+            ),
             capture_output=True,
             text=True,
             check=True,

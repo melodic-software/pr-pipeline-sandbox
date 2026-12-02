@@ -60,6 +60,7 @@ LANE_SCRIPTS = (
     ".github/scripts/pr-unblock/declare-test-scope.mjs",
     BABYSIT + "babysit_verify_evidence.py",
 )
+LIFT_EXEMPT_ROWS = REVIEW_SURFACE + PROMPT_TEXT + LANE_SCRIPTS
 
 
 def digest(items) -> str:
@@ -97,21 +98,21 @@ class TheEffectiveFloorDidNotMove(unittest.TestCase):
     change updates these pins in the pull request that makes it."""
 
     def test_each_glob_keeps_its_class(self):
-        self.assertEqual(len(FLOOR.classes), 186)
+        self.assertEqual(len(FLOOR.classes), 215)
         self.assertEqual(
             digest(f"{g}\t{c}" for g, c in FLOOR.classes),
-            "b216ae8eeee10c1140c09cb32ba73757f93b42132ffa441c6dbf6fae8e04ee1d",
+            "ff559b4f92fd7e02429f8d3d1d52501ef5ffc8d38cc4042e65c5d72b49c22b73",
         )
 
     def test_each_clearing_route_keeps_its_globs(self):
         pins = {
-            FLOOR.high: "8b127a5f4e132c032e884158eeb2b22f516f0dc7b4d09450df3ccafdbc2eb332",
-            FLOOR.review: "cf3a08576a947b356d6d159134ea2452947557ccced39d2b280db886f8e02f3c",
-            FLOOR.author_review: "2276b8962a6172040fe454176c3d883dcf28b50f6c42086cb27fca58d22dc33f",
+            FLOOR.high: "af7af70abec1306ac9c54518ed3aa34b18d812fe79e54d6dd8d2c89f02c05974",
+            FLOOR.review: "76fe542bb48e36ab5899ccd3d7e5429f3dd3c37670a8047b546e320c18061be6",
+            FLOOR.author_review: "f8d2af7a3f8996032595e6922b78e91ac8038155126f2d807df32d76c922082e",
         }
         self.assertEqual(
             (len(FLOOR.high), len(FLOOR.review), len(FLOOR.author_review)),
-            (102, 84, 24),
+            (123, 92, 26),
         )
         for globs, pin in pins.items():
             self.assertEqual(digest(globs), pin)
@@ -169,13 +170,11 @@ class TheBuiltInFloorIsShared(unittest.TestCase):
         self.assertEqual(len(risk.FLOOR_CLASSES), 32)
 
     def test_every_other_row_sits_in_the_config(self):
-        self.assertEqual(len(ROWS), 186 - 32)
+        self.assertEqual(len(ROWS), 215 - 32)
         self.assertFalse(table(ROWS) & set(risk.FLOOR_CLASSES))
 
     def test_the_config_every_consumer_reads_is_held_by_a_built_in_row(self):
-        self.assertEqual(
-            dict(risk.FLOOR_CLASSES).get(policy.CONFIG_PATH), "trust"
-        )
+        self.assertEqual(dict(risk.FLOOR_CLASSES).get(policy.CONFIG_PATH), "trust")
         self.assertIn(policy.CONFIG_PATH, floor_for().high)
         self.assertNotIn(policy.CONFIG_PATH, floor_for().author_review)
 
@@ -193,7 +192,7 @@ class ReviewSurfaceRowsNeverTakeTheLift(unittest.TestCase):
     """Owner decision Q11 (A): a person clears these whatever the author did."""
 
     def test_they_stay_gate_rows_marked_no_lift(self):
-        for glob in REVIEW_SURFACE + PROMPT_TEXT + LANE_SCRIPTS:
+        for glob in LIFT_EXEMPT_ROWS:
             with self.subTest(glob):
                 self.assertIn((glob, "gate", False), ROWS)
                 self.assertNotIn(glob, FLOOR.author_review)
@@ -201,12 +200,12 @@ class ReviewSurfaceRowsNeverTakeTheLift(unittest.TestCase):
     def test_only_those_rows_refuse_the_lift(self):
         self.assertEqual(
             {g for g, _, lift in ROWS if not lift},
-            {*REVIEW_SURFACE, *PROMPT_TEXT, *LANE_SCRIPTS},
+            set(LIFT_EXEMPT_ROWS),
         )
 
     def test_an_author_reviewed_path_on_one_still_holds_for_a_person(self):
         for glob, sample in zip(
-            REVIEW_SURFACE + PROMPT_TEXT + LANE_SCRIPTS,
+            LIFT_EXEMPT_ROWS,
             (
                 ".github/scripts/pr-review-main/record.mjs",
                 ".github/scripts/diff-chunking/diff_chunking.py",

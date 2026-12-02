@@ -1,5 +1,5 @@
 ---
-description: "When the built-in EnterWorktree or ExitWorktree tool resolves in this session, prefer ExitWorktree with action keep to leave a worktree; this skill to create one, to enter an existing one (claim check, then work by path or EnterWorktree by path), and to inventory, clean up, audit, or review kept worktrees. Manage git worktree lifecycle for parallel-session isolation: create (external root, then work by path or enter), status (PR + staleness inventory), cleanup (file-lock-aware removal), audit (infrastructure health). Use when: 'create worktree', 'worktree status', 'clean up worktrees', 'orphaned worktrees', or proactively when on main before writing code, not for PR lifecycle (use /pull-request)."
+description: "Manage git worktrees for parallel work: create, enter existing, status, cleanup, audit, review kept (use ExitWorktree keep to leave if EnterWorktree/ExitWorktree resolves in this session). Use on main before editing: 'create worktree', 'worktree status', 'clean up worktrees', 'orphaned worktrees'. Not for PRs: /source-control:pull-request."
 user-invocable: true
 disable-model-invocation: false
 argument-hint: "[create|status|cleanup|audit|review] [args]"
@@ -8,7 +8,9 @@ metadata:
   summary: Create, inspect, and clean git worktrees for parallel sessions
 ---
 
-**Arguments.** `[create|status|cleanup|audit|review] [args]`. e.g., /worktree create feat/my-feature, /worktree status, /worktree cleanup [<path>...] [--dry-run], /worktree audit, /worktree review
+# Worktree
+
+**Arguments.** `[create|status|cleanup|audit|review] [args]`. e.g., /worktree create feat/my-feature, /worktree status, /worktree cleanup [`<path>`...] [--dry-run], /worktree audit, /worktree review
 
 ## Repository context. Gather first
 
@@ -61,7 +63,7 @@ This skill is self-contained: every action runs on plain `git`, plus the forge C
 | `status` | Inventory | List all worktrees with PR status and staleness |
 | `cleanup [<path>...] [--dry-run]` | Remove stale | Prune orphans, detect merged PRs and stale locks, remove with confirmation; named paths limit it to exactly those worktrees |
 | `audit` | Health check | Run status + verify configuration health |
-| `review` | Judge reap review rows | Read the newest reap run file's `review` rows, write a cited verdict per worktree, resolve only by push or `sync-back`; never deletes: [context/review.md](context/review.md) |
+| `review` | Judge reap review rows | Read the newest reap run file's `review` rows, write a cited verdict per worktree, resolve only by push or `sync-back`; never deletes. The unattended review lane judges `stranded` and `carried-edited` rows as `release`, `keep` with a reason, or `publish` (a held draft PR of the unlanded commits, off until `worktree_review_publish_owners` names the owner): [context/review.md](context/review.md) |
 
 ---
 
@@ -131,7 +133,7 @@ The **Work** axis answers what age and PR state cannot: whether removing a workt
 
 **Safety invariants cleanup must honor** (full detail in context/cleanup.md):
 
-- **Never remove a worktree, and never run or emit its `git branch -D`, while its work is stranded or unproven**: a worktree whose unpushed commits are not already on the base loses them, and `unknown` is treated exactly as `stranded`. Both sites are guarded because removal is recoverable (the branch ref survives) but the branch deletion one step later is not; a detached-HEAD worktree is the exception, where removal alone is terminal. The override is `--acknowledge-stranded`, per worktree, never a bare `--force`, which answers git's dirty-tree check, a different question. Offer `git -C <path> push -u origin HEAD` first: it makes the commits durable without anyone judging whether the work matters.
+- **Never remove a worktree, and never run or emit its `git branch -D`, while its work is stranded or unproven**: a worktree whose unpushed commits are not already on the base loses them, and `unknown` is treated exactly as `stranded`. Both sites are guarded because removal is recoverable (the branch ref survives) but the branch deletion one step later is not; a detached-HEAD worktree is the exception, where removal alone is terminal. The override is `--acknowledge-stranded`, per worktree, never a bare `--force`, which answers git's dirty-tree check, a different question. Offer `git -C <path> push -u origin HEAD` first: it makes the commits durable without anyone judging whether the work matters. The nightly reap alone may remove a stranded worktree and delete its branch, only on a review lane `release` verdict that still matches the worktree and after writing its recovery ref and archive ([context/review.md](context/review.md#lane-verdicts)); this action never does.
 - **Release OS file locks before `git worktree remove --force`, but only after the keep/remove guards clear** (Step 4a), so a worktree a guard keeps loses no process. On Windows `--force` unregisters the worktree but leaves a husk on disk if a process holds a file handle. Stop build servers (with the shutdown command the project's build tool documents) and worktree-rooted daemons/MCP servers first; stop only those (never another live worktree's processes).
 - **Reap the worktree's project-scope plugin install records before removing its directory, and only ever on a teardown this action is performing** (Step 4a). Claude Code keys a project-scope install to a literal `projectPath` and never reaps it when that path goes away, so a torn-down worktree leaves one record per installed plugin behind forever. Run `${CLAUDE_PLUGIN_ROOT}/scripts/reap-project-plugin-records.sh --worktree-path <path>` after the stranded-work and carried-file guards clear and, for a locked candidate, `worktree-claim.sh stale <path>` exits 0. `claude plugin uninstall -s project` has no path flag and resolves strictly against the current directory, so the script enters `<path>` itself (the caller's cwd does not matter) and refuses a main working tree. **Never trigger a reap on bare path non-resolution.** A record for a live repository on an unmounted share or detached volume looks identical to a dead worktree, and destroying it is unrecoverable. An **orphaned-directory** candidate is the strictest case, the only class with no stranded-work row to read, so it must pass every test for its class. An `empty` row needs *not a symlink*, *not a work tree*, *no `.git` entry*, and *empty*. A `husk` row needs *not a symlink*, *not a work tree*, a `.git` file naming `<common>/worktrees/<name>` whose admin dir is gone while `<common>` is still a repository, and *no entry but that file*. The `.git` test is the one that matters, and the first does not imply it: a live worktree whose main clone was moved, deleted, or unmounted still carries its `.git` file while `rev-parse` fails and has no `<common>` to show, and the external root is shared across repositories, so such a directory is another lane's live work: `unknown`, never a husk. Pre-existing orphans are `audit`'s to report, not this action's to remove.
 - **A worktree's lock is its owner's claim, and reap age never overrides it.** Every helper-created worktree is locked at creation. A locked worktree past the reap age is proposed only when `worktree-claim.sh stale <path>` exits 0, the same proof a **Stale lock** needs; otherwise it stays locked and is reported. Unlock and removal wait for the Step 4 confirmation, never `--force --force`.
@@ -254,7 +256,7 @@ This skill complements other workflow components. It does not duplicate their lo
 
 | Component | Relationship |
 |-----------|-------------|
-| `/source-control:pull-request merge` (Phase 4) | Handles post-merge cleanup as part of PR lifecycle. `/source-control:worktree cleanup` is the standalone version for ad-hoc or batch cleanup |
+| `/source-control:pull-request merge` (Phase 4) | Transitions the worktree after merge (reuse it, or release this session's lock) and never removes it; `/source-control:worktree cleanup` removes merged worktrees |
 | `/source-control:pull-request create` (Phase 2.1) | Detects default-branch checkout and suggests `/source-control:worktree create` |
 | Project session-start hooks (if any) | May warn on main or auto-configure fresh worktrees; this skill verifies setup ran per context/create.md's post-create checks |
 | Recurring maintenance tracker items | Can invoke `/source-control:worktree audit` periodically |

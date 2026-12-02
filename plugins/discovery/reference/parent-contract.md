@@ -48,7 +48,7 @@ Adding a second copy is the defect this file removes.
 
 Six shared fields. The agent refuses to guess any of them (a missing `Memory root:` or
 `Turn budget:` line degrades as described below), which is what makes the envelope safe to
-mandate: an unresolved field surfaces as a failed dispatch instead of a confident answer to a
+mandate, because an unresolved field surfaces as a failed dispatch instead of a confident answer to a
 question nobody asked.
 
 Write them as **labeled lines in the dispatch prompt**, not as prose the agent has to parse a
@@ -332,7 +332,7 @@ of the [manifest reference, archived 2026-10-30](https://web.archive.org/web/202
 ## Read each file once, stated once
 
 A re-read spends a turn of the agent's limit on content already in its context, and issue #4258
-measured 8 redundant full reads in one explorer run. The rule for all three agents and for
+measured 8 redundant full reads in one explorer run. The rule for the explorer, intent-tracer and researcher agents and for
 `discovery:research-verifier`:
 
 > **Read each file once.** A file you have already read in this run is still in your context; read
@@ -596,8 +596,9 @@ those, and change it here and in every definition it names together.
 
 *Measured, one machine.* Procedure:
 `python3 plugins/discovery/scripts/turns-to-complete.py --sources-file '<sources file>' --redact-identifiers '<names>'`
-(a transcript sources file, as session-flow's `transcript_sources_file` option names one; empty
-reads this host's configuration directory; `--root DIR` reads one projects directory), with
+(reads session-flow's store through `session-flow`'s `scripts/dispatches.py` when `session-flow` is
+installed and collected, covering every source in `--sources-file`; falls back to local sources
+when `session-flow` or its store is absent; `--root DIR` reads one projects directory), with
 `--since YYYY-MM-DD` to narrow the window. It counts distinct assistant message ids per
 `subagents/agent-*.jsonl` and flags a run at or above `--ceiling` (default 40, also applied to
 the 30-turn verifier). Scope: this one machine's local transcripts, 2026-09-23 to 2026-09-29, 32

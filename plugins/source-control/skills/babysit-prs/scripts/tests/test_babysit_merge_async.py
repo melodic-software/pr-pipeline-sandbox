@@ -30,7 +30,21 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from repo_config_fake import RepoConfigFake
+import babysit_gh
 import babysit_merge as merge
+
+
+def _slurped(read: Any) -> Any:
+    """A `babysit_gh.gh_json` that answers a `--paginate --slurp` read with
+    `read(endpoint)` as its one page."""
+
+    def gh_json(args: list[str], env_overrides: Any = None) -> Any:
+        if args[2:] != ["--paginate", "--slurp"]:
+            raise AssertionError(f"unexpected gh_json call: {args}")
+        return [read(args[1])]
+
+    return gh_json
+
 
 HEAD = "c" * 40
 UP_TO_DATE = {"status": "ahead", "ahead_by": 1, "behind_by": 0}
@@ -42,6 +56,19 @@ APPROVED_RULES = [
     {"type": "pull_request", "parameters": {"required_approving_review_count": 1}}
 ]
 QUEUE_RULES = [*APPROVED_RULES, {"type": "merge_queue", "parameters": {}}]
+
+
+_merge_hold_labels = mock.patch.object(
+    merge.postmerge, "_merge_hold_labels", return_value=merge.MERGE_HOLD_LABELS
+)
+
+
+def setUpModule() -> None:
+    _merge_hold_labels.start()
+
+
+def tearDownModule() -> None:
+    _merge_hold_labels.stop()
 
 
 def _proc(payload: Any = None, *, returncode: int = 0, stderr: str = "") -> mock.Mock:
@@ -1170,6 +1197,7 @@ class RateLimitedQueueRemovalsAreNotCounted(unittest.TestCase):
         count = len(removals) if ejections is None else ejections
         with (
             mock.patch.object(merge, "_verdict_read", side_effect=self._read),
+            mock.patch.object(babysit_gh, "gh_json", side_effect=_slurped(self._read)),
             mock.patch.object(merge, "_now", return_value=self.now),
         ):
             return merge.queue_ejection_hold(
@@ -1431,6 +1459,7 @@ class InfraQueueRemovalsAreNotCounted(unittest.TestCase):
         excluded: list[dict[str, Any]] = []
         with (
             mock.patch.object(merge, "_verdict_read", side_effect=self._read),
+            mock.patch.object(babysit_gh, "gh_json", side_effect=_slurped(self._read)),
             mock.patch.object(merge, "_now", return_value=self.now),
         ):
             gate = merge.queue_ejection_hold(
@@ -1468,7 +1497,11 @@ class InfraQueueRemovalsAreNotCounted(unittest.TestCase):
     def test_rate_limits_in_lanes_beside_a_kill_switch_stop_are_not_counted(
         self,
     ) -> None:
-        self.jobs[9] = [_job(2, GATE), _job(3, "Check Plugins"), _job(4, "Check Managed Files")]
+        self.jobs[9] = [
+            _job(2, GATE),
+            _job(3, "Check Plugins"),
+            _job(4, "Check Managed Files"),
+        ]
         self.annotations |= {
             2: KILL_SWITCH_GATE,
             3: RATE_LIMITED_PLUGINS,
@@ -1504,7 +1537,12 @@ class InfraQueueRemovalsAreNotCounted(unittest.TestCase):
         self.jobs[9].append(_job(3, "Test Bash"))
         self.annotations |= {
             2: [EXIT],
-            3: [_annotation("failure", "The self-hosted runner lost communication with the server.")],
+            3: [
+                _annotation(
+                    "failure",
+                    "The self-hosted runner lost communication with the server.",
+                )
+            ],
         }
 
     def test_a_lost_runner_is_counted_before_the_default_hour_passes(self) -> None:
@@ -1641,7 +1679,10 @@ class InfraQueueRemovalsAreNotCounted(unittest.TestCase):
         self.assert_excused("main-red")
 
     def test_a_job_main_failed_on_other_lines_is_counted(self) -> None:
-        self._main("failure", main_lines=[EXIT, _annotation("failure", "AssertionError: 3 != 4")])
+        self._main(
+            "failure",
+            main_lines=[EXIT, _annotation("failure", "AssertionError: 3 != 4")],
+        )
         self.assert_counted()
 
     def test_a_job_failing_on_its_exit_line_alone_is_not_main_red(self) -> None:
@@ -1673,8 +1714,11 @@ class InfraQueueRemovalsAreNotCounted(unittest.TestCase):
 
     def test_older_removals_are_read_past_the_first_page(self) -> None:
         others = [
-            {**self._run(100 + i, "7" * 40), "head_branch": "gh-readonly-queue/main/pr-6-x",
-             "created_at": "2026-11-19T11:00:00Z"}
+            {
+                **self._run(100 + i, "7" * 40),
+                "head_branch": "gh-readonly-queue/main/pr-6-x",
+                "created_at": "2026-11-19T11:00:00Z",
+            }
             for i in range(100)
         ]
         pages = {1: others, 2: self.runs}
@@ -1689,10 +1733,17 @@ class InfraQueueRemovalsAreNotCounted(unittest.TestCase):
         excluded: list[dict[str, Any]] = []
         with (
             mock.patch.object(merge, "_verdict_read", side_effect=read),
+            mock.patch.object(babysit_gh, "gh_json", side_effect=_slurped(read)),
             mock.patch.object(merge, "_now", return_value=self.now),
         ):
             gate = merge.queue_ejection_hold(
-                "owner/repo", "main", 5, HEAD, 2, 2, [INFRA_REMOVED_AT] * 2,
+                "owner/repo",
+                "main",
+                5,
+                HEAD,
+                2,
+                2,
+                [INFRA_REMOVED_AT] * 2,
                 excluded=excluded,
             )
         self.assertEqual(gate, (None, None, None))

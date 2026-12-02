@@ -4,7 +4,8 @@ import { test } from "node:test";
 
 import { COUNTED_PAGES, createGitHubApi, LIST_QUERY } from "./dispatch.mjs";
 import { failingChecks } from "./gate-source.mjs";
-import { emptyRecord, isHandled } from "./dispatch-record.mjs";
+import { emptyRecord, isHandled, markHandled } from "./dispatch-record.mjs";
+import { isPrUnblockTitle } from "../lib/run-title.mjs";
 import { RERUN_DUE_MINUTES } from "../maintenance-reconcile-lost-runs/infra-failure.mjs";
 import { adoptableOwnerIds, DEFAULTS, dispatchCiFixes, dispatchTestScope, humanGatedLabel, skipReason, staleStop, testScopeSkip } from "./fix-ci-dispatch.mjs";
 
@@ -63,6 +64,8 @@ function pr(number, { checks = [lanes("FAILURE")], ...overrides } = {}) {
   };
 }
 
+const listedIn = (runs, workflow) => (Array.isArray(runs) ? (workflow === "pr-unblock.yml" ? [] : runs) : (runs[workflow] ?? []));
+
 function fakeApi({
   pages = [[]],
   cost = 1,
@@ -78,6 +81,7 @@ function fakeApi({
   stops = new Map(),
   annotations = new Map(),
   commitRuns = new Map(),
+  named = new Map(),
 } = {}) {
   const calls = { list: 0, runs: 0, dispatch: [], jobs: [], paths: [], timeline: [], history: [], stops: [], annotations: [], commit: [] };
   return {
@@ -105,12 +109,17 @@ function fakeApi({
         .map((run, index) => ({ id: index + 1, ...toRest(run) }));
     },
     async listCheckRuns({ sha, checkName, appId }) {
+      if (named.has(`${sha} ${checkName}`)) {
+        return named.get(`${sha} ${checkName}`);
+      }
       if (checkName === "pr-unblock / apply-patch") {
         calls.stops.push(sha);
         return stops.get(sha) ?? [];
       }
-      calls.history.push(sha);
-      const rows = history.get(sha);
+      const rows = checkName === "pr-unblock / fix-ci" ? history.get(sha) : undefined;
+      if (checkName === "pr-unblock / fix-ci") {
+        calls.history.push(sha);
+      }
       if (rows instanceof Error) {
         throw rows;
       }
@@ -150,12 +159,12 @@ function fakeApi({
         baseCommittedAt,
       };
     },
-    async listWorkflowRuns() {
+    async listWorkflowRuns(workflow) {
       calls.runs += 1;
       if (workflowRuns instanceof Error) {
         throw workflowRuns;
       }
-      return workflowRuns;
+      return listedIn(workflowRuns, workflow);
     },
     async dispatchWorkflow({ workflow, ref, inputs }) {
       calls.dispatch.push({ workflow, ref, inputs });
@@ -188,9 +197,9 @@ test("a lanes App PR whose ci-status failed is dispatched fix-ci with the dispat
   assert.deepEqual(result, { dispatched: [{ number: 5, workflowRunId: "7005" }], failed: 0 });
   assert.deepEqual(api.calls.dispatch, [
     {
-      workflow: "pr-unblock.yml",
+      workflow: "pr-unblock-fix-ci.yml",
       ref: "refs/heads/main",
-      inputs: { "pr-number": "5", activity: "fix-ci", "dispatcher-run-id": "4242" },
+      inputs: { "pr-number": "5", "dispatcher-run-id": "4242" },
     },
   ]);
 });
@@ -379,7 +388,7 @@ test("a head fix-ci-context skips after every base move is dispatched three time
   const head = "9".padStart(40, "a");
   const history = [];
   const record = emptyRecord();
-  const warning = "::warning::#9: head " + head + "'s pr-unblock / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push";
+  const warning = "::warning::#9: head " + head + "'s pr-unblock-fix-ci / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push";
   const cycles = [];
   for (let hour = 1; hour <= 8; hour += 1) {
     const at = (minute) => `2026-10-22T${String(hour).padStart(2, "0")}:${minute}:00Z`;
@@ -400,7 +409,7 @@ test("a head fix-ci-context skips after every base move is dispatched three time
   }
   assert.deepEqual(cycles.map((cycle) => cycle.dispatched), [true, true, true, false, false, false, false, false]);
   assert.deepEqual(cycles.map((cycle) => cycle.warned), [0, 0, 0, 1, 0, 0, 0, 0]);
-  assert.ok(isHandled(record, "pr-unblock / fix-ci", head), "the capped head is recorded");
+  assert.ok(isHandled(record, "pr-unblock-fix-ci / fix-ci", head), "the capped head is recorded");
   assert.deepEqual([cycles[3].calls.history, cycles[3].calls.jobs], [[head], [head]], "run 4 reads the required run, then the runs, and stops at the cap");
   for (const { calls } of cycles.slice(4)) {
     assert.deepEqual({ runs: calls.runs, timeline: calls.timeline, history: calls.history, jobs: calls.jobs }, { runs: 0, timeline: [], history: [], jobs: [] }, "runs 5-8 read nothing past the listing");
@@ -417,16 +426,16 @@ test("a rung-up retry's check is the counted fix-ci check, so it spends one of t
     assert.ok(block.some((line) => line.startsWith("    uses: ./.github/workflows/pr-run-activity-read.yml")), job);
     assert.ok(block.includes('      model-rung: "1"'), job);
     const [lane, activity] = ["lane", "activity"].map((key) => block.find((line) => line.startsWith(`      ${key}: `))?.slice(`      ${key}: `.length));
-    assert.equal(`${lane} / ${activity}`, DEFAULTS.checkName, job);
+    assert.equal(`${lane} / ${activity}`, DEFAULTS.earlierCheckName, job);
   }
 
   const head = "9".padStart(40, "a");
-  const failedRun = (completedAt) => ({ name: DEFAULTS.checkName, status: "completed", conclusion: "failure", output: { title: null }, completed_at: completedAt });
+  const failedRun = (completedAt) => ({ name: DEFAULTS.earlierCheckName, status: "completed", conclusion: "failure", output: { title: null }, completed_at: completedAt });
   const rungUpRound = [failedRun("2026-10-22T09:30:00Z"), failedRun("2026-10-22T09:50:00Z")];
   const dispatchOn = (history) =>
     run(
       {
-        pages: [[pr(9, { checks: [lanes("FAILURE"), check(DEFAULTS.checkName, "FAILURE", { completedAt: history.at(-1).completed_at })] })]],
+        pages: [[pr(9, { checks: [lanes("FAILURE"), check(DEFAULTS.earlierCheckName, "FAILURE", { completedAt: history.at(-1).completed_at })] })]],
         history: new Map([[head, history]]),
         baseCommittedAt: "2026-10-22T11:00:00Z",
       },
@@ -583,9 +592,9 @@ test("a head whose fix-ci runs include a run that is not retryable is not capped
     { record, maxDispatch: 5, restarts: 5 },
   );
   assert.deepEqual(lines.filter((line) => line.startsWith("::warning::")), [
-    "::warning::#1: head " + head(1) + "'s pr-unblock / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push",
+    "::warning::#1: head " + head(1) + "'s pr-unblock-fix-ci / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push",
   ]);
-  assert.deepEqual([1, 2, 3].map((number) => isHandled(record, "pr-unblock / fix-ci", head(number))), [true, false, false]);
+  assert.deepEqual([1, 2, 3].map((number) => isHandled(record, "pr-unblock-fix-ci / fix-ci", head(number))), [true, false, false]);
 });
 
 test("a head whose fix-ci runs cannot be read is not dispatched: a rate limit, a 5xx or any other error waits", async () => {
@@ -597,9 +606,9 @@ test("a head whose fix-ci runs cannot be read is not dispatched: a rate limit, a
     { maxDispatch: 5 },
   );
   assert.deepEqual(result, { dispatched: [], failed: 0 });
-  assert.ok(lines.includes("::warning::#1: its pr-unblock / fix-ci run read is rate limited (GET check-runs returned 403); no fix-ci dispatched, a later run retries"), lines.join("\n"));
-  assert.ok(lines.includes("::warning::#2: could not read its pr-unblock / fix-ci runs: GET check-runs returned 404; skipped, a later run retries"), lines.join("\n"));
-  assert.ok(lines.includes("::warning::#3: could not read its pr-unblock / fix-ci runs: GET check-runs returned 502; skipped, a later run retries"), lines.join("\n"));
+  assert.ok(lines.includes("::warning::#1: its pr-unblock-fix-ci / fix-ci run read is rate limited (GET check-runs returned 403); no fix-ci dispatched, a later run retries"), lines.join("\n"));
+  assert.ok(lines.includes("::warning::#2: could not read its pr-unblock-fix-ci / fix-ci runs: GET check-runs returned 404; skipped, a later run retries"), lines.join("\n"));
+  assert.ok(lines.includes("::warning::#3: could not read its pr-unblock-fix-ci / fix-ci runs: GET check-runs returned 502; skipped, a later run retries"), lines.join("\n"));
 });
 
 const APP_USER = { login: "melodic-automation-lanes[bot]", id: APP, type: "Bot" };
@@ -747,7 +756,15 @@ test("a fix-ci run for the PR that is not done yet holds the dispatch", async ()
     result.dispatched.map((d) => d.number),
     [6],
   );
-  assert.equal(api.calls.runs, 1);
+  assert.equal(api.calls.runs, 2, "one listing of pr-unblock-fix-ci.yml and one of pr-unblock.yml");
+});
+
+test("a fix-ci run going in pr-unblock-fix-ci.yml or in pr-unblock.yml holds the dispatch for its PR", async () => {
+  for (const workflow of ["pr-unblock-fix-ci.yml", "pr-unblock.yml"]) {
+    const { result, lines } = await run({ pages: [[pr(5), pr(6)]], workflowRuns: { [workflow]: [{ id: 1, status: "queued", display_title: "PR Unblock fix-ci #5" }] } });
+    assert.deepEqual(result.dispatched.map((d) => d.number), [6], workflow);
+    assert.ok(lines.some((line) => line.includes("#5") && line.includes("run 1 is not done yet")), workflow);
+  }
 });
 
 test("a run listing that cannot be read, rate-limited or not, defers with a warning and fails nothing", async () => {
@@ -833,7 +850,6 @@ test("owner drafts, holds, unlisted or spoofed users and unreadable dates are le
     [ownerPr(1, { isDraft: true }), "not a ready same-repository PR into the base"],
     [ownerPr(2, { labels: { nodes: [{ name: "do-not-merge" }] } }), "held"],
     [ownerPr(3, { labels: { nodes: [{ name: "needs-human" }] } }), "held"],
-    [ownerPr(4, { body: "Closes #1\n\nHold: until the demo\n" }), "held by a Hold: line"],
     [ownerPr(5, { author: { login: "octocat", databaseId: 4242 } }), unlisted],
     [ownerPr(6, { author: { login: "kyle-sexton", databaseId: 4242 } }), unlisted],
     [ownerPr(7, { author: null }), unlisted],
@@ -861,14 +877,12 @@ test("a listed owner id is adopted whatever its login", async () => {
   assert.deepEqual(result.dispatched.map((d) => d.number), [11]);
 });
 
-test("a Hold: line holds an owner PR in any case, after any whitespace, and after a bare CR", () => {
+test("body hold phrases hold no owner PR; only a hold label does", () => {
   const options = { base: "main", appSenderId: APP, actionsAppId: ACTIONS, checkName: "pr-unblock / fix-ci", holdLabels: ["do-not-merge", "needs-human"], restarts: 1, adoption: ADOPTION, now: NOW };
-  for (const body of ["  Hold: demo", "hold: demo", "x\rHold: y", " Hold: z", "\u00a0Hold: nbsp", "Closes #1\r\n\tHOLD: tab"]) {
-    assert.equal(skipReason(ownerPr(12, { body }), options), "held by a Hold: line", JSON.stringify(body));
-  }
-  for (const body of ["Closes #1. Hold: not at a line start", "Holding: no colon after hold", "x\n\nThe word hold: mid-line"]) {
+  for (const body of ["  Hold: demo", "Closes #1\r\n\tHOLD: tab", "Please do not merge."]) {
     assert.equal(skipReason(ownerPr(12, { body }), options), "", JSON.stringify(body));
   }
+  assert.equal(skipReason(ownerPr(12, { body: "Closes #1", labels: { nodes: [{ name: "do-not-merge" }] } }), options), "held");
 });
 
 test("the human-gated label comes from the tracker config, else needs-human", () => {
@@ -1024,8 +1038,8 @@ test("an unreadable required run still keeps the per-head cap, the restart count
   );
   assert.deepEqual(result.dispatched, []);
   assert.deepEqual(api.calls.dispatch, []);
-  assert.ok(lines.includes(`::warning::#1: head ${head(1)}'s pr-unblock / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`), lines.join("\n"));
-  assert.ok(isHandled(record, "pr-unblock / fix-ci", head(1)), "the cap records #1 though its required run could not be read");
+  assert.ok(lines.includes(`::warning::#1: head ${head(1)}'s pr-unblock-fix-ci / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`), lines.join("\n"));
+  assert.ok(isHandled(record, "pr-unblock-fix-ci / fix-ci", head(1)), "the cap records #1 though its required run could not be read");
   assert.ok(lines.some((line) => line.startsWith("skip fix-ci #2:")), lines.join("\n"));
 });
 
@@ -1186,8 +1200,8 @@ test("a head at the cap whose required run skips it is warned about once and rec
   const record = emptyRecord();
   const first = await run(apiOptions, { record });
   assert.deepEqual(first.result.dispatched, []);
-  assert.ok(first.lines.includes(`::warning::#7: head ${head}'s pr-unblock / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`), first.lines.join("\n"));
-  assert.ok(isHandled(record, "pr-unblock / fix-ci", head), "the capped head is recorded");
+  assert.ok(first.lines.includes(`::warning::#7: head ${head}'s pr-unblock-fix-ci / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`), first.lines.join("\n"));
+  assert.ok(isHandled(record, "pr-unblock-fix-ci / fix-ci", head), "the capped head is recorded");
   const second = await run(apiOptions, { record });
   assert.deepEqual(second.result.dispatched, []);
   assert.deepEqual({ runs: second.api.calls.runs, history: second.api.calls.history, jobs: second.api.calls.jobs }, { runs: 0, history: [], jobs: [] }, "the next run reads nothing past the listing");
@@ -1306,9 +1320,9 @@ test("a fix-ci run its push job stopped is retried on the same head once, then l
   });
   assert.ok(twice.lines.some((line) => line.includes("failed 2 time(s) on this base, past 1 restart(s)")), twice.lines.join("\n"));
   const pushed = await run({ pages: [[pr(7)]], history: new Map([[head, [fixCi("10:00")]]]), stops: new Map([[head, [{ ...stop("10:05"), output: { title: "Pushed" }, conclusion: "success" }]]]) });
-  assert.ok(pushed.lines.some((line) => line.includes("head already has a pr-unblock / fix-ci check run")), pushed.lines.join("\n"));
+  assert.ok(pushed.lines.some((line) => line.includes("head already has a pr-unblock-fix-ci / fix-ci check run")), pushed.lines.join("\n"));
   const capped = await run({ pages: [[pr(7)]], history: new Map([[head, [{ ...stop("10:00"), name: "pr-unblock / fix-ci" }]]]) });
-  assert.ok(capped.lines.some((line) => line.includes("head already has a pr-unblock / fix-ci check run")), capped.lines.join("\n"));
+  assert.ok(capped.lines.some((line) => line.includes("head already has a pr-unblock-fix-ci / fix-ci check run")), capped.lines.join("\n"));
 });
 
 test("a fix-ci run the kill switch stopped is retried on the same head without spending a restart", async () => {
@@ -1334,7 +1348,7 @@ test("a fix-ci run the gate stopped head-lag on the current head is sent again o
   const lagPr = () => pr(7, { checks: [lanes("FAILURE"), lagCheck] });
   const once = await run({ pages: [[lagPr()]], history: new Map([[head, [lagged("10:00")]]]) });
   assert.deepEqual(once.result.dispatched.map((d) => d.number), [7], once.lines.join("\n"));
-  assert.ok(once.lines.includes(`refire: #7: head ${head}'s pr-unblock / fix-ci was stopped head-lag; sending it again`), once.lines.join("\n"));
+  assert.ok(once.lines.includes(`refire: #7: head ${head}'s pr-unblock-fix-ci / fix-ci was stopped head-lag; sending it again`), once.lines.join("\n"));
   const going = await run({ pages: [[lagPr()]], history: new Map([[head, [lagged("10:00")]]]), workflowRuns: [{ id: 99, status: "queued", display_title: "PR Unblock fix-ci #7" }] });
   assert.deepEqual(going.result.dispatched, [], going.lines.join("\n"));
   const fixed = { name: "pr-unblock / fix-ci", status: "completed", conclusion: "success", output: { title: "Fixed" }, started_at: at("10:30"), completed_at: at("10:30") };
@@ -1357,10 +1371,10 @@ test("a fix-ci run whose rung-up push job stopped is one failed attempt, retried
   const once = await run({ pages: [[pr(7)]], history: new Map([[head, pair]]), stops: new Map([[head, [stop("10:15", 1)]]]) });
   assert.ok(once.lines.some((line) => line.startsWith("dispatched fix-ci #7 ")), once.lines.join("\n"));
   const other = await run({ pages: [[pr(7)]], history: new Map([[head, pair]]), stops: new Map([[head, [stop("10:15", 2)]]]) });
-  assert.ok(other.lines.some((line) => line.includes("head already has a pr-unblock / fix-ci check run")), other.lines.join("\n"));
+  assert.ok(other.lines.some((line) => line.includes("head already has a pr-unblock-fix-ci / fix-ci check run")), other.lines.join("\n"));
   const failed = { ...fixCi("11:00", 3, null), conclusion: "failure" };
   const capped = await run({ pages: [[pr(7)]], history: new Map([[head, [...pair, failed]]]), stops: new Map([[head, [stop("10:15", 1)]]]) });
-  assert.ok(capped.lines.includes(`::warning::#7: head ${head}'s pr-unblock / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`), capped.lines.join("\n"));
+  assert.ok(capped.lines.includes(`::warning::#7: head ${head}'s pr-unblock-fix-ci / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`), capped.lines.join("\n"));
   assert.deepEqual(capped.api.calls.dispatch, []);
   const twice = await run({
     pages: [[pr(7)]],
@@ -1380,7 +1394,7 @@ test("an escalated head whose rollup shows a passed fix-ci check is retried once
   assert.deepEqual(api.calls.dispatch.map((call) => call.inputs["pr-number"]), ["7"], lines.join("\n"));
   const handled = await run({ pages: [[pr(7, { checks: rollup })]], history: new Map([[head, [fixCi]]]) });
   assert.deepEqual(handled.api.calls.dispatch, []);
-  assert.ok(handled.lines.includes("skip fix-ci #7: head already has a pr-unblock / fix-ci check run"), handled.lines.join("\n"));
+  assert.ok(handled.lines.includes("skip fix-ci #7: head already has a pr-unblock-fix-ci / fix-ci check run"), handled.lines.join("\n"));
   const unread = await run({ pages: [[pr(7, { checks: rollup.slice(0, 2) })]], history: new Map([[head, [fixCi]]]) });
   assert.deepEqual([unread.api.calls.dispatch, unread.api.calls.history], [[], []]);
 });
@@ -1400,7 +1414,7 @@ test("a head whose apply-patch failed on a token refusal is retried; any other a
   assert.deepEqual(api.calls.dispatch.map((call) => call.inputs["pr-number"]), ["7"], lines.join("\n"));
   const other = await run({ pages: [[pr(7, { checks: rollup })]], history: new Map([[head, [fixCi]]]), stops: new Map([[head, [stop("The run job did not succeed.")]]]) });
   assert.deepEqual(other.api.calls.dispatch, []);
-  assert.ok(other.lines.includes("skip fix-ci #7: head already has a pr-unblock / fix-ci check run"), other.lines.join("\n"));
+  assert.ok(other.lines.includes("skip fix-ci #7: head already has a pr-unblock-fix-ci / fix-ci check run"), other.lines.join("\n"));
 });
 
 test("a stop in a run's first attempt leaves the head handled when the re-run fixed it", async () => {
@@ -1409,7 +1423,7 @@ test("a stop in a run's first attempt leaves the head handled when the re-run fi
   const fixCi = (time, attempt) => ({ name: "pr-unblock / fix-ci", status: "completed", conclusion: "success", output: { title: "Fixed" }, started_at: at(time), completed_at: at(time), external_id: `pr-unblock:fix-ci:40700900804:${attempt}` });
   const stop = (time, attempt) => ({ name: "pr-unblock / apply-patch", status: "completed", conclusion: "neutral", output: { title: "Skipped: lane-stopped" }, started_at: at(time), external_id: `pr-unblock:apply-patch:40700900804:${attempt}` });
   const rerun = await run({ pages: [[pr(7)]], history: new Map([[head, [fixCi("10:00", 1), fixCi("10:30", 2)]]]), stops: new Map([[head, [stop("10:05", 1)]]]) });
-  assert.ok(rerun.lines.some((line) => line.includes("head already has a pr-unblock / fix-ci check run")), rerun.lines.join("\n"));
+  assert.ok(rerun.lines.some((line) => line.includes("head already has a pr-unblock-fix-ci / fix-ci check run")), rerun.lines.join("\n"));
   assert.deepEqual(rerun.api.calls.dispatch, []);
   const same = await run({ pages: [[pr(7)]], history: new Map([[head, [fixCi("10:00", 1)]]]), stops: new Map([[head, [stop("10:05", 1)]]]) });
   assert.ok(same.lines.some((line) => line.startsWith("dispatched fix-ci #7 ")), same.lines.join("\n"));
@@ -1419,11 +1433,13 @@ const fixCiStop = (state = "FAILURE", creator = ACTIONS_BOT) => ({ __typename: "
 const settled = (checks, extra = {}) =>
   pr(9, { ...extra, commits: { nodes: [{ commit: { oid: "9".padStart(40, "a"), statusCheckRollup: { contexts: { nodes: checks, pageInfo: { hasNextPage: false } } } } }] } });
 const green = [lanes("SUCCESS"), check("lint", "SUCCESS"), check("ci-status", "FAILURE"), fixCiStop()];
+const FIX_CI_RUNS = JSON.parse(readFileSync(new URL("./fixtures/workflow-runs-pr-unblock-fix-ci.json", import.meta.url), "utf8")).workflow_runs;
+const sinceStop = (run, extra = {}) => ({ ...run, display_title: run.display_title.replace(/#[0-9]+$/, "#9"), created_at: "2026-10-22T11:30:00Z", ...extra });
 
 test("a head whose fix-ci stop fails with every check passed is dispatched fix-ci once", async () => {
   const { api, result } = await run({ pages: [[settled(green)]] });
   assert.deepEqual(result, { dispatched: [{ number: 9, workflowRunId: "7009" }], failed: 0 });
-  assert.deepEqual(api.calls.dispatch.map((call) => call.inputs), [{ "pr-number": "9", activity: "fix-ci", "dispatcher-run-id": "4242" }]);
+  assert.deepEqual(api.calls.dispatch.map((call) => call.inputs), [{ "pr-number": "9", "dispatcher-run-id": "4242" }]);
   const error = await run({ pages: [[settled([lanes("SUCCESS"), fixCiStop("ERROR")])]] });
   assert.equal(error.api.calls.dispatch.length, 1);
 });
@@ -1450,7 +1466,8 @@ test("a fix-ci stop is left on a head with a check failing or going, a run since
     ["another account's status", settled([lanes("SUCCESS"), fixCiStop("FAILURE", { __typename: "User", databaseId: 1 })]), {}],
     ["do-not-merge", settled(green, { labels: { nodes: [{ name: "do-not-merge" }] } }), {}],
     ["a person's PR", settled(green, { author: { login: "someone", databaseId: 1 } }), {}],
-    ["a run since the stop", settled(green), { workflowRuns: [{ id: 3, status: "completed", display_title: "PR Unblock fix-ci #9", created_at: "2026-10-22T11:30:00Z" }] }],
+    ["a run since the stop not done", settled(green), { workflowRuns: [sinceStop(FIX_CI_RUNS[0], { status: "in_progress", conclusion: null })] }],
+    ["three done runs since the stop", settled(green), { workflowRuns: FIX_CI_RUNS.map((run) => sinceStop(run)) }],
   ]) {
     const { api } = await run({ pages: [[page]], ...options });
     assert.deepEqual(api.calls.dispatch, [], label);
@@ -1458,8 +1475,22 @@ test("a fix-ci stop is left on a head with a check failing or going, a run since
   const opts = { base: "main", appSenderId: APP, holdLabels: ["do-not-merge"], gateLabel: "needs-human" };
   assert.equal(staleStop(settled([lanes("SUCCESS"), check("lint", "FAILURE"), fixCiStop()]), opts), null);
   assert.equal(staleStop(settled(green), opts).state, "FAILURE");
-  const older = await run({ pages: [[settled(green)]], workflowRuns: [{ id: 2, status: "completed", display_title: "PR Unblock fix-ci #9", created_at: "2026-10-22T10:00:00Z" }] });
+  const older = await run({ pages: [[settled(green)]], workflowRuns: [sinceStop(FIX_CI_RUNS[0], { created_at: "2026-10-22T10:00:00Z" })] });
   assert.equal(older.api.calls.dispatch.length, 1);
+});
+
+test("runs since a fix-ci stop count toward the sweep's cap whether pr-unblock-fix-ci.yml or pr-unblock.yml ran them", async () => {
+  const [first, second, third] = FIX_CI_RUNS.map((run) => sinceStop(run));
+  const split = await run({ pages: [[settled(green)]], workflowRuns: { "pr-unblock-fix-ci.yml": [first, second], "pr-unblock.yml": [third] } });
+  assert.deepEqual(split.api.calls.dispatch, [], "three runs across both files reach the cap");
+  const two = await run({ pages: [[settled(green)]], workflowRuns: { "pr-unblock-fix-ci.yml": [first], "pr-unblock.yml": [third] } });
+  assert.equal(two.api.calls.dispatch.length, 1, "two runs across both files leave it under the cap");
+});
+
+test("a run since the fix-ci stop that finished without clearing it, such as a dispatcher-stale one, does not keep the head from being sent again", async () => {
+  assert.ok(FIX_CI_RUNS.every((run) => isPrUnblockTitle(run.display_title, "fix-ci", Number(run.display_title.split("#")[1]))));
+  const { api, lines } = await run({ pages: [[settled(green)]], workflowRuns: [sinceStop(FIX_CI_RUNS[0])] });
+  assert.deepEqual(api.calls.dispatch.map((call) => call.inputs["pr-number"]), ["9"], lines.join("\n"));
 });
 
 test("adoption leaves out Dependabot and the release and standards-sync Apps, whose PRs a lane commit breaks", () => {
@@ -1472,7 +1503,7 @@ test("adoption leaves out Dependabot and the release and standards-sync Apps, wh
   assert.ok(adopted.includes(APP));
 });
 
-const TRACE_RUN = { run: { conclusion: "failure" }, jobs: [{ name: "Test Selection", conclusion: "failure", steps: [{ name: "Check out", conclusion: "success" }, { name: "Trace the changed suites", conclusion: "failure" }] }] };
+const TRACE_RUN = { run: { conclusion: "failure" }, jobs: [{ name: "Test Bash", conclusion: "failure", steps: [{ name: "Check out", conclusion: "success" }, { name: "Trace the changed suites", conclusion: "failure" }] }] };
 const SCOPE_OWNER = 1000;
 const scopePr = (number, overrides = {}) => pr(number, { author: { login: "someone", databaseId: SCOPE_OWNER }, updatedAt: new Date(NOW).toISOString(), ...overrides });
 
@@ -1484,8 +1515,8 @@ function scopeApi({ required = new Map(), checks = new Map(), runs = [] } = {}) 
       calls.required.push([sha, path]);
       return required.get(sha) ?? TRACE_RUN;
     },
-    listCheckRuns: async ({ sha }) => checks.get(sha) ?? [],
-    listWorkflowRuns: async () => runs,
+    listCheckRuns: async ({ sha, checkName }) => (checks.get(sha) ?? []).filter((run) => run.name === checkName),
+    listWorkflowRuns: async (workflow) => listedIn(runs, workflow),
     async dispatchWorkflow(request) {
       calls.dispatch.push(request);
       return { workflowRunId: 7000 + calls.dispatch.length };
@@ -1497,9 +1528,17 @@ test("fix-test-scope: an active owner PR whose trace alone failed is dispatched 
   const api = scopeApi();
   const node = scopePr(51);
   const result = await dispatchTestScope({ api, runId: 55, log: () => {}, listed: [node] });
-  assert.deepEqual(api.calls.dispatch, [{ workflow: "pr-unblock.yml", ref: "refs/heads/main", inputs: { "pr-number": "51", activity: "fix-test-scope", "dispatcher-run-id": "55" } }]);
+  assert.deepEqual(api.calls.dispatch, [{ workflow: "pr-unblock-fix-test-scope.yml", ref: "refs/heads/main", inputs: { "pr-number": "51", "dispatcher-run-id": "55" } }]);
   assert.deepEqual(result, { dispatched: [{ number: 51, workflowRunId: "7001" }], failed: 0 });
   assert.notEqual(skipReason(node, { base: "main", appSenderId: APP, actionsAppId: ACTIONS, checkName: DEFAULTS.checkName, holdLabels: DEFAULTS.holdLabels, restarts: 1, now: NOW }), "", "fix-ci would not take this owner PR");
+});
+
+test("fix-test-scope: a run going in pr-unblock-fix-test-scope.yml or in pr-unblock.yml holds its PR", async () => {
+  for (const workflow of ["pr-unblock-fix-test-scope.yml", "pr-unblock.yml"]) {
+    const api = scopeApi({ runs: { [workflow]: [{ id: 3, status: "in_progress", display_title: "PR Unblock fix-test-scope #51" }] } });
+    const result = await dispatchTestScope({ api, runId: 55, log: () => {}, listed: [scopePr(51)] });
+    assert.deepEqual(result, { dispatched: [], failed: 0 }, workflow);
+  }
 });
 
 test("fix-test-scope: no dispatch for a fork, a draft, Dependabot, a do-not-merge or needs-session label, or lanes that passed", () => {
@@ -1525,5 +1564,76 @@ test("fix-test-scope: once per head, and only when the trace step was the one fa
   });
   await dispatchTestScope({ api, runId: 55, log: () => {}, listed: [done, other, listed], record });
   assert.deepEqual(api.calls.dispatch, []);
-  assert.equal(isHandled(record, "pr-unblock / fix-test-scope", listed.headRefOid), true, "a head whose check the rollup missed is recorded");
+  assert.equal(isHandled(record, "pr-unblock-fix-test-scope / fix-test-scope", listed.headRefOid), true, "a head whose check the rollup missed is recorded");
+});
+
+test("fix-ci runs under the pr-unblock-fix-ci and pr-unblock check names count together toward maxRunsPerHead", async () => {
+  const head = "1".padStart(40, "a");
+  const failed = (name) => ({ name, status: "completed", conclusion: "failure", output: { title: null }, completed_at: "2026-10-22T10:00:00Z" });
+  const earlier = [failed("pr-unblock / fix-ci"), failed("pr-unblock / fix-ci")];
+  const record = emptyRecord();
+  const split = await run(
+    { pages: [[pr(1)]], history: new Map([[head, earlier]]), named: new Map([[`${head} pr-unblock-fix-ci / fix-ci`, [failed("pr-unblock-fix-ci / fix-ci")]]]) },
+    { record, maxDispatch: 5, restarts: 5 },
+  );
+  assert.deepEqual(split.result.dispatched, []);
+  assert.ok(split.lines.includes(`::warning::#1: head ${head}'s pr-unblock-fix-ci / fix-ci ran 3 time(s), the most one head gets; no fix-ci until a new push`), split.lines.join("\n"));
+  assert.ok(isHandled(record, "pr-unblock-fix-ci / fix-ci", head), "the capped head is recorded under the pr-unblock-fix-ci name");
+  const under = await run({ pages: [[pr(1)]], history: new Map([[head, earlier]]) }, { maxDispatch: 5, restarts: 5 });
+  assert.deepEqual(under.result.dispatched.map((d) => d.number), [1], "two runs under one name stay under the cap");
+});
+
+test("an apply-patch stop under either check name lets a fix-ci run under either name retry on the same head", async () => {
+  const head = "7".padStart(40, "a");
+  const at = (time) => `2026-10-22T${time}:00Z`;
+  const fixCi = (name) => ({ name, status: "completed", conclusion: "success", output: { title: "Fixed" }, started_at: at("10:00"), completed_at: at("10:00") });
+  const stop = (name) => ({ name, status: "completed", conclusion: "neutral", output: { title: "Skipped: lane-stopped" }, started_at: at("10:05") });
+  for (const [fixName, stopName] of [
+    ["pr-unblock / fix-ci", "pr-unblock-fix-ci / apply-patch"],
+    ["pr-unblock-fix-ci / fix-ci", "pr-unblock / apply-patch"],
+    ["pr-unblock-fix-ci / fix-ci", "pr-unblock-fix-ci / apply-patch"],
+  ]) {
+    const named = new Map([[`${head} ${fixName}`, [fixCi(fixName)]], [`${head} ${stopName}`, [stop(stopName)]]]);
+    const { lines } = await run({ pages: [[pr(7)]], named });
+    assert.ok(lines.some((line) => line.startsWith("dispatched fix-ci #7 ")), `${fixName} + ${stopName}\n${lines.join("\n")}`);
+  }
+  const unstopped = await run({ pages: [[pr(7)]], named: new Map([[`${head} pr-unblock-fix-ci / fix-ci`, [fixCi("pr-unblock-fix-ci / fix-ci")]]]) });
+  assert.ok(unstopped.lines.includes("skip fix-ci #7: head already has a pr-unblock-fix-ci / fix-ci check run"), unstopped.lines.join("\n"));
+});
+
+test("a head recorded under either fix-ci check name is not dispatched again", async () => {
+  const head = "5".padStart(40, "a");
+  for (const name of ["pr-unblock / fix-ci", "pr-unblock-fix-ci / fix-ci"]) {
+    const record = emptyRecord();
+    markHandled(record, name, head);
+    const { result } = await run({ pages: [[pr(5)]] }, { record });
+    assert.deepEqual(result.dispatched, [], name);
+  }
+});
+
+test("a failed fix-ci check under either name is not an advisory failure to fix", async () => {
+  for (const name of ["pr-unblock / fix-ci", "pr-unblock-fix-ci / fix-ci"]) {
+    const { api, result } = await run({ pages: [[pr(5, { checks: [lanes("SUCCESS"), check(name, "FAILURE")] })]] });
+    assert.deepEqual(result.dispatched, [], name);
+    assert.deepEqual(api.calls.paths, [], name);
+  }
+});
+
+test("fix-test-scope: a check run under either name already answers the head", async () => {
+  const options = { base: "main", actionsAppId: ACTIONS };
+  for (const name of ["pr-unblock / fix-test-scope", "pr-unblock-fix-test-scope / fix-test-scope"]) {
+    const done = scopePr(52, { checks: [lanes("FAILURE"), check(name, "NEUTRAL")] });
+    assert.equal(testScopeSkip(done, options), "head already has a pr-unblock-fix-test-scope / fix-test-scope check run", name);
+    const listed = scopePr(54);
+    const record = emptyRecord();
+    const api = scopeApi({ checks: new Map([[listed.headRefOid, [{ name, status: "completed", conclusion: "neutral" }]]]) });
+    await dispatchTestScope({ api, runId: 55, log: () => {}, listed: [listed], record });
+    assert.deepEqual(api.calls.dispatch, [], name);
+    assert.equal(isHandled(record, "pr-unblock-fix-test-scope / fix-test-scope", listed.headRefOid), true, name);
+    const recorded = emptyRecord();
+    markHandled(recorded, name, listed.headRefOid);
+    const again = scopeApi();
+    await dispatchTestScope({ api: again, runId: 55, log: () => {}, listed: [listed], record: recorded });
+    assert.deepEqual(again.calls.required, [], `a head recorded under ${name} is not read again`);
+  }
 });

@@ -36,14 +36,12 @@ Implements the tracked-rich-config extensibility contract in
 The retired team file `.claude/source-control.md` is not read; `/source-control:setup check` names
 it when it is still tracked. A YAML the shared reader rejects stops the lookup for that key instead
 of falling back to a lower layer. The personal override is
-`docs/conventions/source-control.local.yaml`, the same keys in the same YAML shape; the two old
-markdown locations are still read during the dual-read window in
-[The three layers](#the-three-layers). Every resolver reports the layer that supplied a value:
-`docs/conventions/source-control.yaml`, the personal override, an old location, `userConfig`, or
-the default. `lib/convention-key.sh` is the reader (`layer ROOT KEY` prints `yaml` or `none`;
-`value` and `list` print the team YAML value, `local-value` and `local-list` the personal YAML
-value, and `old-files ROOT` lists each old-location file present with where it moves), and
-`parse-branch-issue.sh --explain` prints the layer for `branch_issue_pattern`.
+`docs/conventions/source-control.local.yaml`, the same keys in the same YAML shape. Every resolver
+reports the layer that supplied a value: `docs/conventions/source-control.yaml`, the personal
+override, `userConfig`, or the default. `lib/convention-key.sh` is the reader (`layer ROOT KEY`
+prints `yaml` or `none`; `value` and `list` print the team YAML value, `local-value` and
+`local-list` the personal YAML value), and `parse-branch-issue.sh --explain` prints the layer for
+`branch_issue_pattern`.
 
 **Team-layer home of the loop-lane and babysit-prs keys.** Every `babysit_loop_*` key and the seven
 babysit-prs repository-policy keys take their team value from the same YAML only, with the same
@@ -60,12 +58,8 @@ pr_body_required_sections:
 branch_issue_pattern: '^[^/]+/([0-9]+)-'
 ```
 
-The sections below describe each key's value grammar; read "H2" there as "the key in a YAML
-layer, or its `## <key>` H2 in an old markdown location". A list value is a YAML sequence in a YAML
-layer and a bullet list in the H2.
-
-The two old locations are Markdown: one `## <key>` H2 per key, the value as the section body.
-Seven babysit-prs
+The sections below describe each key's value grammar in the YAML layers; a list value is a YAML
+sequence. Seven babysit-prs
 repository-policy keys (`babysit_merge_method`, `babysit_merge_block_labels`,
 `babysit_extra_dependency_manager_logins`, `babysit_approval_downgrade_logins`,
 `babysit_skip_downgrade_logins`, `babysit_review_gate_context`,
@@ -177,7 +171,7 @@ reads the file itself, through a script where the key names one below.
   `ready` or `draft`. Create always opens a draft; with `ready` it then runs
   `/source-control:pull-request ready`, which updates the branch from its base, runs the reviews and the verify
   gate, and flips it, while `draft` leaves that flip for later. The state meanings are in
-  [create.md](../skills/pull-request/reference/create.md#243-create-pr) §2.4.3. Resolution, lowest first, where a later level wins:
+  [create.md](../skills/pull-request/reference/create.md), "2.4.3 Create PR" §2.4.3. Resolution, lowest first, where a later level wins:
   1. the default, `ready` (a consumer opts into `draft`);
   2. the `pr_open_state` `userConfig` value (the per-user level);
   3. `pr_open_state` in `docs/conventions/source-control.yaml` (the repository level);
@@ -198,7 +192,7 @@ reads the file itself, through a script where the key names one below.
   the `userConfig` level.
 - `review_venue`: which venue reviews a pull request, `auto`, `local`, `ci` or `both`; the
   meaning of each is in
-  [review-venue.md](../skills/pull-request/reference/review-venue.md#read-the-setting). Resolved
+  [review-venue.md](../skills/pull-request/reference/review-venue.md), "Read the setting". Resolved
   like `pr_open_state`, lowest first: the default, `auto`; the `review_venue` `userConfig` value;
   `review_venue` in `docs/conventions/source-control.yaml`, read at the pull request's base
   branch and honored only when that base is the base repository's default branch, since `ci`
@@ -207,20 +201,29 @@ reads the file itself, through a script where the key names one below.
   level. A repository level the reader cannot read or trust is skipped with a notice.
 - `pr_body_preview`: `post` or `preview`, what `/source-control:pull-request` does with a body it
   is about to post, at create or when it edits one
-  ([create.md](../skills/pull-request/reference/create.md#243-create-pr) §2.4.3, "Preview the
+  ([create.md](../skills/pull-request/reference/create.md), "2.4.3 Create PR" §2.4.3, "Preview the
   body"). `preview` applies to attended runs only; an unattended run always posts.
 - `pr_body_refresh`: `true` or `false`, whether a run that pushes to an open pull request rewrites
   the body sections the push made stale
-  ([monitor.md](../skills/pull-request/reference/monitor.md#332-phase-b-fix-all-valid-findings-batch-then-single-push)
+  ([monitor.md](../skills/pull-request/reference/monitor.md), "3.3.2 Phase B: Fix all valid findings (batch, then single push)"
   §3.3.2). The pr-unblock lane's `address-feedback` rounds read only the key in the base's
   `docs/conventions/source-control.yaml`, where unset is `true`
-  ([comments-ci.md](../skills/pull-request/reference/comments-ci.md#body-sections)).
+  ([comments-ci.md](../skills/pull-request/reference/comments-ci.md), "Body sections").
 
   Both resolve lowest first: the default (`post`; `true`), the `userConfig` value of the same
   name, then the key in `docs/conventions/source-control.yaml`, read with `lib/convention-key.sh`
   when git tracks the file, as `pr_body_required_sections` is. Neither is read at the home
   directory or outside a git working tree. An unknown value at a level is reported, naming the
   level, and the default applies.
+- `native_suggestions`: `on` or `off`, default `on`, whether `/source-control:pull-request` and
+  `/source-control:babysit-prs` suggest `/autofix-pr`, a command only the person can run. Resolution,
+  lowest first: the default; the `native_suggestions` `userConfig` value (the skill body names it
+  with `${user_config.native_suggestions}`); the key in `docs/conventions/source-control.yaml`; the
+  key in the personal `docs/conventions/source-control.local.yaml`, which wins. Read by the skill
+  from the working tree. A value other than `on` or `off` is named with its file, key and value, and
+  that layer is dropped: a valid higher layer still wins, otherwise `on`, never a lower layer's
+  value. Under `--unattended` a skill writes
+  `Withheld suggestion (unattended): /autofix-pr` instead of the suggestion.
 - `pr_body_format_gate`: `true` or `false`, default `true`, whether the guardrails plugin's
   `block-body-format-violation` hook refuses a pull request body that breaks the format this
   repository declares: the `pr_body_required_sections` sections, and the opener line where
@@ -285,7 +288,7 @@ reads the file itself, through a script where the key names one below.
   head, by `skills/pull-request/scripts/read-pre-ready.sh`, and honored only when that base is
   the base repository's default branch. The reader runs every step when the key is missing, the
   base is another branch, or the list cannot be trusted. Semantics and the report:
-  [ready-for-review.md](../skills/pull-request/reference/ready-for-review.md#read-which-pre-flip-steps-run).
+  [ready-for-review.md](../skills/pull-request/reference/ready-for-review.md), "Read which pre-flip steps run".
 - `prep_audits`: which audit `/source-control:pull-request prep` runs for each change class, a
   list of `{class, enabled, skill}` mappings over `markdown`, `renames`, `skills`, `rules` and
   `tests`; a class the list leaves out runs its default audit. `enabled: false` runs no audit for
@@ -307,7 +310,7 @@ reads the file itself, through a script where the key names one below.
     step already governs it.
 
   A quoted `enabled` anywhere in the file also makes `pre_ready` fail closed. Semantics and the
-  report: [prep.md](../skills/pull-request/reference/prep.md#121-the-other-classes-audits).
+  report: [prep.md](../skills/pull-request/reference/prep.md), "1.2.1 The other classes' audits".
 - `dossier_branch_prefix`: the prefix of a dossier branch, default `dossier/`. A dossier branch
   holds an owning work item's docs, exploration notes and draft plan. Its shape is
   `dossier/<key>-<slug>`: `<key>` is the bound tracker adapter's `branch_ref` for the item (`42` on
@@ -348,6 +351,15 @@ reads the file itself, through a script where the key names one below.
   name whose description sanitizes to nothing (`_`) keeps the name verbatim too. The derivation is
   many-to-one, though: `feat/login` and `feature/login` both give `feat/login`, so while one is
   checked out in a worktree the other exits 4, naming that worktree.
+- `leave_merged_worktree_to_reaper`: `true` or `false`, default `false`, whether
+  `/source-control:pull-request merge` step 4.3
+  ([merge.md](../skills/pull-request/reference/merge.md), "4.3 Worktree transition and next-task setup")
+  leaves a merged branch that is checked out in a linked worktree, worktree and all, for
+  [`scripts/worktree-reap.sh`](../scripts/worktree-reap.sh) instead of deleting the branch, and
+  reports that it did. `userConfig` only, with no key in either YAML layer: whether a reaper runs
+  is a property of the machine, not the repository. Set it only where the reaper runs on a
+  schedule, or merged worktrees pile up. `skills/pull-request/scripts/merged-branch-disposition.sh`
+  reads the substituted value; anything but `true` is off, and another value is reported.
 - `linkage_gate_uses_pattern`: the POSIX ERE that turns on the PR-body linkage hooks
   (`hooks/pr-body-linkage-gate.sh`, `hooks/pr-linkage-mcp-gate.sh`): each runs only in a
   repository where a `.github/workflows/*.yml` or `*.yaml` file matches it, usually the `uses:`
@@ -365,11 +377,11 @@ reads the file itself, through a script where the key names one below.
   same read as the [babysit-prs repository-policy keys](#babysit-prs-repository-policy-keys).
   Unset, the routing names the repository's own CI docs, the setting and its owner, or the
   repository's own caller workflows, as
-  [stuck-checks.md](../skills/babysit-prs/reference/stuck-checks.md#routing-never-auto-fix) and
+  [stuck-checks.md](../skills/babysit-prs/reference/stuck-checks.md), "Routing: Never Auto-Fix" and
   [safety.md](../skills/babysit-prs/reference/safety.md) say.
 - `trusted_actors_source` and `standards_repository`: where `/source-control:babysit-prs`, the pr-merge lane gate
-  (`babysit_merge_policy.py`, `babysit_verify_evidence.py`, `babysit_merge_skip.py`) and the
-  `ready` hold check (`check-ready-holds.sh`) read the trusted-actors list and the Dependabot
+  (`babysit_merge_policy.py`, `babysit_verify_evidence.py`, `babysit_merge_skip.py`) read the
+  trusted-actors list and the Dependabot
   policy. `trusted_actors_source: standards` reads
   `components/trusted-actors/trusted-actors.json` from the `owner/repo` that
   `standards_repository` names, through the contents API, at the one commit its `main` names when
@@ -767,11 +779,10 @@ Resolve every read from the repo root: `${CLAUDE_PROJECT_DIR}` when set, otherwi
 
 When that root is `$HOME` or an ancestor of `$HOME`, or is not inside a git working
 tree, team and personal override are **not applicable** (config-cascade #4672): report both with
-that reason and resolve only the old user-global file, while it exists. `parse-branch-issue.sh`
+that reason and skip both repo layers. `parse-branch-issue.sh`
 skips both layers and prints `team and personal override not applicable: project root is the
 home directory (or an ancestor of it)` or `... project root is not inside a git
-repository` on stderr. An old personal override path that physically equals the user-global file
-is skipped even when the root is not home. `/source-control:setup apply` refuses to write in that
+repository` on stderr. `/source-control:setup apply` refuses to write in that
 state.
 
 `lib/config-root.sh` is the resolver for the scripts and skills that call it: `resolve`, `classify`
@@ -790,20 +801,8 @@ Layers, in resolution order, where a later layer refines an earlier one (the
    per-machine or per-operator deviation from team policy in one repository, never committed.
 
 There is no user-global file layer, and no `userConfig` option takes its place: the convention keys
-are per-repository conventions.
-
-**Dual-read window.** Two old locations are still read while they exist, each named on every run
-with where to move it:
-
-| Old location | Read as | Moves to |
-|---|---|---|
-| `~/.claude/source-control.md` | the lowest layer, below team | `docs/conventions/source-control.yaml` (team), or `docs/conventions/source-control.local.yaml` for one person in one repo |
-| `${REPO_ROOT}/.claude/source-control.local.md` | the personal override, only while `docs/conventions/source-control.local.yaml` is absent; beside it the old file is not read | `docs/conventions/source-control.local.yaml` |
-
-`parse-branch-issue.sh` prints one `old location` note per old file on stderr, naming the file, its
-new location and `/source-control:setup apply`, whose migration moves the keys, checks the new
-location resolves the same values and deletes the old file. Removing the old-location reads is a
-later change, made once no old file is reported.
+are per-repository conventions. Retired `.claude/source-control.md`, `.claude/source-control.local.md`,
+and `~/.claude/source-control.md` files are not read.
 
 Each layer is optional, and **fall-through is per key, not per file**. A key absent from every layer
 is unresolved even when some layer exists: a personal override contributing only `trailer_policy`
@@ -849,8 +848,7 @@ concern owns **enforcement**: how a zero-dependency guardrails hook decides whet
 purpose: enforcement reads the **team-tracked layer** (a gitignored personal file must never weaken
 a blocking gate), and only where it sets no `subject_pattern` falls back to the operator's
 git-ignored `docs/conventions/source-control.local.yaml`, never merged with a team pattern.
-Drafting reads that file as the personal override, which wins over team per key; the old
-`.claude/source-control.local.md` is a drafting input only. Enforcement resolves to **POSIX ERE
+Drafting reads that file as the personal override, which wins over team per key. Enforcement resolves to **POSIX ERE
 only**, and treats an unresolved key as **no enforcement**, never the bundled Conventional Commits
 default. That contract, the regex-dialect
 normalization, and the resolver (`lib/resolve-convention-pattern.sh`) live in the

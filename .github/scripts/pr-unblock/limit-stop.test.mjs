@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { anyHandles, cappedAt, HEAD_LAG_STOP, headLagStop, KILL_SWITCH_STOP, killSwitchStop, limitResetsAt, pendingStop, permanentlyHandles, releasedBy, releasesHead, stopRelease } from "./limit-stop.mjs";
+import { anyHandles, cappedAt, HEAD_LAG_STOP, headLagStop, KILL_SWITCH_STOP, killSwitchStop, limitResetsAt, pendingStop, permanentlyHandles, releasedBy, releasesHead, stopRelease, unblockRuns, unblockWorkflow } from "./limit-stop.mjs";
 
 const HOUR = 3_600_000;
 const ENDED = "2026-10-17T10:00:00Z";
@@ -31,6 +31,12 @@ const LIMIT_LINE = { ...LIMIT, ...resets("2026-10-17T13:00:00Z"), turns: 4, maxT
 test("the record's stated reset is read; with none, it resets five hours after the run ended", () => {
   assert.equal(limitResetsAt(posted(LIMIT_LINE)), Date.parse("2026-10-17T13:00:00Z"));
   assert.equal(limitResetsAt(posted(LIMIT)), ended + 5 * HOUR);
+});
+
+test("a limit stop under a per-activity lane's check name is read as one under the old name is", () => {
+  const perActivity = posted({ ...LIMIT_LINE, lane: "pr-unblock-resolve-conflicts" }, { name: "pr-unblock-resolve-conflicts / resolve-conflicts" });
+  assert.equal(limitResetsAt(perActivity), Date.parse("2026-10-17T13:00:00Z"));
+  assert.equal(limitResetsAt({ ...perActivity, name: "pr-unblock / resolve-conflicts" }), null, "a record whose lane the check name does not carry is no stop");
 });
 
 test("a stated reset is held between one hour and seven days after the run ended", () => {
@@ -306,4 +312,16 @@ test("a record whose class this reader does not know is no limit stop", () => {
   const later = posted({ class: "later-class" });
   assert.equal(limitResetsAt(later), null);
   assert.equal(anyHandles([later], { now: ended + HOUR, failuresRetry: true }), false, "a failure with no stop class retries");
+});
+
+test("each activity's runs are read from its own workflow file and from pr-unblock.yml, which still holds runs started before the split", async () => {
+  const listed = { "pr-unblock-fix-ci.yml": [{ id: 1 }], "pr-unblock.yml": [{ id: 2 }] };
+  const reads = [];
+  const api = { listRecentRuns: async (workflow, since) => (reads.push([workflow, since]), listed[workflow] ?? []) };
+  assert.equal(unblockWorkflow("fix-ci"), "pr-unblock-fix-ci.yml");
+  assert.deepEqual(await unblockRuns(api, "listRecentRuns", unblockWorkflow("fix-ci"), "2026-10-17T10:00:00Z"), [{ id: 1 }, { id: 2 }]);
+  assert.deepEqual(reads, [["pr-unblock-fix-ci.yml", "2026-10-17T10:00:00Z"], ["pr-unblock.yml", "2026-10-17T10:00:00Z"]]);
+  reads.length = 0;
+  assert.deepEqual(await unblockRuns(api, "listRecentRuns", "pr-unblock.yml", "x"), [{ id: 2 }], "pr-unblock.yml itself is read once");
+  assert.deepEqual(reads, [["pr-unblock.yml", "x"]]);
 });

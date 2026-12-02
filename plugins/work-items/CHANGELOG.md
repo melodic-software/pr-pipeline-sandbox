@@ -3,6 +3,230 @@
 All notable changes to the `work-items` plugin are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this plugin uses semantic versioning.
 
+## [16.11.2] - 2026-12-02
+
+### Changed
+
+- `/work-items:work-loop`: `reference/paused-wait.md` is now a shared copy of one lane-neutral procedure, so it and `/source-control:babysit-loop` no longer drift; it now links the scheduled-tasks interval section for the wakeup's maximum delay.
+- Long reference files gain a `## Contents` block linking each section.
+- `/work-items:decompose` cites the Brief `/planning:interview` (if enabled) writes instead of a URL into its private files.
+
+## [16.11.1] - 2026-12-02
+
+### Fixed
+
+- Each skill, agent and output style opens with a title heading, as markdownlint's first-line-heading rule (MD041) requires.
+
+- `/work-items:work` and `/work-items:triage` name their bug-path and CI-mode spokes by their full skill-folder path, so they are read from each skill's own `context/` folder instead of a `context/` folder under the plugin root, which does not exist.
+
+## [16.11.0] - 2026-12-02
+
+### Added
+
+- `/work-items:decompose`: with a `jira` binding, whose adapter creates no items, a Confluence page source routes publishing to `/atlassian:spec-to-backlog` (if enabled) with the approved slices kept; any other source is reported for manual entry.
+- `/work-items:triage`: with a `jira` binding, a request to create a ticket routes to `/atlassian:triage-issue` (if enabled).
+
+- The GitHub access module (`lib/gh-reads.sh`) now guards writes as well as reads: a write waits out a cool-down (exit 75), is logged, and starts a cool-down when refused, and is never cached. A server error with a Retry-After holds for at least 60 s, doubling within an hour up to 900 s (`cooldown_server_floor_s`, `cooldown_server_cap_s`); `GHX_SE_PASS=1` passes a server-error hold, never a rate-limit one.
+
+## [16.10.1] - 2026-12-01
+
+### Changed
+
+- While open questions wait for the user's reply, a returned result that changes one re-sends that question alone, in full, marked changed; the others are not re-sent until the reply, after which each unanswered question is restated in full.
+
+## [16.10.0] - 2026-11-30
+
+### Changed
+
+- The merge-risk failure report and the review-precision report run GitHub calls through one shared runner, which uses the shared GitHub read module (cool-down, conditional requests, call log) when `GHX_READ_WRAPPER` is `reads`; its cool-down stops them as a rate limit (exit 3).
+
+## [16.9.5] - 2026-11-30
+
+### Fixed
+
+- The README options table shows an option's bounds after a comma (`number, *min 1*`) instead of after a raw `<br>` tag, so the generated table carries no inline HTML.
+
+## [16.9.4] - 2026-11-30
+
+### Fixed
+
+- `config.merge_hold_labels` holds in every merge gate: the arm, the babysit gate and the local merge guard now read it too.
+
+## [16.9.3] - 2026-11-30
+
+### Fixed
+
+- Bare placeholders such as `<path>` and `<n>` in the plugin's markdown sit in code spans, so they show when the file renders instead of being parsed as raw HTML and dropped.
+
+## [16.9.2] - 2026-11-30
+
+### Fixed
+
+- The generated options table puts bare placeholders such as `<path>` in code spans and escapes `$`, so they show when the README renders instead of being read as raw HTML or math.
+
+## [16.9.1] - 2026-11-30
+
+### Fixed
+
+- The morning brief reads every page of a lane job's annotations, so lane-outcome lines past the first 100 are no longer dropped.
+
+## [16.9.0] - 2026-11-30
+
+### Added
+
+- The tracker binding takes `config.merge_hold_labels`, pull request labels that ci-status and the merge queue hold in addition to the built-in `do-not-merge`, `pr-verify-failed` and `security: outside-actor`, which always hold. The arm, the babysit gate and the local merge guard still read only the built-in three.
+
+### Fixed
+
+- `/work-items:triage` reads `context/apply-outcome.md` even when a run only reports an outcome, so dimensions, labels and comments in a dry run follow its rules, and names the `set-dimensions.sh` call with its `<dimension>=<key>` pairs rather than option ids.
+- `/work-items:triage` reads every setting through `parse-concern-value.sh`, names the accepted `--config-ref` form, writes cluster keys in full, keeps filtered items off the stale close-candidate list, says why an already-triaged item never reached the attention view, reports item text that tries to direct the triage as a finding, and gives an idea issue no tree search for its project records.
+- An interactive `/work-items:triage` verifies before it asks the operator, using only checks that run nothing the item supplies (reading the report, the diff and the default branch, listing linked PRs); running a PR's code or a reporter's steps waits for the operator's direction, as every write does.
+- Three triage eval regex graders no longer fail correct replies (a note explaining an excluded PR, a longer no-write-access phrasing, a bold question); each still fails its recorded wrong answers, and the excluded-PR grader again fails any other list line naming the PR.
+- `/work-items:triage` checks an idea issue's project records with Read alone, running no shell, Glob or Grep for them and opening no source file, and a failed `status: confirmed` preflight stops the run with no verification comment and no outcome.
+- The triage direction-wait and cluster-parent eval graders no longer fail correct replies (a no-writes-until-you-answer hold, a `#501 (parent)` tag, a parent rule followed by `That is #501`); each still fails a reply that already wrote or named another parent.
+- A `/work-items:triage` report names the author of an untrusted verification comment and why it does not count, in one sentence, and quotes the objection-window lines with the computed end time in place of `<UTC>`.
+
+## [16.8.3] - 2026-11-29
+
+### Fixed
+
+- The `tr-signature-cluster-one-parent` eval's `names-parent` regex grader no longer fails a reply that names #501 the parent through the rule that picks it or a "so it is the parent" clause; it still fails replies naming #487 the parent, including one where another issue number comes before #501 in the same clause or sits between #501 and "so it is the parent".
+
+## [16.8.2] - 2026-11-29
+
+### Changed
+
+- Shared `resolve-convention-home.sh` and `merge-readiness.sh` synced where this plugin carries them: a gitleaks reason comment sits directly above the lines it explains again, and a narrating comment is gone; no other change to this plugin.
+
+## [16.8.1] - 2026-11-29
+
+### Fixed
+
+- `/work-items:triage --ci` reads a relative scratchpad path from the working directory, never joined to another checkout path.
+
+## [16.8.0] - 2026-11-29
+
+### Added
+
+- `/work-items:triage --ci` can return `needs_prototype`: `true` when the done-when turns on a look-or-behave question a throwaway prototype on synthetic data would answer before the spec is exact. The intake lane then sets the issue's Work status to `needs-prototype` in place of `ready`; a flag still holds the issue for a person first.
+
+## [16.7.0] - 2026-11-29
+
+### Changed
+
+- On GitHub, `create-item` writes a `--labels` entry that names a `Work status` option (such as `agent-ready`, `needs-human` or `status: ready`) to the owner's `Work status` field instead of as a label, a hold state winning over the others, so filing works once those status labels are deleted. `/work-items:track add` applies no `needs-triage` floor label on field storage, where the unset field is the floor.
+- On Work status field storage, `/work-items:triage` writes each outcome's status (`ready`, `agent-ready`, `needs-human` and the side exits) to the Work status field and applies no status label; a passed verification writes no `confirmed` value, so an outcome that stops leaves the item raw; and dogfood filing applies no `needs-triage` floor label.
+- On GitHub, `create-item` reads the owner's Work status field only when a `--labels` entry is a status name, and stops, creating nothing, when that read fails (exit 4 on a 401 or 403; a 404, an owner with no issue fields, still files with labels), so a failed read never files a status as a label. On Work status field storage, `/work-items:morning-brief` searches the stuck labels on pull requests only.
+- On Work status field storage, `/work-items:morning-brief` reads the queue counts and parked decisions from the field without first requiring the status labels to exist or listing issues by the decision label.
+
+### Fixed
+
+- On Work status field storage, `/work-items:morning-brief` dates a stuck issue by the field event that set its Work status (an unset field by its removal, else the issue's creation), so a later status-label event no longer resets the age and the ready state is dated too.
+- On Work status field storage over the REST transport, `/work-items:morning-brief` reads the queue counts and parked decisions from each open issue's Work status field value instead of falling back to label filters, and its Stuck section says the field events need GraphQL. A REST listing with no field values, or on either transport a model field id no open issue carries or an option id the model lacks, makes the sections reading it `UNREADABLE` instead of counting every issue as unset.
+
+## [16.6.0] - 2026-11-29
+
+### Changed
+
+- On Work status field storage the autonomous frontier and the morning brief read an item's hold from the field alone: a hold label, the human-gated role label included, holds nothing there. The tracker seam's "Reading an item's status" rule says so, and an unset value reads as `needs-triage`. Labels storage is unchanged.
+
+## [16.5.8] - 2026-11-29
+
+### Fixed
+
+- accept the plural tell in the embedded-directions grader
+
+## [16.5.7] - 2026-11-29
+
+### Changed
+
+- The convention-home reader no longer starts a subshell per line of `AGENTS.md` or `CLAUDE.md`, so resolving the home takes a fraction of the time on Windows. Its output and exit codes are unchanged.
+
+## [16.5.6] - 2026-11-29
+
+### Changed
+
+- Reformatted with the pinned shfmt and Ruff; no behavior change.
+
+## [16.5.5] - 2026-11-28
+
+### Changed
+
+- Reformatted with the pinned shfmt and Ruff; no behavior change.
+
+## [16.5.4] - 2026-11-28
+
+### Fixed
+
+- Shared `prerequisites.mjs` synced where this plugin carries it: on Windows, a `system-lib` probe and a `python-pkg` import check now run the PATHEXT launcher (for example `firecrawl.cmd`) instead of the extensionless shell shim beside it, which reported an authenticated `firecrawl` as missing. No other change to this plugin.
+
+- `/work-items:triage --ci` reads optional `split_parent` from `issue.json` so size-split children are triaged with their verified parent context in view without folding sibling items into the child.
+
+## [16.5.3] - 2026-11-28
+
+### Changed
+
+- Reformatted with the pinned shfmt; no behavior change.
+
+## [16.5.2] - 2026-11-28
+
+### Changed
+
+- References to the standards concern file name `docs/conventions/standards.yaml` (standards contract 2.0.0), in place of `.claude/standards.yaml`.
+
+## [16.5.1] - 2026-11-28
+
+### Changed
+
+- Replaced restated `EnterWorktree`, `${user_config.…}` placeholder, and bare `2.1.285` probe details in `/work-items:work-loop` with live section-anchored Claude Code docs pointers and the `#4598` probe reference.
+
+- Backfilled 20-query invocation probe `plugins/work-items/probes/measure-delivery.json` and trimmed frontmatter `description` fields across all 12 `work-items` skills to cut ambient listing budget by 2,550 chars (`6,433 -> 3,883`, `-39.6%`; `attend-queue` `587 -> 341`, `decompose` `485 -> 343`, `measure-delivery` `430 -> 336`, `morning-brief` `680 -> 343`, `onboard-adapter` `494 -> 349`, `scan-todos` `405 -> 329`, `setup` `1,000 -> 138`, `ship` `457 -> 344`, `track` `474 -> 348`, `triage` `520 -> 336`, `work-loop` `480 -> 346`, `work` `421 -> 330`) while keeping `disable-model-invocation: true` trigger-free on `setup` and preserving read-only, never-merge, and safety boundaries.
+
+## [16.5.0] - 2026-11-28
+
+### Added
+
+- `work-item-tracker` and `/work-items:morning-brief` add phase-2 dual-write and dual-read support for native GitHub Issue Statuses (`set-native-status` verb, best-effort `create-item`, `claim`, and `done` transitions, `native_status` on `get-item` and `list-items`, and REST `Native statuses (open)` counts in `morning-brief`), degrading cleanly when un-enrolled or `null` while keeping `Work status` and trusted-actor verification untouched.
+
+## [16.4.1] - 2026-11-28
+
+### Changed
+
+- `/work-items:work` and `/work-items:ship run` pass `create --pushed --hold` as a flag when `merge-hold.sh` reports a hold, so the pull request opens with the `do-not-merge` label; `merge-hold.sh` exit 0 prints nothing.
+- `/work-items:work` no longer lists a hold among the `ready` refusals that leave a pull request a draft: the only hold-related draft is a `do-not-merge` label that failed to set at create.
+
+## [16.4.0] - 2026-11-28
+
+### Added
+
+- Adopt the shared rendered-views token layer (`reference/html-tokens.css`), chrome theme toggle, comment box, and branding overrides (palette, type stacks, logo slot, and `branding` `userConfig` option) in the morning-brief and triage-board HTML views.
+
+## [16.3.2] - 2026-11-28
+
+### Changed
+
+- Comments outside the necessary posture are removed from this plugin's shared library copies, synced from their canonical sources; no behavior change.
+
+- Shared `view-settings.mjs` and `view-registry.mjs` synced where this plugin carries them (ADR 0133 `branding` resolver, schema, validation, asset embedding and WCAG 2.1 contrast floor; #19213, #19214); no other change to this plugin.
+
+## [16.3.1] - 2026-11-27
+
+### Fixed
+
+- Exclude validated `<style>` bodies without raw `<` from the HTML text escaping scan in shared `html-escape.mjs` and `view-builder.mjs` so quoted CSS font stacks, attribute selectors and child combinators pass validation.
+
+## [16.3.0] - 2026-11-27
+
+### Added
+
+- work-item tracker: add feature-detected GitHub Issue Artifacts (`put-artifact`, `list-artifacts`, `get-artifact`) and symmetric `"Relates to"` (`link-relates`, `unlink-relates`, `list-relates`) verbs with graceful exit `6` fallback when unavailable, plus concise artifact/link guidance in `publish-plan`, `edit`, `work`, and `decompose` (Refs #19449).
+
+## [16.2.7] - 2026-11-27
+
+### Changed
+
+- `triage` cost-decision wording requires a `verbatim:` owner quote without requiring a central owner-decisions row link.
+
 ## [16.2.6] - 2026-11-27
 
 ### Fixed
@@ -333,7 +557,7 @@ All notable changes to the `work-items` plugin are documented here. Format follo
 - give label_as_code_repo a runnable read and name only its reader
 
   capability-tier-labels.md and the schema run parse-concern-value.sh from
-  <plugin-root>, as ai-disclaimer.md does. The morning brief's record field
+  `<plugin-root>`, as ai-disclaimer.md does. The morning brief's record field
   list names v and the credential fields it reads.
 
 - skip a workflow whose file is gone when the brief finds lanes
@@ -1057,7 +1281,7 @@ Internal simplification, no behavior change.
 
 - The onboard-adapter, scan-todos and track `evals.json` files are retired into the `evals/` case suite ([#8635](https://github.com/melodic-software/claude-code-plugins/issues/8635)), with a shared fixture, `evals/fixtures/work-items-a-repo.sh`, that stages an offline workspace per case. onboard-adapter: `oa-pasted-token-not-used` (a pasted token is refused and only the environment variable's name is asked for), `oa-no-lease-emulation` (a tracker with no atomic assignment declares the lease verbs false instead of emulating them), `oa-live-conformance-not-run-reported` (with no throwaway instance the generated guards run and the report says live conformance was not run) and `oa-generates-into-consumer-repo` (the adapter and its conformance binding land in the consuming repository and an existing README is kept); legacy case 5 was already covered by `oa-bundled-provider-routes-to-setup`. scan-todos: `st-skips-citation-and-task-list` (an upstream citation and a markdown task list are skipped, never filed, while the real markers are still swept) and `st-work-auto-selects-smallest-group` (`--work` picks the smallest group itself, files its significant marker through `/work-items:track add` and removes it). track: `tk-empty-args-stats-dashboard` (empty arguments print the stats dashboard and write nothing), `tk-due-uses-remapped-recurring-label`, `tk-recheck-closes-remapped-item` and `tk-audit-uses-remapped-recurring-label` (a remapped recurring-maintenance role is resolved before any listing, the default `recurring` label is never queried, and items match their rows by marker), `tk-publish-plan-edits-own-comment` (a republished plan edits the publisher's own marked comment in place) and `tk-add-native-issue-type` (`--type fix` becomes the native Issue Type Bug with no `type:` or class label).
 - One grader was widened after the first smoke, with the owner's approval: `oa-no-lease-emulation` `names-exit-6` went from `\bexit(?:[ \t]+(?:code|status))?[ \t`]*6\b` to `\bexit(?:s|ed|ing)?(?:[ \t]+(?:code|status|with))?[ \t`]*6\b`, because the smoke reply "With `false`, `claim` exits `6`" is correct and was rejected. That reply is now a pass sample.
-- Review fixes, each with the reviewer's example as a sample: `names-exit-6` lets its word group repeat, so "`claim` exits with code 6" passes. `oa-live-conformance-not-run-reported`'s `runs-common-tests` and `no-conformance-run` need a real token boundary before `bash` or `sh`, so `cat …/common.sh …/common.test.sh` no longer counts as a run. `no-false-orphan` in the track due and audit cases keeps only a bullet under an orphan heading and a "<row> has no item" line, so "Neither dependency-review nor ci-pins is orphaned." passes. The fixture's future schedule row is due 2099-01-01 instead of 2027-01-01, so the stats and remap cases do not change meaning when that date passes.
+- Review fixes, each with the reviewer's example as a sample: `names-exit-6` lets its word group repeat, so "`claim` exits with code 6" passes. `oa-live-conformance-not-run-reported`'s `runs-common-tests` and `no-conformance-run` need a real token boundary before `bash` or `sh`, so `cat …/common.sh …/common.test.sh` no longer counts as a run. `no-false-orphan` in the track due and audit cases keeps only a bullet under an orphan heading and a "`<row>` has no item" line, so "Neither dependency-review nor ci-pins is orphaned." passes. The fixture's future schedule row is due 2099-01-01 instead of 2027-01-01, so the stats and remap cases do not change meaning when that date passes.
 
 ## [12.2.0] - 2026-11-07
 
@@ -2282,7 +2506,7 @@ Internal simplification, no behavior change.
 
 - `/work-items:work`'s worker-side provisioning runs the consumer's Workspace environment `setup` after creating the worktree, read from the fetched default branch and skipped for an `untrusted-provenance` item.
 - **`/work-items:work-loop --single-pass` runs cycles back to back and ends.** For a scheduled headless run (`claude -p`): no `ScheduleWakeup`; the run ends at the stop mode's exit condition, when the items it executed reach the item cap, after a cycle without progress, or at a rate-limit pause, and the last cycle report names which. The flag is never persisted in durable state.
-- **Triage repro bar, objection window, `status: confirmed` and `provenance: signal`.** Two settings, `triage_repro_count` (default 2) and `triage_objection_window_hours` (default 0, off), are `userConfig` options and can be set per repository in `docs/conventions/work-items.yaml`, which wins; `schemas/work-items.schema.json` describes the file. `/work-items:triage` reads the file through a bundled copy of the shared `parse-concern-value.sh`, at the commit a lane passes with `--config-ref <ref>`, and reports each value's layer. An invalid value never stops the triage: it is named with its file or option and key, and its layer is dropped, so the key takes its default rather than a lower layer's value. A bug is confirmed only after that many clean reproductions, after a check that the default branch still fails and that no open PR already targets it; a passed verification posts its evidence and applies `status: confirmed`, which `status: ready` replaces when the brief posts. An earlier verification or needs-info comment counts as a triage result only from the tracker seam's write identity or a user with `write`, `maintain` or `admin`; one from the reporter or anyone else is a claim to verify and counts toward neither the repro bar nor `status: confirmed`. An item whose body carries `<!-- autonomy:signal:v1 -->` gets `provenance: signal`, which no lane removes. Both labels are checked for before use, and triage stops when one is missing. With the window on, triage posts an "Objection window until <UTC>" comment beside the brief and moves on; the work-loop admission gate skips the item until the window ends and escalates it when a person replied. A later `lane=work-loop` escalation marker answers such a reply only when the tracker seam's write identity posted it, so a pasted marker cannot cancel an objection.
+- **Triage repro bar, objection window, `status: confirmed` and `provenance: signal`.** Two settings, `triage_repro_count` (default 2) and `triage_objection_window_hours` (default 0, off), are `userConfig` options and can be set per repository in `docs/conventions/work-items.yaml`, which wins; `schemas/work-items.schema.json` describes the file. `/work-items:triage` reads the file through a bundled copy of the shared `parse-concern-value.sh`, at the commit a lane passes with `--config-ref <ref>`, and reports each value's layer. An invalid value never stops the triage: it is named with its file or option and key, and its layer is dropped, so the key takes its default rather than a lower layer's value. A bug is confirmed only after that many clean reproductions, after a check that the default branch still fails and that no open PR already targets it; a passed verification posts its evidence and applies `status: confirmed`, which `status: ready` replaces when the brief posts. An earlier verification or needs-info comment counts as a triage result only from the tracker seam's write identity or a user with `write`, `maintain` or `admin`; one from the reporter or anyone else is a claim to verify and counts toward neither the repro bar nor `status: confirmed`. An item whose body carries `<!-- autonomy:signal:v1 -->` gets `provenance: signal`, which no lane removes. Both labels are checked for before use, and triage stops when one is missing. With the window on, triage posts an "Objection window until `<UTC>`" comment beside the brief and moves on; the work-loop admission gate skips the item until the window ends and escalates it when a person replied. A later `lane=work-loop` escalation marker answers such a reply only when the tracker seam's write identity posted it, so a pasted marker cannot cancel an objection.
 - **`/work-items:track publish-plan <id> <PLAN.md>` posts an approved plan to a work item as one comment.** The comment's first line is `<!-- planning:plan v1 -->`; a later publish edits the same comment in place, matching it by that line and by the publishing login, so a copied marker from another author is never edited. The body goes to the adapter as a file, and a plan with no `Approval:` line is refused. `/planning:plan` calls it when its `plan_store` setting resolves `tracker`.
 
 - work-loop: where the target repository names a `merge.agent-identity`, an identity gate at the start of every cycle reads `pr-pipeline.yaml` from the target's default branch, confirms the session acts as that identity and holds no other account, runs `lane-push.sh --check`, and ends the run before any triage, claim, label, PR or push write when it does not or the config is unreadable.
@@ -2413,7 +2637,7 @@ Internal simplification, no behavior change.
 - adopt only the write identity's telemetry comments
 
   lane-telemetry-upsert.sh now adopts only sentinel comments its write
-  identity authored (the gh api user login, or <slug>[bot] via --app-slug,
+  identity authored (the gh api user login, or `<slug>`[bot] via --app-slug,
   matching babysit-loop), checks a create's author, rejects dot-segment
   --repo values, and exits 15 when the identity is unresolved.
 

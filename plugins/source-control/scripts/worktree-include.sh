@@ -142,27 +142,28 @@ load_manifest() {
 }
 
 manifest_rows() {
-  local wt_top="$1" wt_list="$2" manifest="$3" rel out i
+  local wt_top="$1" wt_list="$2" manifest="$3" rel i oid
   local -A carried_oid=()
-  local -a dirty=() oids=()
+  local -a present=() oids=() cr_names=()
   load_manifest "$manifest" "$wt_top" || die "diff: unreadable manifest: $manifest" 3
-  out="$(mktemp)" || die "diff: cannot create temp file" 3
-  if ! manifest_git "$manifest" "$wt_top" diff-files -z --name-only --diff-filter=MT >"$out" 2>/dev/null; then
-    rm -f "$out"
-    die "diff: git diff-files failed against $manifest" 3
-  fi
-  while IFS= read -r -d '' rel; do
+  for rel in "${!carried_oid[@]}"; do
     [[ "$rel" != *$'\t'* && "$rel" != *$'\n'* ]] || die "diff: carried file path holds a tab or newline: $rel" 3
-    [[ -f "$wt_top/$rel" ]] && dirty+=("$rel")
-  done <"$out"
-  rm -f "$out"
-  if ((${#dirty[@]} > 0)); then
-    mapfile -t oids < <(printf '%s\n' "${dirty[@]}" | git -C "$wt_top" hash-object --stdin-paths 2>/dev/null)
-    ((${#oids[@]} == ${#dirty[@]})) || die "diff: failed hashing carried files in $wt_top" 3
-    for i in "${!dirty[@]}"; do
-      [[ "${oids[$i]}" == "${carried_oid[${dirty[$i]}]:-}" ]] && continue
+    [[ -f "$wt_top/$rel" ]] || continue
+    if [[ "$rel" == *$'\r' ]]; then cr_names+=("$rel"); else present+=("$rel"); fi
+  done
+  for rel in ${cr_names[@]+"${cr_names[@]}"}; do
+    oid="$(git -C "$wt_top" hash-object -- "./$rel" 2>/dev/null)" || die "diff: failed hashing carried file $rel in $wt_top" 3
+    [[ "$oid" == "${carried_oid[$rel]}" ]] && continue
+    diff_status+=("MODIFIED")
+    diff_rel+=("$rel")
+  done
+  if ((${#present[@]} > 0)); then
+    mapfile -t oids < <(printf './%s\n' "${present[@]}" | git -C "$wt_top" hash-object --stdin-paths 2>/dev/null)
+    ((${#oids[@]} == ${#present[@]})) || die "diff: failed hashing carried files in $wt_top" 3
+    for i in "${!present[@]}"; do
+      [[ "${oids[$i]}" == "${carried_oid[${present[$i]}]:-}" ]] && continue
       diff_status+=("MODIFIED")
-      diff_rel+=("${dirty[$i]}")
+      diff_rel+=("${present[$i]}")
     done
   fi
   while IFS= read -r -d '' rel; do
@@ -173,29 +174,72 @@ manifest_rows() {
   done <"$wt_list"
 }
 
+hash_paths() {
+  local root="$1" rel
+  shift
+  for rel; do printf './%s\n' "$rel"; done | git -C "$root" hash-object --no-filters --stdin-paths 2>/dev/null
+}
+
+files_differ() {
+  local cmp_rc
+  cmp -s -- "$1" "$2"
+  cmp_rc=$?
+  ((cmp_rc <= 1)) || die "diff: failed comparing $3" 3
+  ((cmp_rc == 1))
+}
+
 main_rows() {
-  local wt_top="$1" main_root="$2" wt_list="$3" rel cmp_rc
+  local wt_top="$1" main_root="$2" wt_list="$3" rel i j=0
+  local -a rows=() both=() wt_oids=() main_oids=()
   while IFS= read -r -d '' rel; do
     [[ -n "$rel" ]] || continue
     wt_seen["$rel"]=1
     [[ "$rel" != *$'\t'* && "$rel" != *$'\n'* ]] || die "diff: carried file path holds a tab or newline: $rel" 3
     [[ -f "$wt_top/$rel" ]] || continue
     [[ -r "$wt_top/$rel" ]] || die "diff: unreadable worktree file: $wt_top/$rel" 3
-    if [[ -e "$main_root/$rel" ]]; then
-      [[ -f "$main_root/$rel" && -r "$main_root/$rel" ]] || die "diff: unreadable main file: $main_root/$rel" 3
-      cmp -s -- "$wt_top/$rel" "$main_root/$rel"
-      cmp_rc=$?
-      if ((cmp_rc == 1)); then
-        diff_status+=("MODIFIED")
-        diff_rel+=("$rel")
-      elif ((cmp_rc > 1)); then
-        die "diff: failed comparing $rel" 3
-      fi
+    if [[ ! -e "$main_root/$rel" ]]; then
+      rows+=("N$rel")
+      continue
+    fi
+    [[ -f "$main_root/$rel" && -r "$main_root/$rel" ]] || die "diff: unreadable main file: $main_root/$rel" 3
+    if [[ "$rel" == *$'\r' ]]; then
+      ! files_differ "$wt_top/$rel" "$main_root/$rel" "$rel" || rows+=("M$rel")
     else
-      diff_status+=("NEW")
-      diff_rel+=("$rel")
+      both+=("$rel")
+      rows+=("")
     fi
   done <"$wt_list"
+  if ((${#both[@]} > 0)) &&
+    [[ "$(git -C "$wt_top" rev-parse --show-object-format 2>/dev/null)" == "$(git -C "$main_root" rev-parse --show-object-format 2>/dev/null)" ]]; then
+    mapfile -t wt_oids < <(hash_paths "$wt_top" "${both[@]}")
+    mapfile -t main_oids < <(hash_paths "$main_root" "${both[@]}")
+  fi
+  if ((${#wt_oids[@]} != ${#both[@]} || ${#main_oids[@]} != ${#both[@]})); then
+    wt_oids=() main_oids=()
+    for rel in "${both[@]}"; do
+      main_oids+=(same)
+      if files_differ "$wt_top/$rel" "$main_root/$rel" "$rel"; then wt_oids+=(differs); else wt_oids+=(same); fi
+    done
+  fi
+  for i in "${!rows[@]}"; do
+    case "${rows[$i]}" in
+      N*)
+        diff_status+=("NEW")
+        diff_rel+=("${rows[$i]#N}")
+        ;;
+      M*)
+        diff_status+=("MODIFIED")
+        diff_rel+=("${rows[$i]#M}")
+        ;;
+      *)
+        [[ "${wt_oids[$j]}" == "${main_oids[$j]}" ]] || {
+          diff_status+=("MODIFIED")
+          diff_rel+=("${both[$j]}")
+        }
+        ((j += 1))
+        ;;
+    esac
+  done
 }
 
 valid_rel_path() {
@@ -535,7 +579,10 @@ do_sync_back() {
     printf 'removed\t%s\t%s\n' "$rel" "$main_root/$rel"
   done
   if [[ -n "$manifest" ]]; then
-    { ((${#to_copy[@]} == 0)) || manifest_git "$manifest" "$wt_top" update-index --add --info-only -- "${to_copy[@]}"; } &&
+    { ((${#to_copy[@]} == 0)) || {
+      manifest_git "$manifest" "$wt_top" update-index --force-remove -- "${to_copy[@]}" &&
+        manifest_git "$manifest" "$wt_top" update-index --add --info-only -- "${to_copy[@]}"
+    }; } &&
       { ((${#to_remove[@]} == 0)) || manifest_git "$manifest" "$wt_top" update-index --force-remove -- "${to_remove[@]}"; } ||
       printf '%s: warning: could not update %s; synced files still read MODIFIED\n' "$PROG" "$manifest" >&2
   fi

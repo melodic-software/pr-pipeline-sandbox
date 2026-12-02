@@ -8,6 +8,12 @@ job with no model pushes the working tree's changes as one commit, and another v
 replies and posts them exactly as written, or posts none, naming that commit, then records the
 round.
 
+## Action contract
+
+| Action | Entry point | Use case |
+|--------|-------------|----------|
+| `comments --ci` | Phase 3.5 (CI) | The pr-unblock lane's unattended mode: the runner's kept reviewer-bot threads and the trusted people's top-level comments addressed to the lane, or an earlier pr-verify FAIL's notes, only, through its review-thread tool, running no head code. See [comments-ci.md](comments-ci.md) |
+
 ## The review-thread tool
 
 The preamble names the tool's path. It is the only shell command this mode runs, besides
@@ -162,9 +168,9 @@ Each `text` is 1-4000 characters of plain prose and lists, without the heading l
 job puts the text in place only after the fix lands, and drops the whole refresh, leaving the
 body as it was, when any text holds:
 
-- a line a merge, ready or linkage check reads: a `Hold:`, `Draft:`, `Refs:`, `Relates to:`,
-  `Siblings:` or `Merge-Risk:` line, a `No related issue` or `No linked issue` line, a closing
-  keyword with an issue number or URL, or a request to hold the merge in any wording;
+- a line a merge, ready or linkage check reads: a `Draft:`, `Refs:`, `Relates to:`,
+  `Siblings:` or `Merge-Risk:` line, a `No related issue` or `No linked issue` line, or a closing
+  keyword with an issue number or URL;
 - a `#` or `##` heading line, or a code fence;
 - `Pre-existing (advisory):`, the word `committer`, or an @-mention (put a package name such as
   `@types/node` in backticks);

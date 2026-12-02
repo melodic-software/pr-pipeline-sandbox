@@ -20,10 +20,10 @@ import { countRequests } from "../../actions/log-api-budget/rate-guard.mjs";
 import { PR_READS, prReads, titleRenamers } from "../../actions/select-trusted-text/select-trusted-text.mjs";
 import { issuesSuffix, isVerdictName, NAME } from "./write-verdict.mjs";
 import { specSource } from "./spec-source.mjs";
-import { authorSkip, baselineOnly, DEPENDENCY_MANAGERS, isDependencyManager, loginKey, refsIssue, visibleLines } from "../pr-merge/merge-holds.mjs";
+import { authorSkip, baselineOnly, syncedCopy, DEPENDENCY_MANAGERS, isDependencyManager, loginKey, refsIssue, VERIFY_HOLD_STEP, VERIFY_STATES, verifyMissingLine, verifyNotPassedLine, visibleLines } from "../pr-merge/merge-holds.mjs";
 import { GATE_ALIAS, gateEntries } from "../maintenance-reconcile-lost-runs/infra-failure.mjs";
 import { ACTIONS_BOT_ID, briefedIssue, carriesSplit, ownAgentIds, readSchedule, SOURCE_LABEL, sourceLabels, webHostsFrom } from "../intake-triage/admit.mjs";
-import { actionsBotOnly, baseAdmissionRules, DRIFT_TITLE, driftIssue, loadRules, ownAgentText, personChecks, refinementSpec, SPLIT_CHILD_MARKER, splitChildBody, splitScope, taskItems, trustedDriftSpec, vendoredRows } from "../intake-triage/issue-spec.mjs";
+import { actionsBotOnly, baseAdmissionRules, DRIFT_TITLE, driftIssue, loadRules, ownAgentText, personChecks, refinementSpec, SPLIT_CHILD_MARKER, splitChildBody, splitScope, taskItems, trustedDriftSpec, vendoredDriftLead, vendoredRows } from "../intake-triage/issue-spec.mjs";
 import { issueBody, issueTitle, SCHEDULE_MARKER } from "../recurring-schedule/file-due.mjs";
 import { FILING, incidentKey, readMarker } from "../maintenance-monitor-signals/issues.mjs";
 
@@ -223,10 +223,20 @@ export const personHoldLine = (line, number) =>
     `^#${number}: it changes .+, a hold path${escapeRegExp(PERSON_LIFT)}, and the approval carries over later merges (?:that bring only the base's changes|of the base that leave its net change the same); then re-run ci-status\\.$`,
   ).test(line);
 
+const verifyLines = (number, head) => [verifyMissingLine(number, head), ...VERIFY_STATES.map((state) => verifyNotPassedLine(number, head, state))];
+export const verifyHoldLine = (line, number, head) => verifyLines(number, head).includes(line);
+const VERIFY_HOLD_NOTE = new RegExp(
+  `^(?:${verifyLines("\u0001", "\u0002")
+    .map((text) => escapeRegExp(text).replace("\u0001", "[1-9][0-9]*").replace("\u0002", "[0-9a-f]{40}"))
+    .join("|")})$`,
+);
+export const verifyHoldNote = (line) => VERIFY_HOLD_NOTE.test(line);
+
+/** The runner timestamps each line it writes; a multi-line value it echoes, such as a step's PR_BODY env, carries one only on its first line. */
 export const errorLines = (log) =>
   String(log)
     .split(/\r?\n/)
-    .flatMap((line) => /^﻿?(?:\S+ )?##\[error\](.*)$/.exec(line)?.slice(1) ?? []);
+    .flatMap((line) => /^﻿?\d{4}-\d\d-\d\dT\S+Z ##\[error\](.*)$/.exec(line)?.slice(1) ?? []);
 
 async function heldShape(read) {
   try {
@@ -248,7 +258,7 @@ async function heldShape(read) {
     const names = failed.map((step) => step?.name);
     if (
       failed.length === 0 ||
-      failed.some((step) => step.conclusion !== "failure" || ![...HOLD_STEPS, ...CONTRACT_STEPS].includes(step.name)) ||
+      failed.some((step) => step.conclusion !== "failure" || ![...HOLD_STEPS, ...CONTRACT_STEPS, VERIFY_HOLD_STEP].includes(step.name)) ||
       new Set(names).size !== names.length ||
       names.filter((name) => CONTRACT_STEPS.includes(name)).length > 1 ||
       !steps.some((step) => step?.name === AGGREGATE_STEP && step.conclusion === "success")
@@ -261,17 +271,19 @@ async function heldShape(read) {
   }
 }
 
-async function heldOnly(readLog, { ciId, names }, number) {
+async function heldOnly(readLog, { ciId, names }, number, head) {
   try {
     const errors = errorLines(await readLog(ciId));
     const reasons = errors.filter((line) => line !== STEP_EXIT);
     const person = reasons.filter((line) => personHoldLine(line, number));
     const label = reasons.filter((line) => line === DO_NOT_MERGE_LINE);
     const own = reasons.filter((line) => line === CONTRACT_LINE);
+    const verify = reasons.filter((line) => verifyHoldLine(line, number, head));
     const composite = names.includes(CONTRACT_STEP) ? 1 : 0;
     return (
       errors.length - reasons.length === names.length + composite &&
-      person.length + label.length + own.length === reasons.length &&
+      person.length + label.length + own.length + verify.length === reasons.length &&
+      verify.length === (names.includes(VERIFY_HOLD_STEP) ? 1 : 0) &&
       (person.length > 0) === names.some((name) => HOLD_STEPS.includes(name)) &&
       label.length === (names.some((name) => CONTRACT_STEPS.includes(name)) ? 1 : 0) &&
       own.length === composite
@@ -451,7 +463,7 @@ async function judged({ github, repository, number, head, base, prs, issues, aft
         continue;
       }
       if (verdict !== "fail") {
-        passes.push(run.run_started_at);
+        passes.push({ at: run.run_started_at, verdict });
       } else if (await draftJudged(run)) {
         continue;
       } else if (name === own || name === own + suffix) {
@@ -467,6 +479,9 @@ async function judged({ github, repository, number, head, base, prs, issues, aft
   }
   return { fail: false, passes };
 }
+
+const started = ({ at }) => Date.parse(at ?? "");
+const newestPass = (passes) => passes.filter((pass) => !Number.isNaN(started(pass))).reduce((kept, pass) => (started(pass) > started(kept) ? pass : kept)).verdict;
 
 export function specChanged(passStarts, { linkedIssues: issues, specKind, bodyEditedAt, listChangedAt }) {
   const times = [
@@ -608,10 +623,82 @@ function vendoredSkillSafe(file) {
   return !skillFile(file?.filename) || (file.status === "modified" && skillTextSafe(file.texts?.base, file.texts?.head));
 }
 
-export function driftSpec(issue, pages, files, rows = vendoredRows()) {
-  const drift = driftIssue(issue, rows);
-  if (drift === null || !Array.isArray(files) || files.length === 0 || files.length >= COMPARE_FILES_CAP) {
+const VENDORED_REPORT_SCRIPT = fileURLToPath(new URL("../../../scripts/upstream-drift-vendored-report.sh", import.meta.url));
+const ALL_VENDORED_ROW = /^\s*"([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\|plugins\/([A-Za-z0-9][A-Za-z0-9_.-]*)\/[^|"]*\|[^|"]*(\|files-only)?"\s*$/;
+const ALL_VENDORED_ROW_ID = /^\s*"([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\|/;
+
+export function allVendoredRows(file = VENDORED_REPORT_SCRIPT) {
+  const rows = new Map();
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return rows;
+  }
+  for (const line of text.split("\n")) {
+    const row = ALL_VENDORED_ROW.exec(line);
+    if (row) {
+      const prev = rows.get(row[1]);
+      const plugin = !rows.has(row[1]) || prev?.plugin === row[2] ? row[2] : null;
+      const filesOnly = Boolean(row[3]) && (!rows.has(row[1]) || prev?.filesOnly === true);
+      rows.set(row[1], plugin === null ? null : { plugin, filesOnly });
+    } else {
+      const id = ALL_VENDORED_ROW_ID.exec(line)?.[1];
+      if (id !== undefined) {
+        rows.set(id, null);
+      }
+    }
+  }
+  return rows;
+}
+
+export function vendoredPluginPath(plugin, name) {
+  if (vendoredPath(plugin, name)) {
+    return true;
+  }
+  if (typeof plugin !== "string" || typeof name !== "string") {
+    return false;
+  }
+  const parts = name.split("/");
+  return (
+    name.startsWith(`plugins/${plugin}/reference/`) &&
+    parts.length > 3 &&
+    parts.every((part) => part !== "" && !VENDORED_UNSAFE.has(part)) &&
+    /\.(?:md|css)$/.test(parts.at(-1))
+  );
+}
+
+export function vendoredNonFilesOnlySpecText(id, plugin) {
+  return [
+    `# Upstream drift: ${id}`,
+    "",
+    `Bring this repository's vendored copy of upstream \`${id}\` in \`plugins/${plugin}/\` up to date per its row in \`scripts/upstream-drift-vendored-report.sh\`. Fold what changed upstream into the plugin's distilled files and add a changelog fragment under \`.changes/${plugin}/\`; leave the plugin's \`version\` and \`CHANGELOG.md\` unchanged. An upstream change that would change the design of one of this repository's skills is not applied without owner approval. The pull request changes only markdown under \`plugins/${plugin}/skills/\`, markdown, \`.jsonc\` and \`LICENSE\` files in its \`vendor/\` baselines, markdown or \`.css\` files under \`plugins/${plugin}/reference/\`, and that changelog fragment (no script, hook, library, manifest, MCP config, eval suite, update-procedure file, or \`SKILL.md\` frontmatter/command change beyond sync stamps), and closes this issue with \`Closes #<this issue>\`.`,
+    "",
+    "## Done when",
+    "",
+    `- [ ] The vendored copy of \`${id}\` in \`plugins/${plugin}/\` is brought up to date as its row's drift-check script reports it.`,
+    "- [ ] Relevant upstream changes are folded into the plugin's distilled files, or the pull request body says why any are left out.",
+    `- [ ] The plugin carries a changelog fragment under \`.changes/${plugin}/\` and its \`version\` and \`CHANGELOG.md\` are unchanged.`,
+    `- [ ] The pull request stays inside inert docs/reference/vendor files of \`plugins/${plugin}/\` and \`.changes/${plugin}/\` (with each \`SKILL.md\` outside \`vendor/\` keeping its frontmatter except sync stamps and its \`!\` command lines), and its body closes this issue with \`Closes\`.`,
+  ].join("\n");
+}
+
+export function driftSpec(issue, pages, files, rows = vendoredRows(), allRows = allVendoredRows()) {
+  if (!Array.isArray(files) || files.length === 0 || files.length >= COMPARE_FILES_CAP) {
     return null;
+  }
+  const drift = driftIssue(issue, rows);
+  if (drift === null) {
+    const id = actionsBotOnly(issue) ? DRIFT_TITLE.exec(String(issue?.title ?? ""))?.[1] : undefined;
+    const lead = String(issue?.body ?? "").split("\n", 1)[0].replace(/\r$/, "");
+    const entry = id !== undefined && lead === vendoredDriftLead(id) ? allRows.get(id) : null;
+    if (!entry || entry.filesOnly || typeof entry.plugin !== "string") {
+      return null;
+    }
+    const inside = (name) => vendoredPluginPath(entry.plugin, name);
+    return files.every((file) => inside(file?.filename) && (file.previous_filename === undefined || inside(file.previous_filename)) && vendoredSkillSafe(file))
+      ? vendoredNonFilesOnlySpecText(id, entry.plugin)
+      : null;
   }
   if (drift.kind === "vendored") {
     const plugin = rows.get(drift.id);
@@ -641,6 +728,78 @@ export const MAIN_RED_SPEC = [
 ].join("\n");
 
 export const mainRedIncident = (issue) => actionsBotOnly(issue) && issue.title === MAIN_RED_TITLE && readMarker(issue.body)?.key === MAIN_RED_KEY;
+
+const MONITOR_BY_KEY = new Map(
+  Object.entries(FILING)
+    .filter(([signal]) => signal !== MAIN_RED)
+    .map(([signal, { title }]) => [incidentKey(signal), { signal, title }]),
+);
+
+export function monitorIncidentSpec(signal, title) {
+  return [
+    `# ${title}`,
+    "",
+    `The monitoring lane filed this incident for signal \`${signal}\`. Fix the cause of that signal without weakening, skipping or deleting any check, security control or billing/rate hold. Fixing the cause is the whole delivery: the monitoring lane closes this issue on its own once the signal stays clear, so a pull request that links it with \`Refs:\` names no remaining work.`,
+    "",
+    "## Done when",
+    "",
+    `- [ ] The cause of the \`${signal}\` monitoring signal is fixed, without weakening, skipping or deleting any check, security control or hold.`,
+    "- [ ] The change does not widen beyond that fix.",
+  ].join("\n");
+}
+
+export function monitorIncident(issue) {
+  if (!actionsBotOnly(issue)) {
+    return null;
+  }
+  const marker = readMarker(issue.body);
+  const entry = marker ? MONITOR_BY_KEY.get(marker.key) : undefined;
+  return entry && issue.title === entry.title ? monitorIncidentSpec(entry.signal, entry.title) : null;
+}
+
+export const DEAD_LINKS_MARKER = "<!-- link-check-dead-pointer rollup -->";
+export const DEAD_LINKS_TITLE = "Dead links found by the online link check";
+export const DEAD_LINKS_SPEC = [
+  `# ${DEAD_LINKS_TITLE}`,
+  "",
+  "Repair or demote dead external links reported by the weekly online link check, following `docs/contracts/link-dispositions/README.md`: point at a live source holding the same fact, demote to a stamped record or archived-snapshot citation without re-expanding into a copy, or add an exact-URL `.lycheeignore` entry for a live page that refuses the checker (under a reason comment of at most 2 lines ending in a URL that records the dated evidence). The online link-check workflow closes this rollup on its own once no dead links remain, so a pull request that links it with `Refs:` names no remaining work.",
+  "",
+  "## Done when",
+  "",
+  "- [ ] Each dead link the pull request addresses is removed, replaced with a live pointer or demoted record, or given an exact-URL `.lycheeignore` entry under its reason comment.",
+  "- [ ] The change does not weaken or disable the link check or widen beyond repairing those links.",
+].join("\n");
+
+export const deadLinksRollup = (issue) =>
+  actionsBotOnly(issue) &&
+  issue.title === DEAD_LINKS_TITLE &&
+  String(issue.body ?? "").split("\n", 1)[0].replace(/\r$/, "") === DEAD_LINKS_MARKER;
+
+const DEMOTION = "babysit-merge-demotion";
+const DEMOTION_MARKER = /^<!-- babysit-merge-demotion sha=[0-9a-f]{40} signal=(schedule|dispatch|canary|revert|read-back) -->$/;
+
+export function demotionAlertSpec(signal) {
+  return [
+    `# Resolve post-merge demotion (${signal})`,
+    "",
+    `A post-merge demotion alert (\`${DEMOTION}\`, signal \`${signal}\`) demoted unattended merging. Fix the underlying post-merge failure, restore or confirm the reverted change, or acknowledge an intentional deletion (such as in \`scripts/silent-revert-acknowledged.txt\` for a canary false positive) without weakening, skipping or deleting any check. The demotion lifts and closes automatically once resolved on main, so a pull request that links it with \`Refs:\` names no remaining work.`,
+    "",
+    "## Done when",
+    "",
+    `- [ ] The underlying cause of the post-merge \`${signal}\` demotion is fixed (or the intentional change is acknowledged) without weakening, skipping or deleting any check.`,
+    "- [ ] The change does not widen beyond resolving that demotion.",
+  ].join("\n");
+}
+
+export function demotionAlert(issue, laneAppId) {
+  const botFiled = actionsBotOnly(issue) || (laneAppId !== undefined && ownAgentText(issue, new Set([laneAppId])));
+  if (!botFiled || typeof issue?.title !== "string" || !issue.title.endsWith(": unattended merging demoted")) {
+    return null;
+  }
+  const first = String(issue.body ?? "").split("\n", 1)[0].replace(/\r$/, "");
+  const match = DEMOTION_MARKER.exec(first);
+  return match ? demotionAlertSpec(match[1]) : null;
+}
 
 const SKILL_READS_MAX = 10;
 
@@ -750,7 +909,7 @@ export async function linkedIssues(github, readRefs, repository, number, humans,
     const files = await drift.changedFiles();
     const pages = drift.pages ?? upstreamPages();
     for (const issue of issues) {
-      const body = driftSpec(issue, pages, files, drift.rows ?? vendoredRows());
+      const body = driftSpec(issue, pages, files, drift.rows ?? vendoredRows(), drift.allRows ?? allVendoredRows());
       if (body !== null) {
         driftBodies.set(issue.number, body);
       }
@@ -791,6 +950,9 @@ export async function linkedIssues(github, readRefs, repository, number, humans,
         recurring: recurringSpec(issue, schedule),
         drift: driftBodies.get(issue.number) ?? null,
         incident: mainRedIncident(issue) ? MAIN_RED_SPEC : null,
+        monitor: monitorIncident(issue),
+        deadLinks: deadLinksRollup(issue) ? DEAD_LINKS_SPEC : null,
+        demotion: demotionAlert(issue, laneAppId),
       });
       const scope = !written(issue) && childBody !== undefined ? splitScope(childBody) : null;
       return {
@@ -808,7 +970,7 @@ export async function linkedIssues(github, readRefs, repository, number, humans,
   };
 }
 
-export async function resolvePull({ github, readRefs = github, readLog, repository, upstreamRun: run, humans, base = "main", verifyAuthors = "lane", laneIdentity, laneAppId, baselineFile, taskList, webHosts, ownerIds: owners = [], specFromBodyApps = [], keepJobs, keepReads, rated, schedule = readSchedule(), upstreamPages: pages, trustedListChangedAt }) {
+export async function resolvePull({ github, readRefs = github, readLog, repository, upstreamRun: run, humans, base = "main", verifyAuthors = "lane", laneIdentity, laneAppId, baselineFile, syncedCopyConfig = {}, taskList, webHosts, ownerIds: owners = [], specFromBodyApps = [], keepJobs, keepReads, rated, schedule = readSchedule(), upstreamPages: pages, trustedListChangedAt }) {
   const skip = (reason) => ({ proceed: false, reason });
   if (!RUN_ID.test(String(run?.id))) {
     throw new Error("the upstream run id is not a run id");
@@ -855,7 +1017,10 @@ export async function resolvePull({ github, readRefs = github, readLog, reposito
   if (unjudged !== null) {
     return skip(unjudged);
   }
-  if (run.conclusion === "failure" && !(await heldOnly(readLog, shape, pull.number))) {
+  if (syncedCopy(pull, syncedCopyConfig)) {
+    return skip("synced-copy");
+  }
+  if (run.conclusion === "failure" && !(await heldOnly(readLog, shape, pull.number, head))) {
     return skip("not-a-passing-run");
   }
   if (baselineOnly(pull.user, [baselineFile], laneAppId, baselineFile)) {
@@ -885,9 +1050,10 @@ export async function resolvePull({ github, readRefs = github, readLog, reposito
   }
   const prs = new Set(associated.map((item) => item?.number).filter((n) => Number.isSafeInteger(n) && n > 0));
   const draftJudged = draftJudgments(github, repository, head);
+  const judgedSkip = (verdict) => ({ ...skip("already-judged"), prNumber: pull.number, verdict });
   let { fail, passes, ownFail, ownLast } = await judged({ github, repository, number: pull.number, head, base, prs, draftJudged });
   if (fail) {
-    return skip("already-judged");
+    return judgedSkip("fail");
   }
   const bodyMayBeSpec = humans.has(pull.user?.id) || specFromBodyApps.includes(pull.user?.id);
   let specPull;
@@ -906,12 +1072,12 @@ export async function resolvePull({ github, readRefs = github, readLog, reposito
     const suffix = specRead && issuesSuffix(specRead.linkedIssues.map((issue) => issue.number));
     const relinked = Boolean(suffix) && isVerdictName(`pr-verify-${pull.number}-${head}-fail${suffix}`) && (await relinkedByPeople(github, repository, pull.number, humans, ownFail, readActs));
     if (!relinked && !(await editedByPeople(github, repository, pull.number, humans, ownLast, readActs))) {
-      return skip("already-judged");
+      return judgedSkip("fail");
     }
     reopened = relinked ? "relinked" : "body-edited";
     ({ fail, passes } = await judged({ github, repository, number: pull.number, head, base, prs, afterOwn: true, draftJudged }));
     if (fail) {
-      return skip("already-judged");
+      return judgedSkip("fail");
     }
   }
   specRead ??= await readSpecIssues();
@@ -931,19 +1097,19 @@ export async function resolvePull({ github, readRefs = github, readLog, reposito
     spec.specKind = "pull-request";
     spec.specText = [{ number: pull.number, source: "pull-request", spec_kind: "pull-request", body, comments: [] }];
   }
-  if (passes.length > 0 && !specChanged(passes, { ...spec, bodyEditedAt, listChangedAt: await trustedListChangedAt?.() })) {
-    return skip("already-judged");
+  if (passes.length > 0 && !specChanged(passes.map(({ at }) => at), { ...spec, bodyEditedAt, listChangedAt: await trustedListChangedAt?.() })) {
+    return judgedSkip(newestPass(passes));
   }
   const issues = spec.linkedIssues.map((issue) => issue.number);
   const named = await judged({ github, repository, number: pull.number, head, base, prs, issues, draftJudged });
   if (named.fail) {
-    return skip("already-judged");
+    return judgedSkip("fail");
   }
   if (named.ownFail !== undefined) {
     const times = [ownLast, named.ownLast].filter((time) => time !== undefined).map((time) => Date.parse(time));
     const last = times.some(Number.isNaN) ? "" : new Date(Math.max(...times)).toISOString();
     if (!(await editedByPeople(github, repository, pull.number, humans, last, readActs))) {
-      return skip("already-judged");
+      return judgedSkip("fail");
     }
     reopened = "body-edited";
   }
@@ -966,6 +1132,16 @@ export async function resolvePull({ github, readRefs = github, readLog, reposito
 export function specFromBodyApps(text) {
   const ids = String(text ?? "").split(/\s+/).filter(Boolean);
   return ids.every((id) => /^[1-9][0-9]*$/.test(id)) ? ids.map(Number) : [];
+}
+
+/** `merge.synced-copy` from its JSON text, or none when it is absent or not an object. */
+export function syncedCopyFrom(text) {
+  try {
+    const value = JSON.parse(String(text ?? ""));
+    return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
 }
 
 export const CARRY_MAX = 96_000;
@@ -1131,6 +1307,7 @@ export async function main(env = process.env, { github, fetchImpl, latch } = {})
     laneIdentity: env.LANE_IDENTITY,
     laneAppId: trusted.logins.get(`${loginKey(env.LANE_IDENTITY)}[bot]`),
     baselineFile: env.BASELINE_FILE,
+    syncedCopyConfig: syncedCopyFrom(env.SYNCED_COPY),
     taskList: loadRules(fileURLToPath(new URL("../../actions/resolve-config/admission-rules.json", import.meta.url)))["task-list"],
     webHosts: webHostsFrom(env.ISSUE_LANE_WEB_HOSTS),
     ownerIds: [...trusted.ids],
@@ -1166,12 +1343,14 @@ export async function main(env = process.env, { github, fetchImpl, latch } = {})
     `base-sha=${result.baseSha ?? ""}`,
     `head-ref=${result.headRef ?? ""}`,
     `relink-since-head=${result.relinkSinceHead ?? ""}`,
+    `judged-verdict=${result.verdict ?? ""}`,
   ];
   appendFileSync(env.GITHUB_OUTPUT, `${lines.join("\n")}\n`);
   const summary = {
     "author-not-lane": "skipped: author not the lanes App",
     "author-not-lane-or-owner": "skipped: author neither the lanes App nor a trusted actor",
     "verify-authors-invalid": "skipped: verify-authors value is invalid",
+    "synced-copy": "skipped: a merge.synced-copy App's sync pull request",
   }[result.reason];
   if (summary && env.GITHUB_STEP_SUMMARY) {
     appendFileSync(env.GITHUB_STEP_SUMMARY, `${summary}\n`);

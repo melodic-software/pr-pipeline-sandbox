@@ -1,5 +1,5 @@
 ---
-description: "Transcript, links and repository-applicability recommendations from one public YouTube or X (Twitter) video. Use when the user gives a youtube.com, youtu.be, x.com or twitter.com video URL or asks to watch or digest a video or talk, to fetch only its transcript, to queue videos for later, or to resume a digest. Auth-walled courses go to /knowledge:course-digest."
+description: "Transcript, links, and repository recommendations from one public YouTube or X/Twitter video. Use when: 'digest this video', 'fetch only its transcript', 'queue videos for later', given a youtube.com/youtu.be/x.com/twitter.com URL, or resuming a talk digest. Not for auth-walled courses: /knowledge:course-digest."
 argument-hint: "<watch [<url>|<n>]|<url>|queue <url>...|queue list|transcript <url>|resume <slug>>"
 user-invocable: true
 disable-model-invocation: false
@@ -7,7 +7,9 @@ shell: bash
 allowed-tools: ["Bash(node ${CLAUDE_PLUGIN_ROOT}/skills/video-digest/extraction/preflight.mjs:*)", "Bash(node \"${CLAUDE_PLUGIN_ROOT}/skills/video-digest/extraction/preflight.mjs\":*)"]
 ---
 
-**Arguments.** `<watch [<url>|<n>]|<url>|queue <url>...|queue list|transcript <url>|resume <slug>>`. Full form: watch <url> [--target <repo>] [--from <h:mm:ss>] [--to <h:mm:ss>] | watch [--target <repo>] | watch <n> [--target <repo>] | <url> | queue <url> [--from <h:mm:ss>] [--to <h:mm:ss>] | queue list | transcript <url> | resume <slice-slug>
+# Video digest. YouTube and X
+
+**Arguments.** `<watch [<url>|<n>]|<url>|queue <url>...|queue list|transcript <url>|resume <slug>>`. Full form: `watch <url> [--target <repo>] [--from <h:mm:ss>] [--to <h:mm:ss>] | watch [--target <repo>] | watch <n> [--target <repo>] | <url> | queue <url> [--from <h:mm:ss>] [--to <h:mm:ss>] | queue list | transcript <url> | resume <slice-slug>`
 
 ## Pre-computed context
 
@@ -37,8 +39,6 @@ How each value becomes a `run.mjs` flag: `context/output-contract.md` (`library_
 `reference/sources/youtube.md` (the yt-dlp options). `asr_python` applies to every source: when it
 holds a non-empty value that is not a literal `user_config` token, pass `--asr-python "<value>"` as
 a leading flag on every `run.mjs` invocation; otherwise omit it.
-
-# Video digest. YouTube and X
 
 Absorb a single public video (transcript + visual frames), harvest reference links, fact-check
 claims through deeper external research, and produce a prioritized repo-applicability menu.

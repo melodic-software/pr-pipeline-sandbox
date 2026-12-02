@@ -1,4 +1,4 @@
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 
 import { DISPATCH_HOLDS, SHARED_COPY_HOLDS } from "../lib/lane-vocabulary.mjs";
 import { runAsScript } from "../lib/run-main.mjs";
@@ -11,23 +11,28 @@ import { DEPENDABOT_ID, policyPath } from "./dependency-classify.mjs";
 import { dispatchDependencyReviews } from "./dependency-dispatch.mjs";
 import { emptyRecord, isHandled, markHandled, pruneRecord, readRecord, RUN_ID, sendDispatch, writeRecord } from "./dispatch-record.mjs";
 import { laneReader, withLaneBinding } from "./address-feedback.mjs";
-import { prHold, reviewReader } from "./gate-source.mjs";
+import { prHold, reviewReader, unblockCheckNames } from "./gate-source.mjs";
 import { shareWorkflowRuns } from "./feedback-dispatch.mjs";
 import { adoptableOwnerIds, DEFAULTS as CI_FIX_DEFAULTS, dispatchCiFixes, dispatchTestScope, humanGatedLabel } from "./fix-ci-dispatch.mjs";
 import { TRACKER_BINDING_PATH, trackerBindingText } from "../pr-merge/merge-holds.mjs";
-import { HISTORY_QUERY as DOCS_FIX_HISTORY_QUERY } from "./fix-docs-dispatch.mjs";
-import { anyHandles, cappedAt, headLagStop, laneStop, limitStop, pendingStop, permanentlyHandles, releasedBy, stopRelease } from "./limit-stop.mjs";
+import { DEFAULTS as DOCS_FIX_DEFAULTS, HISTORY_QUERY as DOCS_FIX_HISTORY_QUERY } from "./fix-docs-dispatch.mjs";
+import { anyHandles, cappedAt, headLagStop, laneStop, limitStop, pendingStop, permanentlyHandles, releasedBy, stopRelease, unblockRuns, unblockWorkflow } from "./limit-stop.mjs";
 import { budgetedFetch } from "./request-budget.mjs";
 import { readConflictRecord } from "../lib/conflict-record.mjs";
 import { verifyCapReader } from "./verify-cap.mjs";
 import { readConfig, readPolicy } from "./review-dependency.mjs";
 
+const [CHECK, EARLIER_CHECK] = unblockCheckNames("resolve-conflicts", "resolve-conflicts");
+const [STOP_CHECK, EARLIER_STOP_CHECK] = unblockCheckNames("resolve-conflicts", "apply-conflict-patch");
+
 export const DEFAULTS = Object.freeze({
   base: "main",
-  workflow: "pr-unblock.yml",
+  workflow: unblockWorkflow("resolve-conflicts"),
   activity: "resolve-conflicts",
-  checkName: "pr-unblock / resolve-conflicts",
-  stopCheckName: "pr-unblock / apply-conflict-patch",
+  checkName: CHECK,
+  earlierCheckName: EARLIER_CHECK,
+  stopCheckName: STOP_CHECK,
+  earlierStopCheckName: EARLIER_STOP_CHECK,
   appId: 15368,
   maxDispatch: 3,
   unknownRetries: 5,
@@ -37,6 +42,10 @@ export const DEFAULTS = Object.freeze({
 
 const SHA = /^[0-9a-f]{40}$/;
 export const COUNTED_PAGES = 20;
+
+const listNamed = async (api, { sha, names, appId }) => (await Promise.all(names.map((checkName) => api.listCheckRuns({ sha, checkName, appId })))).flat();
+const handledUnder = (record, names, head) => names.some((name) => isHandled(record, name, head));
+const activeRuns = async (api, workflow) => (await unblockRuns(api, "listWorkflowRuns", workflow)).filter((run) => run.status !== "completed");
 
 const handleOptions = (limits) => ({ limits, failuresRetry: true, heldSkipsRelease: true, lagStopsRelease: true });
 
@@ -124,7 +133,9 @@ export async function dispatchConflicting({
   workflow = DEFAULTS.workflow,
   activity = DEFAULTS.activity,
   checkName = DEFAULTS.checkName,
+  earlierCheckName = DEFAULTS.earlierCheckName,
   stopCheckName = DEFAULTS.stopCheckName,
+  earlierStopCheckName = DEFAULTS.earlierStopCheckName,
   appId = DEFAULTS.appId,
   maxDispatch = DEFAULTS.maxDispatch,
   unknownRetries = DEFAULTS.unknownRetries,
@@ -137,6 +148,7 @@ export async function dispatchConflicting({
   gateLabel = "needs-human",
   appSenderId,
 }) {
+  const names = [checkName, earlierCheckName];
   const nodes = listed ?? (await listAll(api, base));
   let tipRead = null;
   const readTip = () => (tipRead ??= api.readBaseTip(base));
@@ -155,7 +167,7 @@ export async function dispatchConflicting({
     }
   }
   const recorded = (node) => {
-    if (!isHandled(record, checkName, node.headRefOid) || moved.has(node.headRefOid)) {
+    if (!handledUnder(record, names, node.headRefOid) || moved.has(node.headRefOid)) {
       return false;
     }
     log(`skip #${node.number}: head ${node.headRefOid} already has a ${checkName} check run (recorded)`);
@@ -189,7 +201,7 @@ export async function dispatchConflicting({
   let active = [];
   if (candidates.length > 0) {
     try {
-      active = (await api.listWorkflowRuns(workflow)).filter((run) => run.status !== "completed");
+      active = await activeRuns(api, workflow);
     } catch (error) {
       log(`::warning::${workflow} run listing ${error.rateLimited ? "is rate limited" : "could not be read"} (${error.message}); no ${activity} dispatched, a later run retries`);
       return { dispatched, failed };
@@ -213,11 +225,11 @@ export async function dispatchConflicting({
         log(`skip #${node.number}: ${why}`);
         continue;
       }
-      let existing = await api.listCheckRuns({ sha: node.headRefOid, checkName, appId });
+      let existing = await listNamed(api, { sha: node.headRefOid, names, appId });
       const options = handleOptions(limits);
       if (anyHandles(existing, { now, ...options })) {
         const cap = (limits ?? LIMIT_DEFAULTS)["limit-stops-per-head"];
-        const { cut, stops, newest } = stopRelease(await api.listCheckRuns({ sha: node.headRefOid, checkName: stopCheckName, appId }), cap);
+        const { cut, stops, newest } = stopRelease(await listNamed(api, { sha: node.headRefOid, names: [stopCheckName, earlierStopCheckName], appId }), cap);
         existing = releasedBy(existing, cut, limits);
         conflict = cut === null ? null : readConflictRecord(newest?.output?.text);
         if (cut === null && stops >= cap) {
@@ -279,9 +291,13 @@ export async function dispatchConflicting({
   return { dispatched, failed };
 }
 
+const [SHARED_COPY_CHECK, EARLIER_SHARED_COPY_CHECK] = unblockCheckNames("sync-shared-copies", "sync-shared-copies");
+
 export const SHARED_COPY_DEFAULTS = Object.freeze({
+  workflow: unblockWorkflow("sync-shared-copies"),
   activity: "sync-shared-copies",
-  checkName: "pr-unblock / sync-shared-copies",
+  checkName: SHARED_COPY_CHECK,
+  earlierCheckName: EARLIER_SHARED_COPY_CHECK,
   maxDispatch: 3,
 });
 
@@ -294,13 +310,14 @@ export async function dispatchSharedCopies({
   gateLabel,
   appSenderId,
   base = DEFAULTS.base,
-  workflow = DEFAULTS.workflow,
+  workflow = SHARED_COPY_DEFAULTS.workflow,
   appId = DEFAULTS.appId,
   maxDispatch = SHARED_COPY_DEFAULTS.maxDispatch,
   limits,
   now = Date.now(),
 }) {
-  const { activity, checkName } = SHARED_COPY_DEFAULTS;
+  const { activity, checkName, earlierCheckName } = SHARED_COPY_DEFAULTS;
+  const names = [checkName, earlierCheckName];
   const dispatched = [];
   let failed = 0;
   if (gateLabel === null || !Number.isSafeInteger(appSenderId)) {
@@ -314,7 +331,7 @@ export async function dispatchSharedCopies({
         node.baseRefName === base &&
         node.author?.databaseId === appSenderId &&
         (node.labels?.nodes ?? []).some((label) => label?.name === gateLabel) &&
-        !isHandled(record, checkName, node.headRefOid),
+        !handledUnder(record, names, node.headRefOid),
     )
     .sort((a, b) => a.number - b.number);
   let active = null;
@@ -330,7 +347,7 @@ export async function dispatchSharedCopies({
         log(`skip #${node.number}: no shared-copy refusal at head ${node.headRefOid} to answer${why ? ` (${why})` : ""}`);
         continue;
       }
-      const existing = await api.listCheckRuns({ sha: node.headRefOid, checkName, appId });
+      const existing = await listNamed(api, { sha: node.headRefOid, names, appId });
       const options = handleOptions(limits);
       if (permanentlyHandles(existing, options)) {
         const capped = cappedAt(existing, options);
@@ -343,7 +360,7 @@ export async function dispatchSharedCopies({
         log(`skip #${node.number}: head ${node.headRefOid} already has a ${checkName} check run`);
         continue;
       }
-      active ??= (await api.listWorkflowRuns(workflow)).filter((run) => run.status !== "completed");
+      active ??= await activeRuns(api, workflow);
       if (inFlightRun(log, active, { workflow, activity, node })) {
         continue;
       }
@@ -353,7 +370,7 @@ export async function dispatchSharedCopies({
       continue;
     }
     sent += 1;
-    const id = await sendDispatch(api, log, { workflow, base, node, label: `${activity} `, errorLabel: `${activity} `, inputs: { "pr-number": String(node.number), activity, "dispatcher-run-id": String(runId) } });
+    const id = await sendDispatch(api, log, { workflow, base, node, label: `${activity} `, errorLabel: `${activity} `, inputs: { "pr-number": String(node.number), "dispatcher-run-id": String(runId) } });
     if (id === null) {
       failed += 1;
     } else {
@@ -679,6 +696,33 @@ export async function loadBaseTidyCutoffs(env) {
 
 export async function loadBaseRefineActivities(env) {
   return fromBase(env, "refineDispatchActivitiesFromBase");
+}
+
+export async function loadBaseDocsPlan(env, log = (line) => console.log(line)) {
+  const ownersPath = `${basePath(env)}/.github/CODEOWNERS`;
+  const codeowners = existsSync(ownersPath) ? readFileSync(ownersPath, "utf8") : undefined;
+  return docsPlanFrom(await fromBase(env, "configFromBase"), codeowners, log);
+}
+
+export async function docsPlanFrom(doc, codeowners, log) {
+  const { laneSlots, slotTargets } = await import(new URL("../../actions/resolve-config/resolve.mjs", import.meta.url).href);
+  const { planPasses } = await import(new URL("../pr-refine/plan-passes.mjs", import.meta.url).href);
+  let slots;
+  try {
+    slots = laneSlots(doc, "pr-refine");
+  } catch (error) {
+    if (error.code !== "undefined-lane") {
+      throw error;
+    }
+    log(`::warning::the base config has no pr-refine lane (${error.message}); fix-docs targets nothing and is not dispatched`);
+    return () => false;
+  }
+  if (!slots.some((slot) => slot.name === DOCS_FIX_DEFAULTS.activity)) {
+    log(`::warning::the base config's pr-refine lane has no ${DOCS_FIX_DEFAULTS.activity} slot; fix-docs targets nothing and is not dispatched`);
+    return () => false;
+  }
+  const targetsOf = (slot, paths) => ((slot.activity.inputs ?? []).includes("changed-paths") ? slotTargets(slot, paths, codeowners) : null);
+  return (paths) => planPasses({ slots, changedPaths: paths, targetsOf }).passes.some((pass) => pass.name === DOCS_FIX_DEFAULTS.activity);
 }
 
 export function wrapRunIds(base, env) {

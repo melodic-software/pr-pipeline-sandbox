@@ -12,6 +12,12 @@ source "$SCRIPT_DIR/test-helpers.sh"
 
 command -v git >/dev/null 2>&1 || skip_suite "git not available"
 
+is_windows=false
+case "$(uname -s 2>/dev/null || true)" in
+  MINGW* | MSYS* | CYGWIN*) is_windows=true ;;
+  *) ;;
+esac
+
 TEST_TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_TMPDIR"' EXIT
 
@@ -133,6 +139,59 @@ run_inc diff "$WT"
 assert_exit "diff without --main-root derives main root and exits 1" 1 "$?"
 assert_contains "diff without --main-root finds MODIFIED" "$OUT" $'MODIFIED\t.work/a/b/NOTES.md\t'
 
+printf 'amp-val\n' >"$REPO/dir with spaces/a&b.txt"
+cp -p "$REPO/dir with spaces/a&b.txt" "$WT/dir with spaces/a&b.txt"
+printf 'spaced-edit\n' >"$WT/dir with spaces/my file.txt"
+run_inc diff "$WT" --main-root "$REPO"
+assert_contains "diff compares a path with spaces by content" "$OUT" $'MODIFIED\tdir with spaces/my file.txt\t'
+assert_not_contains "diff reads an identical copy whose path holds & as clean" "$OUT" 'a&b.txt'
+cp -p "$REPO/dir with spaces/my file.txt" "$WT/dir with spaces/my file.txt"
+
+REPO_ODD="$(mkfixture)"
+printf 'cfg/\n' >"$REPO_ODD/.gitignore"
+printf 'cfg/\n' >"$REPO_ODD/.worktreeinclude"
+git -C "$REPO_ODD" add .gitignore .worktreeinclude
+git -C "$REPO_ODD" commit -qm "carry cfg"
+WT_ODD="$TEST_TMPDIR/wt-odd"
+git -C "$REPO_ODD" worktree add -q -b feat/odd "$WT_ODD" main >/dev/null 2>&1
+mkdir -p "$REPO_ODD/cfg" "$WT_ODD/cfg"
+if $is_windows; then
+  skip_case "odd names: Windows bash stores a trailing CR in a file name as U+F00D, so the name cannot round-trip"
+elif printf 'same\n' 2>/dev/null >"$REPO_ODD/cfg/"$'a.env\r'; then
+  for f in a.env $'a.env\r' '"q.env' z.env; do
+    printf 'same\n' >"$REPO_ODD/cfg/$f"
+    printf 'same\n' >"$WT_ODD/cfg/$f"
+  done
+  printf 'edited\n' >"$WT_ODD/cfg/"$'a.env\r'
+  printf 'edited\n' >"$WT_ODD/cfg/z.env"
+  printf 'new\n' >"$WT_ODD/cfg/m.env"
+  run_inc diff "$WT_ODD" --main-root "$REPO_ODD"
+  assert_exit "diff with odd names exits 1" 1 "$?"
+  assert_contains "diff compares a name ending in CR as itself" "$OUT" $'MODIFIED\tcfg/a.env\r\t'
+  assert_not_contains "diff reads an identical name with a leading quote as clean" "$OUT" '"q.env'
+  assert_eq "diff keeps rows in listing order" $'MODIFIED\tcfg/a.env\r\nNEW\tcfg/m.env\nMODIFIED\tcfg/z.env' "$(cut -f1,2 <<<"$OUT")"
+  WT_ODD_MAN="$TEST_TMPDIR/wt-odd-manifest"
+  git -C "$REPO_ODD" worktree add -q -b feat/odd-manifest "$WT_ODD_MAN" main >/dev/null 2>&1
+  run_inc copy --from "$REPO_ODD" --to "$WT_ODD_MAN"
+  run_inc diff "$WT_ODD_MAN" --main-root "$REPO_ODD" --worktree-only
+  assert_exit "carried-index: unchanged copies whose names end in CR or start with a quote read clean" 0 "$?"
+  printf 'edited\n' >"$WT_ODD_MAN/cfg/"$'a.env\r'
+  run_inc diff "$WT_ODD_MAN" --main-root "$REPO_ODD" --worktree-only
+  assert_eq "carried-index: an edited copy whose name ends in CR is the one MODIFIED row" $'MODIFIED\tcfg/a.env\r' "$(cut -f1,2 <<<"$OUT")"
+fi
+
+REPO_256="$(mktemp -d "$TEST_TMPDIR/repo256XXXXXX")"
+if git init -q --object-format=sha256 "$REPO_256" >/dev/null 2>&1; then
+  mkdir -p "$REPO_256/cfg"
+  printf 'same\n' >"$REPO_256/cfg/s.env"
+  printf 'theirs\n' >"$REPO_256/cfg/d.env"
+  printf 'same\n' >"$WT_ODD/cfg/s.env"
+  printf 'ours\n' >"$WT_ODD/cfg/d.env"
+  run_inc diff "$WT_ODD" --main-root "$REPO_256"
+  assert_not_contains "diff across object formats reads an identical file as clean" "$OUT" $'\tcfg/s.env\t'
+  assert_contains "diff across object formats still finds a changed file" "$OUT" $'MODIFIED\tcfg/d.env\t'
+fi
+
 run_inc sync-back "$WT" --copy "../escape.env"
 assert_exit "sync-back rejects .. traversal (exit 2)" 2 "$?"
 assert_contains "sync-back traversal error names invalid path" "$ERR" "invalid path"
@@ -180,28 +239,32 @@ printf '*.env\n.work/**/*.md\n' >"$REPO_SYM/.worktreeinclude"
 git -C "$REPO_SYM" add .gitignore .worktreeinclude
 git -C "$REPO_SYM" commit -q -m "add include rules for symlink test"
 ln -s "$OUTSIDE_DIR/secret.env" "$REPO_SYM/linked-src.env"
-printf 'real\n' >"$REPO_SYM/real.env"
-WT_SYM="$TEST_TMPDIR/wt-sym"
-git -C "$REPO_SYM" worktree add -q -b feat/sym "$WT_SYM" main >/dev/null 2>&1
+if [[ ! -L "$REPO_SYM/linked-src.env" ]]; then
+  skip_case "symlinks: ln -s made a copy, not a symlink (Windows without symlink rights), so the symlink guards cannot be exercised"
+else
+  printf 'real\n' >"$REPO_SYM/real.env"
+  WT_SYM="$TEST_TMPDIR/wt-sym"
+  git -C "$REPO_SYM" worktree add -q -b feat/sym "$WT_SYM" main >/dev/null 2>&1
 
-run_inc copy --from "$REPO_SYM" --to "$WT_SYM"
-assert_exit "copy skips symlinked source cleanly" 0 "$?"
-assert_eq "copy counts only regular non-symlink source" "1" "$OUT"
-assert_file_absent "copy does not materialize symlinked source" "$WT_SYM/linked-src.env"
+  run_inc copy --from "$REPO_SYM" --to "$WT_SYM"
+  assert_exit "copy skips symlinked source cleanly" 0 "$?"
+  assert_eq "copy counts only regular non-symlink source" "1" "$OUT"
+  assert_file_absent "copy does not materialize symlinked source" "$WT_SYM/linked-src.env"
 
-printf 'overwrite-attempt\n' >"$WT_SYM/dest-link.env"
-ln -s "$OUTSIDE_DIR/secret.env" "$REPO_SYM/dest-link.env"
-run_inc sync-back "$WT_SYM" --copy "dest-link.env"
-assert_exit "sync-back rejects symlinked destination file (exit 2)" 2 "$?"
-assert_eq "rejected symlink destination leaves outside file untouched" "keep-outside" "$(cat "$OUTSIDE_DIR/secret.env")"
+  printf 'overwrite-attempt\n' >"$WT_SYM/dest-link.env"
+  ln -s "$OUTSIDE_DIR/secret.env" "$REPO_SYM/dest-link.env"
+  run_inc sync-back "$WT_SYM" --copy "dest-link.env"
+  assert_exit "sync-back rejects symlinked destination file (exit 2)" 2 "$?"
+  assert_eq "rejected symlink destination leaves outside file untouched" "keep-outside" "$(cat "$OUTSIDE_DIR/secret.env")"
 
-mkdir -p "$WT_SYM/.work/sub"
-printf 'escape-parent\n' >"$WT_SYM/.work/sub/escape.md"
-mkdir -p "$REPO_SYM/.work"
-ln -s "$OUTSIDE_DIR" "$REPO_SYM/.work/sub"
-run_inc sync-back "$WT_SYM" --copy ".work/sub/escape.md"
-assert_exit "sync-back rejects symlinked parent directory under main root (exit 2)" 2 "$?"
-assert_file_absent "rejected symlinked parent writes nothing outside main root" "$OUTSIDE_DIR/escape.md"
+  mkdir -p "$WT_SYM/.work/sub"
+  printf 'escape-parent\n' >"$WT_SYM/.work/sub/escape.md"
+  mkdir -p "$REPO_SYM/.work"
+  ln -s "$OUTSIDE_DIR" "$REPO_SYM/.work/sub"
+  run_inc sync-back "$WT_SYM" --copy ".work/sub/escape.md"
+  assert_exit "sync-back rejects symlinked parent directory under main root (exit 2)" 2 "$?"
+  assert_file_absent "rejected symlinked parent writes nothing outside main root" "$OUTSIDE_DIR/escape.md"
+fi
 
 REPO_BADINC="$(mkfixture)"
 mkdir -p "$REPO_BADINC/.worktreeinclude"
@@ -264,6 +327,22 @@ run_inc sync-back "$WT_CI" --main-root "$REPO_CI" --copy keys.env
 assert_exit "carried manifest: sync-back copies a file main left unchanged" 0 "$?"
 run_inc diff "$WT_CI" --main-root "$REPO_CI" --worktree-only
 assert_not_contains "carried manifest: a synced-back file no longer reads MODIFIED" "$OUT" $'\tkeys.env\t'
+
+MINIMAL_STAT=(env GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.checkStat GIT_CONFIG_VALUE_0=minimal
+  GIT_CONFIG_KEY_1=core.trustCtime GIT_CONFIG_VALUE_1=false)
+touch -d '@1700000000' "$REPO_CI/keys.env"
+WT_CI_MIN="$TEST_TMPDIR/wt-ci-minimal"
+git -C "$REPO_CI" worktree add -q -b feat/ci-minimal "$WT_CI_MIN" main >/dev/null 2>&1
+run_inc copy --from "$REPO_CI" --to "$WT_CI_MIN"
+printf 'same-size-c\n' >"$WT_CI_MIN/keys.env"
+touch -d '@1700000000' "$WT_CI_MIN/keys.env"
+OUT_MINIMAL="$("${MINIMAL_STAT[@]}" bash "$INCLUDE" diff "$WT_CI_MIN" --main-root "$REPO_CI" --worktree-only 2>/dev/null)"
+assert_contains "carried-index (size-and-mtime stat check): a same-size edit with a preserved mtime is MODIFIED" \
+  "$OUT_MINIMAL" $'MODIFIED\tkeys.env\t'
+"${MINIMAL_STAT[@]}" bash "$INCLUDE" sync-back "$WT_CI_MIN" --main-root "$REPO_CI" --copy keys.env >/dev/null 2>&1
+assert_exit "carried-index (size-and-mtime stat check): sync-back copies that file" 0 "$?"
+"${MINIMAL_STAT[@]}" bash "$INCLUDE" diff "$WT_CI_MIN" --main-root "$REPO_CI" --worktree-only >/dev/null 2>&1
+assert_exit "carried-index (size-and-mtime stat check): after sync-back the worktree reads clean" 0 "$?"
 
 printf 'fresh\n' >"$WT_CI/fresh.env"
 run_inc diff "$WT_CI" --main-root "$REPO_CI" --worktree-only
