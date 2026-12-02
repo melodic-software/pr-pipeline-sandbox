@@ -5,9 +5,9 @@ import { paginate } from "../lib/github-client.mjs";
 import { appCloseKind, isTrustedClose } from "../../actions/check-trusted-trigger/close-trust.mjs";
 import { carried, DECISION_LABELS, HOLD_STATES, isStatusLabel, readyWhileDeferred, StatusReadError } from "../../actions/resolve-config/read-status.mjs";
 import { isDecisionComment, selectTrustedIssueComments } from "../../actions/select-trusted-text/select-trusted-text.mjs";
-import { OUTSIDE_ACTOR_LABEL, UNTRUSTED_LABEL, UNTRUSTED_LABELS } from "../pr-merge/merge-holds.mjs";
+import { OUTSIDE_ACTOR_LABEL, switchOn, UNTRUSTED_LABEL, UNTRUSTED_LABELS } from "../pr-merge/merge-holds.mjs";
 import { ADMIT_MARKER, refusalText, sayWhy as writeWhy } from "../lib/admission-comment.mjs";
-import { contentHash, matchesRecord, readAdmissionRecord, writeAdmissionRecord } from "../lib/admission-record.mjs";
+import { contentHash, matchesRecord, personAdmissions, readAdmissionRecord, writeAdmissionRecord } from "../lib/admission-record.mjs";
 import { stopLine, subIssueLeftOpen } from "../lib/done-evidence.mjs";
 import { ACTIONS_BOT_ID, AGENT_READY, ATTENDED, HOST_RUN, LANES_APP_LOGIN, NEEDS_DECISION, READY, REFINE_MARKER } from "../lib/lane-vocabulary.mjs";
 import { PERSON_REASONS, personReasonLines } from "../lib/stop-reason.mjs";
@@ -44,7 +44,9 @@ export const AGENT_DECIDED = "agent-decided";
 export const AGENT_UNSETTLED =
   "its refinement's open questions were answered by an agent, but no lanes App `**Agent decision recorded.**` comment for this body stands: it must be the App's, unedited, name this body's version, and have no newer listed human's `**Decision recorded.**`";
 export const VERDICT_MARKER = "<!-- intake-triage verdict -->";
+export const VERDICT_HEADING = "### intake-triage / apply-verdict";
 export const VERDICT_CLEAR = "The latest triage verdict holds nothing: ";
+export const VERDICT_CLEARED = "Cleared: the triage verdict holds nothing, and ";
 export const CLEAR_READY = "the issue is at `";
 export const CLEAR_ADMITTED = "admission moved the issue to `";
 const JUDGED = /^<!-- intake-triage judged title_sha256:([0-9a-f]{64}) body_sha256:([0-9a-f]{64}) -->$/;
@@ -66,6 +68,25 @@ const PERSON_LABELS = new Set(["needs-owner-decision", "do-not-merge"]);
 export const UNTRUSTED = UNTRUSTED_LABEL;
 const PARENT_HOLDS = new Set(["needs-human"]);
 export const BODY_HOLD = /^[^\S\r\n]*hold:/im;
+
+/**
+ * admission-rules.json `own-actor-holds`: each intake hold that guards only
+ * against our own actors, with the value it takes when absent or neither true
+ * nor false (merge-holds.mjs switchOn). True restores the hold.
+ */
+export const OWN_ACTOR_HOLDS = Object.freeze({
+  "own-agent-edit": false,
+  "own-agent-source": false,
+  "own-agent-size": false,
+  "parent-filer": false,
+  "agent-decision-record": false,
+  "attended-remover": false,
+  "earlier-intent-carry": false,
+  "needs-human-workflow": false,
+});
+export const ownActorHolds = (rules) =>
+  Object.fromEntries(Object.entries(OWN_ACTOR_HOLDS).map(([key, fallback]) => [key, switchOn(rules?.["own-actor-holds"]?.[key], fallback)]));
+export const holdOff = (key, what) => `own-actor-holds.${key} is off: ${what}`;
 
 export const OWN_AGENT_SIZES = Object.freeze(["small", "medium"]);
 export const SOURCE_LABEL = /^source: [^\s,][^,]*$/i;
@@ -497,10 +518,11 @@ export function addedByTrusted(events, label, humans, appId) {
 export const PATCH_CAP_STOP = "scan-refused-patch";
 const INTAKE_OUTCOME = /^<!-- work-resolve-issue outcome=intake(?: [a-z]+=\S+)* -->$/;
 
-export function patchCapStopped(comments, events, humans, appId) {
+export function patchCapStopped(comments, events, humans, appId, readySets = []) {
   const reset = Math.max(
     Number.NEGATIVE_INFINITY,
     ...(events ?? []).filter((event) => event?.event === "labeled" && event.label?.name === AGENT_READY && humans.has(event.actor?.id)).map((event) => Date.parse(event.created_at)).filter(Number.isFinite),
+    ...readySets,
   );
   return (comments ?? []).some((comment) => {
     const [marker, stop] = String(comment?.body ?? "").split(/\r?\n/);
@@ -592,9 +614,11 @@ export function admissionSettled(labels, events, isMark, state) {
  * verdict written after that close judges the issue against it, the wait
  * carries `retriage` and admit() sends the issue back to intake; once one has,
  * the issue's own criteria decide. `comments` (admissionFacts) carry
- * report-outcome's patch-cap stop (patchCapStopped).
+ * report-outcome's patch-cap stop (patchCapStopped); `readySets`
+ * (admissionFacts) are the times a listed human set Work status agent-ready,
+ * each of which resets an earlier stop as their agent-ready label add did.
  */
-export function decide({ issue, verdict, rules, parent, blockers, trustedCloses, reported = new Map(), pulls = [], subIssues = [], finished = false, doneBy = [], events, comments = [], spec, schedule, humans, appId, repository, webHosts, public: isPublic = false, charges = chargePattern(), chargeEdits = [], holdLabels, fieldState, sourceOpen }) {
+export function decide({ issue, verdict, rules, parent, blockers, trustedCloses, reported = new Map(), pulls = [], subIssues = [], finished = false, doneBy = [], events, comments = [], readySets = [], spec, schedule, humans, appId, repository, webHosts, public: isPublic = false, charges = chargePattern(), chargeEdits = [], holdLabels, fieldState, sourceOpen }) {
   const labels = names(holdLabels ?? issue.labels);
   if (!labels.includes(READY)) {
     return { verdict: "skip", reasons: [`no ${READY}`] };
@@ -611,6 +635,9 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
   const hostWork = new Set();
   const holdCodes = new Set();
   const holdFor = (code) => holdCodes.add(code);
+  const holds = ownActorHolds(rules);
+  const off = [];
+  const skip = (key, what) => off.push(holdOff(key, what));
   const splitChild = splitChildBody(spec, humans, taskList) !== null;
   const drift = issue.user?.id === ACTIONS_BOT_ID && driftIssueId(spec) !== null;
   const unsplit = splitChild || drift;
@@ -633,15 +660,23 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
     holdFor("security");
   } else if (ownAgent) {
     if (!ownAgentText(spec, ownIds) || spec.author.databaseId !== issue.user.id) {
-      refuse.push(OWN_AGENT_EDITED);
-      holdFor("security");
+      const editor = spec.editor?.databaseId;
+      const ourEdit = spec.author?.databaseId === issue.user.id && (humans.has(editor) || ownIds.has(editor));
+      if (holds["own-agent-edit"] || !ourEdit) {
+        refuse.push(OWN_AGENT_EDITED);
+        holdFor("security");
+      } else {
+        skip("own-agent-edit", "its body was last edited by a listed human or another own agent, not the one that filed it");
+      }
     }
     const sources = sourceLabels(issue.labels);
     if (sources.length === 1 && SOURCE_LABEL.test(sources[0])) {
       source = sources[0];
-    } else {
+    } else if (holds["own-agent-source"]) {
       refuse.push(NO_SOURCE);
       holdFor("security");
+    } else {
+      skip("own-agent-source", "it carries no single `source: <producer>` label, so no producer cap applies");
     }
   }
   const type = issue.type?.name ?? "none";
@@ -652,9 +687,13 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
     const containerLabels = rules["parent-container-labels"] ?? [];
     const container = parent !== null && names(parent.labels).some((label) => containerLabels.includes(label));
     const held = (label) => (PARENT_HOLDS.has(label) && !container) || (DECISION_LABELS.includes(label) && parent.decisionOpen !== false);
-    const parentOk = parent !== null && parent.state === "open" && humans.has(parent.user?.id) && !names(parent.holdLabels ?? parent.labels).some(held);
+    const filer = parent?.user?.id;
+    const filed = humans.has(filer) || (!holds["parent-filer"] && (ownIds.has(filer) || isAppId(filer, appId)));
+    const parentOk = parent !== null && parent.state === "open" && filed && !names(parent.holdLabels ?? parent.labels).some(held);
     if (!parentOk) {
-      refuse.push(`a ${type} needs an open parent issue a listed human filed that awaits no decision`);
+      refuse.push(`a ${type} needs an open parent issue ${holds["parent-filer"] ? "a listed human" : "a listed human or an own agent"} filed that awaits no decision`);
+    } else if (!humans.has(filer)) {
+      skip("parent-filer", `its parent #${parent.number} was filed by an own agent`);
     }
   }
   if (verdict.untrusted || untrustedHold({ labels, events, humans, isApp })) {
@@ -668,13 +707,15 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
   const parked = [];
   const openSubs = subIssues.filter((item) => item?.state !== "closed");
   const size = verdict.dimensions?.size;
-  const overCap = rules.sizes.includes(size) && patchCapStopped(comments, events, humans, appId);
-  if (ownAgent && (size === "large" || (rules.sizes.includes(size) && !OWN_AGENT_SIZES.includes(size)))) {
-    refuse.push(ownAgentSize(size));
-    holdFor("intent");
-  } else if (ownAgent && overCap) {
-    refuse.push(OWN_AGENT_PATCH_CAP);
-    holdFor("intent");
+  const overCap = rules.sizes.includes(size) && patchCapStopped(comments, events, humans, appId, readySets);
+  const ownOverSize = ownAgent && (size === "large" || (rules.sizes.includes(size) && !OWN_AGENT_SIZES.includes(size)));
+  if (ownOverSize || (ownAgent && overCap)) {
+    refuse.push(ownOverSize ? ownAgentSize(size) : OWN_AGENT_PATCH_CAP);
+    if (holds["own-agent-size"]) {
+      holdFor("intent");
+    } else {
+      skip("own-agent-size", "an own-agent filing over the size it may take is refused without a hold for a person");
+    }
   } else if ((size === "large" || overCap) && !rules.sizes.includes("large")) {
     if (!((issue.sub_issues_summary?.total ?? 0) > 0)) {
       parked.push(size === "large" ? SIZE_SPLIT_PENDING : PATCH_SPLIT_PENDING);
@@ -710,10 +751,15 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
     refuse.push(noTrustedSpec(taskList));
     if (overridden) holdFor("intent");
   }
-  const agentDecided = agentAnswers && !overridden && agentDecision(spec, appId, humans) !== null;
-  if (agentAnswers && !overridden && !agentDecided) {
-    refuse.push(AGENT_UNSETTLED);
-    holdFor("intent");
+  const recorded = agentAnswers && !overridden && agentDecision(spec, appId, humans) !== null;
+  const agentDecided = recorded || (agentAnswers && !overridden && !holds["agent-decision-record"]);
+  if (agentAnswers && !overridden && !recorded) {
+    if (holds["agent-decision-record"]) {
+      refuse.push(AGENT_UNSETTLED);
+      holdFor("intent");
+    } else {
+      skip("agent-decision-record", "its refinement's agent answers count with no lanes App `**Agent decision recorded.**` comment");
+    }
   }
   const criteria = unrunnableCriteria(texts.join("\n"), taskList, webHosts);
   const unrunnable = unrunnableReason(criteria);
@@ -749,7 +795,11 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
   }
   let attended = false;
   if (!labels.includes(ATTENDED) && attendedHold(events, humans)) {
-    refuse.push(`the newest removal of ${ATTENDED} was not a listed human's, so its hold stands`);
+    if (holds["attended-remover"]) {
+      refuse.push(`the newest removal of ${ATTENDED} was not a listed human's, so its hold stands`);
+    } else {
+      skip("attended-remover", `the newest removal of ${ATTENDED} was not a listed human's, and it counts`);
+    }
   }
   const external = externalState(spec, humans, appId);
   if (external?.state === "manual" && !labels.includes(ATTENDED) && !liftedSince(events, humans, external.at)) {
@@ -778,6 +828,7 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
     refuse.push(doneReason(doneBy));
   }
   const hold = holdCodes.size > 0;
+  const logged = off.length > 0 ? { off } : {};
   const wait = [];
   const retriage = [];
   const after = Math.max(judgedSince(events, trustedActor), Date.parse(verdict.writtenAt) || Number.NEGATIVE_INFINITY);
@@ -813,14 +864,14 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
     wait.push(subIssueWait(child.number));
   }
   if (!hold && openSubs.length > 0) {
-    return { verdict: "wait", reasons: wait, pulls };
+    return { verdict: "wait", reasons: wait, pulls, ...logged };
   }
   const criteriaOnly = refuse.length === 1 && refuse[0] === noTrustedSpec(taskList);
   if (criteriaOnly && !hold && parked.length === 0 && wait.length === 0 && verdict.writtenAt !== undefined && !labels.includes("needs-human") && refineDue(spec, humans, appId, taskList)) {
-    return { verdict: "wait", reasons: [`${refuse[0]}; intake's refinement of this body is due and may supply them`], pulls: [] };
+    return { verdict: "wait", reasons: [`${refuse[0]}; intake's refinement of this body is due and may supply them`], pulls: [], ...logged };
   }
   if (refuse.length === 1 && refuse[0] === BODY_EDITED && !hold && !attended && wait.length === 0 && parked.length === 0 && verdict.writtenAt === undefined) {
-    return { verdict: "wait", reasons: refuse, pulls: [], retriage: [] };
+    return { verdict: "wait", reasons: refuse, pulls: [], retriage: [], ...logged };
   }
   if (refuse.length > 0) {
     return {
@@ -832,15 +883,16 @@ export function decide({ issue, verdict, rules, parent, blockers, trustedCloses,
       ...(doneBy.length > 0 && { done: doneBy }),
       ...(unset.length > 0 && refuse.length === unset.length && { unsetOnly: unset }),
       ...(split && verdict.writtenAt === undefined && refuse.length === 1 && !hold && !attended && wait.length === 0 && parked.length === 0 && { triage: true }),
+      ...logged,
     };
   }
   if (parked.length > 0) {
-    return { verdict: "wait", reasons: parked, pulls: [] };
+    return { verdict: "wait", reasons: parked, pulls: [], ...logged };
   }
   if (wait.length > 0) {
-    return { verdict: "wait", reasons: wait, pulls, ...(retriage.length > 0 && pulls.length === 0 && { retriage }) };
+    return { verdict: "wait", reasons: wait, pulls, ...(retriage.length > 0 && pulls.length === 0 && { retriage }), ...logged };
   }
-  return { verdict: "admit", reasons: [], ...(agentDecided && { agentDecided }) };
+  return { verdict: "admit", reasons: [], ...(agentDecided && { agentDecided }), ...logged };
 }
 
 export function judgedSince(events, trusted) {
@@ -1050,8 +1102,9 @@ export function triageBriefed(comments, appId, { title, body }) {
   }
   const lines = String(own.body).split("\n");
   const stamp = JUDGED.exec(lines.at(-1));
+  const [verdict, clear] = lines[1] === VERDICT_HEADING ? [lines[2] ?? "", VERDICT_CLEARED] : [lines[1], VERDICT_CLEAR];
   return (
-    [CLEAR_READY, CLEAR_ADMITTED].some((outcome) => lines[1].startsWith(`${VERDICT_CLEAR}${outcome}`)) &&
+    [CLEAR_READY, CLEAR_ADMITTED].some((outcome) => verdict.startsWith(`${clear}${outcome}`)) &&
     stamp !== null &&
     stamp[1] === contentHash(title) &&
     stamp[2] === contentHash(body)
@@ -1194,7 +1247,7 @@ export async function admissionFacts({ github, repository, number, issue, rules,
   const parentHolds = statusOf && typed && parent !== null && here(parent.repository_url, repository) ? await statusOf(parent.number, names(parent.labels)) : undefined;
   const parentEvents = parentHolds && (() => statusOf.events(parent.number));
   const decisionOpen =
-    typed && parent !== null && carried(names(parent.labels), DECISION_LABELS) ? await parentDecisionOpen({ github, repository, parent, humans, appId, events: parentEvents }) : undefined;
+    typed && parent !== null && carried(parentHolds ?? names(parent.labels), DECISION_LABELS) ? await parentDecisionOpen({ github, repository, parent, humans, appId, events: parentEvents }) : undefined;
   const isPublic = (await github("GET", `/repos/${repository}`))?.visibility === "public";
   const subIssues = await openSubIssues(github, base, issue);
   const sources = sourceLabels(issue.labels);
@@ -1202,11 +1255,13 @@ export async function admissionFacts({ github, repository, number, issue, rules,
   const sourceOpen = counted
     ? (await paginate(github, `/repos/${repository}/issues?state=open&labels=${encodeURIComponent(sources[0])}`)).filter((item) => !item?.pull_request).map((item) => Number(item.number))
     : undefined;
+  const statusField = statusOf?.field ? await statusOf.field() : null;
   return {
     sourceOpen,
     issue,
-    ...(statusOf && { holdLabels: await readyWhileDeferred(await writtenLabels({ statusOf, number: Number(number), names: names(issue.labels), wrote, sleep }), names(issue.labels)) }),
+    ...(statusOf && { holdLabels: await readyWhileDeferred(await writtenLabels({ statusOf, number: Number(number), names: names(issue.labels), wrote, sleep })) }),
     ...(statusOf?.state && { fieldState: await statusOf.state(Number(number)) }),
+    ...(statusField != null && { readySets: personAdmissions(await statusOf.fieldRows(Number(number)), { fieldId: statusField, humans }).map(({ at }) => at) }),
     comments: await paginate(github, `${base}/comments`),
     spec,
     schedule: readSchedule(),
@@ -1295,6 +1350,9 @@ export async function admit({ github, repository, number, verdict, rules, humans
   const facts = await admissionFacts({ github, repository, number, issue, rules, humans, appId, isTrusted, doneBy, statusOf, wrote, sleep });
   const { comments } = facts;
   const decision = decide({ ...facts, verdict, rules, humans, appId, repository, webHosts });
+  for (const line of decision.off ?? []) {
+    log(`admit: #${number}: ${line}`);
+  }
   const reasons = decision.reasons.join("; ");
   const lower = names(facts.holdLabels ?? issue.labels);
   const move = (state) => setStatus(number, state, { keepHold: true });

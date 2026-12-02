@@ -609,8 +609,10 @@ auto-mode safety classifier and blocks the call before the wrapper runs.
   `--autonomous` guard still holds (bot opener, `isOutdated`, the severity line that keeps a
   CRITICAL or security thread with a person, one pinned thread). A comment by a self login in the
   thread refuses it too: on an own PR that login is the person who opened the PR. Any other thread
-  reports `skipped-own-pr-not-lane-answered`. The flag is refused outside `--autonomous`, and
-  `--independent-resolver` keeps the own-PR refusal. No permission is added: the resolve runs under
+  reports `skipped-own-pr-not-lane-answered`. The flag is refused outside `--autonomous`.
+  `--independent-resolver` has no own-PR refusal: its independence is a property of the dispatch,
+  not of who opened the PR, and where one shared login opens every PR the refusal blocks every
+  grounded deferral. Every other guard of the mode still holds. No permission is added: the resolve runs under
   the PR author's own login ([GitHub](../../../reference/providers/github/babysit-prs/safety.md#resolve-identity-on-a-person-opened-pr)).
 - **`--independent-resolver` is a third mode, not a widening of `--autonomous`.** `--autonomous`
   admits only `isOutdated` threads, and `isOutdated` means the referenced code moved, so on a
@@ -839,8 +841,8 @@ A lane-pinned invocation (above) merges only through the merge gate's `--unatten
 the repository does not configure that path, the gate refuses and the invocation reports the PR
 merge-ready for a human. The lane's partition is the only class check, so the PR is already C2
 (mechanical), or C3 (scoped) or C4 (structural) at a C3 rung. A C5 (untrusted-provenance) PR the
-work lane opens carries the body hold line the lane writes for untrusted provenance and waits for
-the user; it is never handed to this invocation.
+work lane opens carries the `do-not-merge` label the lane sets for untrusted provenance and waits
+for the user; it is never handed to this invocation.
 
 The AI review checks are the names the `review_lane_checks` setting gives each lane's `merge`
 entries (`claude-review:merge=<name>`, `claude-security-review:merge=<name>`), read by
@@ -1139,17 +1141,22 @@ any refusal is the blocker `unattended merge refused: <reason>`:
    or one applied the tracker's admission label (`agent-ready` unless the tracker binding
    maps the `autonomous-eligible` role, read at the base branch through
    `scripts/babysit_tracker_binding.py`) in person with no body edit or
-   title change after (`title-edited-after-label`). Either suffices, so a human's issue a
-   non-human edited or renamed is vouched for again once a person re-applies the label after the
-   edit. An issue the lanes App both filed and
-   admitted refuses as `issue-not-vouched:labeler-not-human` until a person re-adds the label;
-   this fails closed, and the pr-merge lane is unaffected. A LOW score merges, and so does a MED one whose
+   title change after (`title-edited-after-label`). Either suffices. Who applied that label,
+   and who retitled or edited a write-access human's issue, count only with
+   `merge.vouch-provenance-hold: true` (default off, which logs each act it skips): then a
+   human's issue a non-human edited or renamed is vouched for again once a person re-applies the
+   label after the edit, and an issue the lanes App both filed and admitted refuses as
+   `issue-not-vouched:labeler-not-human` until a person re-adds the label. The same switch
+   decides whether a bot or App applying the opt-in label refuses as
+   `opt-in-label:labeler-not-human` or `opt-in-label:labeler-via-app`. A LOW score merges, and so does a MED one whose
    every reason is a size or reported review-finding reason (`diff_risk.holds`): an open claude-review finding and an IMPORTANT
    or SUGGESTION security finding are reported and do not hold; an unbound or missing review
    lane, an unread file listing and every HIGH reason hold. The security lane holds only on a
    CRITICAL finding, and a change adding or widening a trusted-actors entry scores HIGH as
    `trust-gate:trusted-actors`. The HIGH path floor holds only the takeover set
-   `diff_risk.py`'s docstring names. A plugin or marketplace manifest change scores HIGH as
+   `diff_risk.py`'s docstring names, and only while `merge.diff-check.path-holds` is true; the
+   manifest review below holds only while `merge.diff-check.high-path-floor` is true, and both
+   are off when absent, with each skipped hold listed in `risk.pathHoldsSkipped`. A plugin or marketplace manifest change scores HIGH as
    `manifest-review-required` only when it installs or runs something new: an executable
    `plugin.json` key, or a marketplace plugin added, removed, renamed or re-sourced. A change that could start
    a real new charge scores HIGH as `cost-review-required` in both lanes, floor or not, until the body
@@ -1163,13 +1170,15 @@ any refusal is the blocker `unattended merge refused: <reason>`:
    source binds its review lanes only on `pr-review-main.yml`'s verdict from main
    (`babysit_review_evidence._main_bound`); a designed stop that review recorded on the head
    (`verdict=none reason=<reason>`) binds nothing and names the unbound reason
-   `main-review-stop:<reason>`.
+   `main-review-stop:<reason>`; while that review may still come for the head
+   (`babysit_review_evidence.main_review_pending`) the reason is `main-review-pending` and the
+   security lane carries no CRITICAL count, so the hold waits rather than escalating.
    Which changes count as which is in that docstring.
 
 Check-only (no `--merge`) writes nothing and reports the whole decision under `unattended`. With
 `--merge`, under the identity only: a kill-switch, unreadable-default-branch, post-merge or rung
 refusal dequeues every entry the identity enqueued; a queued identity entry that gained a hold
-(`do-not-merge` or the human-gated label, `needs-human` by default, a body hold, a blocking
+(`do-not-merge` or the human-gated label, `needs-human` by default, a blocking
 comment from an owner, member or collaborator, the opt-in label removed, or put back after the
 enqueue by anyone but a human in person) leaves the queue, as
 does the assessed pull request's own entry when this run finds it ineligible, unpromoted for its

@@ -14,7 +14,6 @@ from __future__ import annotations
 import base64
 import json
 import pathlib
-import shutil
 import subprocess
 import sys
 import unittest
@@ -23,6 +22,7 @@ from typing import Any
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import babysit_dependabot as dependabot
+from tests.node_gate import needs_node
 
 SHA = "d" * 40
 ACTIONS_SHA = "e" * 40
@@ -102,7 +102,9 @@ class OwnReleases(unittest.TestCase):
 
     def test_an_own_release_0x_minor_update_is_auto(self) -> None:
         other = RUN_CLI.replace("run-claude-cli", "select-model-credential")
-        title, body = own_group((RUN_CLI, "0.74.0", "0.75.0"), (other, "0.74.0", "0.75.0"))
+        title, body = own_group(
+            (RUN_CLI, "0.74.0", "0.75.0"), (other, "0.74.0", "0.75.0")
+        )
         result = own(title, body=body)
         self.assertEqual((result.tier, result.reasons), ("auto", ()))
         self.assertIs(result.updates[0].major, False)
@@ -1881,7 +1883,9 @@ CDN_RECORDS = {
     "a parent path": json.dumps({"targets": [{"path": "../x"}]}),
     "a .git part": json.dumps({"targets": [{"path": "a/.git/x"}]}),
     "an empty part": json.dumps({"targets": [{"path": "a//b"}]}),
-    "a bump path": json.dumps({"targets": [{"path": "lib/cdn-pins/package-lock.json"}]}),
+    "a bump path": json.dumps(
+        {"targets": [{"path": "lib/cdn-pins/package-lock.json"}]}
+    ),
     "the sync script": json.dumps({"targets": [{"path": "lib/cdn-pins/sync.mjs"}]}),
     "the registry itself": json.dumps({"targets": [{"path": _PINS}]}),
     "a duplicate": json.dumps({"targets": [{"path": _TARGET}, {"path": _TARGET}]}),
@@ -1914,7 +1918,7 @@ console.log(JSON.stringify([refusals, sets, messageRefusals]));
 """
 
 
-@unittest.skipUnless(shutil.which("node"), "node not installed")
+@needs_node
 class CdnSyncIsTheGates(unittest.TestCase):
     """`cdn_sync_refusal` and `cdn_sync_paths` answer as the pr-unblock
     lane's `cdnSyncRefusal` (dependency-classify.mjs) and `cdnPaths`

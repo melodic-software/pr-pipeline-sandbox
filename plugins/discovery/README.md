@@ -59,7 +59,8 @@ A `PostToolUse` hook on `WebFetch` (`hooks/webfetch-truncation.mjs`) adds one li
 the result's last line is a truncation marker or placeholder, such as `[Content truncated for
 length...]` or `[... content continues ...]`: the result covers only part of the page, and
 `/discovery:read-docs` reads the rest. It never blocks a call or changes the result, and it does not
-echo the fetched line back.
+echo the fetched line back. Control it with the `webfetch_truncation_enabled` on/off setting
+(default `true`; user `userConfig` beats `docs/conventions/discovery.yaml`).
 
 On current Claude Code, WebFetch ends a result for a page over its read cap with its own read-on
 note and takes an optional `offset` input. The hook flags that note too, and for it the context
@@ -170,11 +171,13 @@ these and hands them to the plugin, see [User configuration](https://code.claude
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `explore_output` | string | `"auto"` | Reply shape of /discovery:explore. auto (default): explain when a person asks how something works, else change-prep, including calls from other skills. change-prep: the handoff summary. explain: a walkthrough citing path:line. EXPLORE.md is unchanged. docs/conventions/discovery.yaml overrides this. |
-| `research_corroborators` | number<br>*min 1* | `2` | Independent current corroborators /discovery:research needs per accepted claim beside its primary. Default 2. The broad-topic minimum and the single-source exception are unchanged. docs/conventions/discovery.yaml overrides this. |
-| `research_recency_active_days` | number<br>*min 1* | `14` | Recency window /discovery:research applies to a very active project (weekly releases, breaking changes, security-sensitive). Default 14. docs/conventions/discovery.yaml overrides this. |
-| `research_recency_standard_days` | number<br>*min 1* | `30` | Recency window /discovery:research applies to a standard library, tool, CLI or API. Default 30. docs/conventions/discovery.yaml overrides this. |
-| `research_recency_guide_days` | number<br>*min 1* | `90` | Recency window /discovery:research applies to a tool- or vendor-specific architecture guide. Default 90. docs/conventions/discovery.yaml overrides this. |
+| `research_corroborators` | number, *min 1* | `2` | Independent current corroborators /discovery:research needs per accepted claim beside its primary. Default 2. The broad-topic minimum and the single-source exception are unchanged. docs/conventions/discovery.yaml overrides this. |
+| `research_recency_active_days` | number, *min 1* | `14` | Recency window /discovery:research applies to a very active project (weekly releases, breaking changes, security-sensitive). Default 14. docs/conventions/discovery.yaml overrides this. |
+| `research_recency_standard_days` | number, *min 1* | `30` | Recency window /discovery:research applies to a standard library, tool, CLI or API. Default 30. docs/conventions/discovery.yaml overrides this. |
+| `research_recency_guide_days` | number, *min 1* | `90` | Recency window /discovery:research applies to a tool- or vendor-specific architecture guide. Default 90. docs/conventions/discovery.yaml overrides this. |
 | `medium` | string | `"auto"` | Where the /discovery:blindspot view goes. auto (default): a local file. terminal: no page; file: a local file; artifact: a private Artifact; hosted = artifact. A terminal or file value in any rendered-views setting wins over this option. |
+| `webfetch_truncation_enabled` | boolean | `true` | Add a context note after a truncated WebFetch result naming /discovery:read-docs. Default true. Set false to stop the note; overrides docs/conventions/discovery.yaml for this user. |
+| `branding` | string | *(none)* | Palette, type and logo overrides for rendered HTML pages as one JSON object matching branding in docs/conventions/rendered-views.yaml. Empty (default): shipped look. Repository team and personal override files win; invalid values are reported and ignored. |
 
 ### How to set these
 

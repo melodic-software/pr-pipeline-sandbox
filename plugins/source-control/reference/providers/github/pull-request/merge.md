@@ -7,12 +7,32 @@ hold and ordering; this file holds the commands and the GitHub and `gh` facts be
 `<owner>/<repo>` is the repository
 `bash "<skill-dir>/scripts/target-repo.sh" --dir "<checkout>"` prints, `<checkout>` being the
 checkout of the PR's repository the session works on, as
-[ready-for-review 2.5.3](../../../../skills/pull-request/reference/ready-for-review.md#253-review-and-verify-the-updated-head)
+[ready-for-review 2.5.3](../../../../skills/pull-request/reference/ready-for-review.md), "2.5.3 Review and verify the updated head"
 defines it. Every command below names it, so none depends on the shell's directory. On a
 triangular flow (the branch pushed to a fork, the PR opened on its upstream base), the script
 resolves the checkout to the fork, so the base repository takes its place, named explicitly, as in
 [create's triangular flow](create.md#open-the-pr-from-an-out-of-tree-orchestrator): the PR's
 target, not the push destination.
+
+Run every block below that waits (a `sleep` loop) in the background, with the Bash tool's
+`run_in_background` or under the Monitor tool, never in the foreground; the
+[API budget](../README.md#api-budget) sets the 90 s floor.
+
+## Contents
+
+- [Re-check checks and comments before merge](#re-check-checks-and-comments-before-merge)
+- [Stale-base guard](#stale-base-guard)
+- [Behind-branch exceptions](#behind-branch-exceptions)
+- [Check merge readiness](#check-merge-readiness)
+- [Wait for a known merge state](#wait-for-a-known-merge-state)
+- [Merge command](#merge-command)
+- [Squash merge in a regular checkout](#squash-merge-in-a-regular-checkout)
+- [Squash merge in a linked worktree](#squash-merge-in-a-linked-worktree)
+- [Async merge API](#async-merge-api)
+- [Merge after AI review](#merge-after-ai-review)
+- [Confirm queue entry](#confirm-queue-entry)
+- [Latest run on the default branch](#latest-run-on-the-default-branch)
+- [Delete the event subscriptions of a merged or closed PR](#delete-the-event-subscriptions-of-a-merged-or-closed-pr)
 
 ## Re-check checks and comments before merge
 
@@ -107,11 +127,12 @@ checks. The first line of the output is the verdict:
 - `READY` (exit 0): every mechanical condition holds. Each `NOTICE:` line after it goes in the
   merge report: a failed check the workflow-file exemption covers, or no pr-verify verdict at the
   head 30 minutes after its last check finished.
-- `BLOCKED no-verify-pass` (exit 1): pr-verify judges this PR and has not passed this head yet.
+- `BLOCKED no-verify-pass` (exit 1): pr-verify judges this PR and has not passed this head yet,
+  or has, and `CI Status`, failed only on its hold for that pass, has not re-run on it yet.
   Run the check again every 90 seconds; the script itself ends the wait 30 minutes after the
   head's last check finished.
-- `BLOCKED <kind>` (exit 1), any other kind (`hold-label`, `not-ready`, `head-moved`, `closed`): a
-  hold, reported with the lines after it.
+- `BLOCKED <kind>` (exit 1), any other kind (`hold-label`, `not-ready`, `head-moved`, `closed`,
+  `verify-fail`): a hold, reported with the lines after it.
 - `UNCHECKED:` (exit 3): a read failed, a hold reported with its reason.
 
 A failed check clears only by passing or through the guardrails `merge_guard_ignored_checks`
@@ -134,7 +155,7 @@ for _ in $(seq 5); do
   S=$(gh api "repos/<owner>/<repo>/pulls/<pr_number>" \
     --jq "if .head.sha == \"$HEAD_SHA\" then .mergeable_state else \"head_moved\" end") || exit 1
   [ "$S" = unknown ] || break
-  sleep 60
+  sleep 90
 done
 [ "$S" = clean ] || { echo "PR reads ${S:-nothing} at the pinned head, not clean: hold" >&2; exit 1; }
 ```
@@ -252,7 +273,7 @@ for _ in $(seq 5); do
   S=$(gh api "repos/$REPO/pulls/<pr_number>" \
     --jq "if .head.sha == \"$HEAD_SHA\" then .mergeable_state else \"head_moved\" end") || exit 1
   [ "$S" = unknown ] || break
-  sleep 60
+  sleep 90
 done
 [ "$S" = clean ] || { echo "PR reads ${S:-nothing} at the pinned head, not clean: hold" >&2; exit 1; }
 MODE=squash
@@ -284,7 +305,7 @@ while :; do
   while [ "$(gh api "repos/<owner>/<repo>/pulls/<pr_number>" --jq .state)" = open ] &&
     [ "$(gh api --paginate "repos/<owner>/<repo>/issues/<pr_number>/events?per_page=100" \
       --jq '.[] | select(.event | endswith("_merge_queue")) | .event' | tail -n 1)" = added_to_merge_queue ]; do
-    sleep 60
+    sleep 90
   done
   S=$(gh api graphql -F owner='<owner>' -F name='<repo>' -F number=<pr_number> -f query='
     query($owner: String!, $name: String!, $number: Int!) {
@@ -292,7 +313,7 @@ while :; do
     --jq '.data.repository.pullRequest | "\(.state) \(.isInMergeQueue)"') || exit 1
   case "$S" in
     MERGED*) break ;;
-    'OPEN true') sleep 60 ;;
+    'OPEN true') sleep 90 ;;
     *) echo "PR left the merge queue unmerged ($S)" >&2; exit 1 ;;
   esac
 done
@@ -321,7 +342,7 @@ with the hold:
 : "${HEAD_SHA:?set HEAD_SHA in 4.1 step 2}"
 for _ in $(seq 5); do
   [ "$(gh api "repos/<owner>/<repo>/pulls/<pr_number>" --jq .mergeable_state)" = unknown ] || break
-  sleep 60
+  sleep 90
 done
 PR=$(gh api graphql -F owner='<owner>' -F name='<repo>' -F number=<pr_number> -f query='
   query($owner: String!, $name: String!, $number: Int!) {
@@ -376,3 +397,22 @@ the result, and `enqueue` again means the mutation returned but the PR is not in
 gh run list -R <owner>/<repo> --branch "$DEFAULT_BRANCH" --limit 1 --json conclusion,displayTitle \
   --jq '.[0] | "\(.conclusion): \(.displayTitle)"'
 ```
+
+## Delete the event subscriptions of a merged or closed PR
+
+Once the PR reads `MERGED` or `CLOSED`, list the subscriptions whose resource is its URL:
+
+```bash
+gh event subscription list --limit 100 --json id,resourceUrl \
+  --jq '.[] | select(.resourceUrl == "https://github.com/<owner>/<repo>/pull/<n>") | .id'
+```
+
+Delete each ID it prints with its own literal command, one per call, never a loop, script or
+variable, so the permission check sees each one:
+
+```bash
+gh event subscription delete <id>
+```
+
+Deleting stops only that PR's events and frees a place under the account's subscription limit; a
+subscription left in place expires on its own (`gh event subscription --help`).

@@ -67,7 +67,7 @@ const DEFAULTS = new URL("./rate-limits.json", import.meta.url);
 
 const SHARES = { plan: 0.7, "writer-pause": 0.4, breaker: 0.2, "read-floor": 0.1, "stop-floor": 0.02 };
 export const BUILT_IN_LIMITS = Object.freeze({
-  "github-token": { ...SHARES, pace: 0.2, "pace-pr-merge": 0.3, "start-gate": 0.1, "start-project": 0.3, "start-run-minutes": 21, "defer-project": 0.3, "defer-run-minutes": 15, "defer-run-minutes-pr-merge": 6, "defer-run-minutes-review": 8 },
+  "github-token": { ...SHARES, pace: 0.2, "pace-pr-merge": 0.3, "start-gate": 0.1, "start-project": 0.3, "start-run-minutes": 21, "defer-project": 0.3, "defer-run-minutes": 15, "defer-run-minutes-pr-merge": 6, "defer-run-minutes-review": 8, "sweep-hold": 0.2, "sweep-hold-minutes": 15 },
   "lanes-app": SHARES,
   graphql: SHARES,
   "owner-token": SHARES,
@@ -76,9 +76,9 @@ export const BUILT_IN_LIMITS = Object.freeze({
 
 const SHARE = (value) => typeof value === "number" && value >= 0 && value <= 1;
 const COUNT = (value) => Number.isInteger(value) && value >= 1;
-const FIELDS = { plan: (value) => SHARE(value) && value > 0, "writer-pause": SHARE, breaker: SHARE, "read-floor": SHARE, "stop-floor": SHARE, pace: SHARE, "pace-pr-merge": SHARE, "start-gate": SHARE, "start-project": SHARE, "start-run-minutes": COUNT, "defer-project": SHARE, "defer-run-minutes": COUNT, "defer-run-minutes-pr-merge": COUNT, "defer-run-minutes-review": COUNT };
+const FIELDS = { plan: (value) => SHARE(value) && value > 0, "writer-pause": SHARE, breaker: SHARE, "read-floor": SHARE, "stop-floor": SHARE, pace: SHARE, "pace-pr-merge": SHARE, "start-gate": SHARE, "start-project": SHARE, "start-run-minutes": COUNT, "defer-project": SHARE, "defer-run-minutes": COUNT, "defer-run-minutes-pr-merge": COUNT, "defer-run-minutes-review": COUNT, "sweep-hold": SHARE, "sweep-hold-minutes": COUNT };
 const CONTENT_FIELDS = { ...FIELDS, "per-minute": COUNT, "per-hour": COUNT };
-export const FILE_ONLY_FIELDS = Object.freeze(["pace-pr-merge", "start-gate", "start-project", "start-run-minutes"]);
+export const FILE_ONLY_FIELDS = Object.freeze(["pace-pr-merge", "start-gate", "start-project", "start-run-minutes", "sweep-hold", "sweep-hold-minutes"]);
 const REQUIRED = ["plan", "writer-pause", "breaker", "read-floor"];
 
 function readDefaults(path) {
@@ -355,7 +355,7 @@ export function serverErrorHold({ status, headers, body }) {
   return !texts.some((text) => SIGNALS.message.test(text)) && !errors.some((error) => error?.type === SIGNALS.graphqlErrorType);
 }
 
-export function classify({ url, status, headers, body }, { now = Date.now(), readFloor = null, stopFloor = null, floorGraceMs = 0 } = {}) {
+export function classify({ url, status, headers, body }, { now = Date.now(), readFloor = null, stopFloor = null, floorGraceMs = 0, secondaryOn429 = false } = {}) {
   const get = headerReader(headers);
   const graphqlPool = poolOf(url) === "graphql";
   const parsed = parseBody(body);
@@ -367,9 +367,9 @@ export function classify({ url, status, headers, body }, { now = Date.now(), rea
   const messages = [parsed?.message, ...(graphqlPool ? errors.map((error) => error?.message) : [])].map((text) => String(text ?? ""));
   const flagged = SIGNALS.statuses.includes(status) || graphqlPool;
   const message = flagged && messages.some((text) => SIGNALS.message.test(text));
-  const secondary = flagged && messages.some((text) => SIGNALS.secondary.test(text));
   const graphql = errors.some((error) => error?.type === SIGNALS.graphqlErrorType);
   const tooMany = status === 429;
+  const secondary = flagged && (messages.some((text) => SIGNALS.secondary.test(text)) || (secondaryOn429 && tooMany && remaining !== 0));
   const floored = stopFloor !== null && limit > 0 && remaining !== null && reset !== null && reset * 1000 > now + floorGraceMs && remaining <= stopFloor * limit;
   const latched = remaining === 0 || floored || retryAfter !== null || message || graphql || tooMany;
   const low = readFloor !== null && limit > 0 && remaining !== null && remaining < readFloor * limit;
@@ -390,6 +390,23 @@ export function classify({ url, status, headers, body }, { now = Date.now(), rea
   const every = retryAfter !== null || secondary || ((message || tooMany) && remaining !== 0);
   const pool = every ? "*" : /^[a-z_]+$/.test(resource) ? resource : poolOf(url);
   return { latched, low, reset_source: source, reset: Math.min(at, MAX_RESET), pool };
+}
+
+/**
+ * How long to hold a read before sending it again, in ms, or null when the
+ * answer is no rate limit. Retry-After counts from the answer, so it is waited
+ * exactly. `secondaryOn429` reads a 429 whose window is not spent as a
+ * secondary limit, held SIGNALS.fallbackSeconds rather than the latch's hour.
+ */
+export function limitWaitMs(answer, { now = Date.now(), secondaryOn429 = false } = {}) {
+  const verdict = classify(answer, { now, secondaryOn429 });
+  if (!verdict.latched) {
+    return null;
+  }
+  if (verdict.reset_source === "retry-after") {
+    return intHeader(headerReader(answer.headers), "retry-after") * 1000;
+  }
+  return verdict.reset_source === "fallback" ? (verdict.reset - Math.floor(now / 1000)) * 1000 : Math.max(0, verdict.reset * 1000 - now);
 }
 
 export function headerStop({ url, status, headers }, options) {

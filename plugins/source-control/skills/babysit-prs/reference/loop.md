@@ -153,10 +153,13 @@ Before monitoring work on each PR, arm event delivery, in order:
    server delivering webhook events into the session), verify it is healthy and arm its PR
    filter for `<N>` (health checks + arming per
    [pull-request monitor.md](../../pull-request/reference/monitor.md) §3.0.05)
-3. **Monitor-tool fallback:** channel absent/unhealthy → arm a Monitor watch, re-armed at each
-   deadline (90s REST poll, never a blocking checks watch
-   ([GitHub](../../../reference/providers/github/babysit-prs/loop.md#per-pr-rescan-reads)); arming pattern per
-   [pull-request monitor.md](../../pull-request/reference/monitor.md) §3.0.1)
+3. **Monitor-tool fallback:** channel absent/unhealthy → arm one Monitor watch for the session
+   over every PR it waits on in the repository, never one per PR, re-armed at each deadline (90s
+   REST poll, never a blocking checks watch
+   ([GitHub](../../../reference/providers/github/babysit-prs/loop.md#per-pr-rescan-reads)); arming
+   pattern, including the several-PR watch, per
+   [pull-request monitor.md](../../pull-request/reference/monitor.md) §3.0.1). When this PR is
+   not yet in the session's watch, re-arm that one watch over the new PR list
 4. Proceed to the §5.1.3 checklist
 
 A push channel arms for one PR at a time. Re-arm for each new PR in the loop.
@@ -241,13 +244,13 @@ maintenance is forbidden, safety.md and orchestration.md). Then:
   → `integrated`; if any file requires intent judgment, abort the merge → `conflict-aborted`.
   Never proceed to comment processing, parking, or the next PR with an integration in progress.
   Resolve per `/source-control:pull-request`'s base-merge step,
-  [Resolve a conflicted merge](../../pull-request/reference/ready-for-review.md#resolve-a-conflicted-merge)
+  [ready-for-review](../../pull-request/reference/ready-for-review.md), "Resolve a conflicted merge"
   (understand both sides' intent; compose, don't side-pick). A plugin version-bump collision
   (`.claude-plugin/plugin.json`, `CHANGELOG.md`) is mechanical, not intent judgment: run
   `<plugin-root>/scripts/resolve-version-bump-conflict.sh` first; exit 0 resolved and
   staged every such pair. For a plugin listed in the repository's `fragment-plugins.txt` list (under `scripts/`), take main's
   `plugin.json` and `CHANGELOG.md` and move the PR's entry into a changelog fragment, per
-  [Plugin version-bump collisions](../../pull-request/reference/ready-for-review.md#plugin-version-bump-collisions)
+  [ready-for-review](../../pull-request/reference/ready-for-review.md), "Plugin version-bump collisions"
 - **Complex conflicts** (>3 files, `INTEGRATION_STATUS=conflict-aborted`): abort the merge,
   post a PR comment: `"⚠️ Branch is behind $DEFAULT_BRANCH with integration conflicts ({N}
   files). Manual resolution is required before CI will trigger."`. If an interactive terminal,

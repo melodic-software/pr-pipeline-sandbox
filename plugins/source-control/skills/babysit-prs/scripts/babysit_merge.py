@@ -115,8 +115,7 @@ Contract enforced here (encoded as code, not convention):
   promotion evidence is read, the kill switch is the workflow's own check
   passed as `--lane-kill-switch proceed` (missing or any other value stops),
   the rung cap is the workflow's `--lane-rung-cap` (empty is no cap),
-  only merges the identity enqueued are judged after the fact, a person whose
-  newest comment says "do not merge" holds it until a later comment of theirs, and while
+  only merges the identity enqueued are judged after the fact, and while
   `merge.report-only` is true `--merge` runs as a check that writes nothing.
   A Dependabot pull request there is its own class (`babysit_dependabot`):
   tier `auto` (every update non-major), or tier `review` with the review
@@ -192,6 +191,7 @@ from babysit_gh import (
     gh_json_graphql,
     collect_lane_runs,
     collect_main_review_counts,
+    collect_main_review_pending,
     main_review_critical,
     main_review_stop,
     collect_main_reviews,
@@ -237,18 +237,9 @@ from babysit_util import (
     split_owner,
 )
 
-HUMAN_MERGE_VETO_RE = re.compile(
-    r"\bdo(?:n['’]?t| not)[\s-]*merge\b"
-    r"|\bdo-not(?!-merge\b)[\s-]*merge\b"
-    r"|(?<!the )(?<!the `)\bdo-not-merge\b"
-    r"|(?<=the )do-not-merge\b(?!\s*labels?\b)"
-    r"|(?<=the `)do-not-merge\b(?!`\s*labels?\b)",
-    re.I,
-)
-
-BODY_MERGE_HOLD_RE = merge_policy.BODY_MERGE_HOLD_RE
 MERGE_HOLD_LABELS = merge_policy.MERGE_HOLD_LABELS
 HUMAN_GATED_SECTION = "human-gated-label"
+HOLD_LABELS_SECTION = "merge-hold-labels"
 
 
 def human_gated_label(repo: str) -> str:
@@ -266,13 +257,33 @@ def human_gated_label(repo: str) -> str:
     return label
 
 
-def merge_hold_label(labels: Iterable[Any], *, human_gated: str | None) -> str | None:
-    """The first hold label among `labels`, matched case-insensitively. An
-    autonomous merge passes the resolved `human_gated` label, which holds it
-    too: autonomous sessions must not resolve what carries it. An attended
-    merge, the person that label asks for, passes None."""
+def hold_labels(repo: str) -> tuple[str, ...]:
+    """The merge-hold labels for `repo`: `MERGE_HOLD_LABELS` and the tracker
+    binding's `config.merge_hold_labels` (`merge_policy.merge_hold_labels`).
+    Shared across a run's gate processes like `human_gated_label`; a failed
+    read other than a 404 raises `PostMergeReadError` and is never shared."""
+    cached = run_cache.get(HOLD_LABELS_SECTION, repo, run_cache.MAX_AGE)
+    if isinstance(cached, list):
+        return merge_policy.merge_hold_labels(cached)
+    owner, name = repo.split("/", 1)
+    labels = postmerge._merge_hold_labels(owner, name)
+    run_cache.put(HOLD_LABELS_SECTION, repo, list(labels))
+    return labels
+
+
+def merge_hold_label(
+    labels: Iterable[Any],
+    *,
+    human_gated: str | None,
+    holds: Iterable[str] = MERGE_HOLD_LABELS,
+) -> str | None:
+    """The first of `holds` (`hold_labels`) among `labels`, matched
+    case-insensitively. An autonomous merge passes the resolved `human_gated`
+    label, which holds it too: autonomous sessions must not resolve what
+    carries it. An attended merge, the person that label asks for, passes
+    None."""
     names = {str(name).casefold() for name in labels}
-    holds = (*MERGE_HOLD_LABELS, *((human_gated,) if human_gated else ()))
+    holds = (*holds, *((human_gated,) if human_gated else ()))
     return next((label for label in holds if label.casefold() in names), None)
 
 
@@ -398,13 +409,9 @@ def rerun_rate_limited_review(
         if completed is None:
             report["reason"] = "job completion time unreadable"
             return report
-        annotations = json_array(
-            gh_json(
-                [
-                    "api",
-                    f"repos/{repo}/check-runs/{job_id}/annotations?per_page=100",
-                ]
-            )
+        annotations = fetch_paginated_api(
+            f"repos/{repo}/check-runs/{job_id}/annotations?per_page=100",
+            f"job {job_id} annotations",
         )
     except (RuntimeError, ValueError, json.JSONDecodeError) as exc:
         report["reason"] = f"could not read the job: {type(exc).__name__}: {exc}"
@@ -592,14 +599,14 @@ class AutopilotMergeTierConfig:
 
     @property
     def automation_actor_config(self) -> FeedbackConfig:
-        """Classify every configured pipeline identity as a bot for the veto and
-        ratification scans.
+        """Classify every configured pipeline identity as a bot for the
+        blocking-comment and ratification scans.
 
         A lane or approver account GitHub misreports as a `User` (no `[bot]`
         suffix) passes the structural `is_bot` fallback in
         `find_distinct_bot_approval` but would otherwise read as a human here: a
         configured identity is *always* automation for these scans -- never a
-        human merge veto, never a maintainer ratifying its own decision-default
+        human blocking comment, never a maintainer ratifying its own decision-default
         marker (the #450 attribution-drift hazard the ratification design
         excludes).
         """
@@ -896,6 +903,14 @@ RATIFYING_ASSOCIATIONS = frozenset({"OWNER", "MEMBER"})
 RATIFICATION_SIGNAL_RE = re.compile(
     r"\b(?:ratif(?:y|ied)|approved?|confirmed?)\b", re.I
 )
+DECISION_REVOKE_RE = re.compile(
+    r"\bdo(?:n['’]?t| not)[\s-]*merge\b"
+    r"|\bdo-not(?!-merge\b)[\s-]*merge\b"
+    r"|(?<!the )(?<!the `)\bdo-not-merge\b"
+    r"|(?<=the )do-not-merge\b(?!\s*labels?\b)"
+    r"|(?<=the `)do-not-merge\b(?!`\s*labels?\b)",
+    re.I,
+)
 
 
 def _decision_default_ratified(
@@ -911,7 +926,7 @@ def _decision_default_ratified(
     approved", "do not merge") re-holds the PR for the human list. A comment is
     decisive when it carries either an explicit ratification signal
     (`RATIFICATION_SIGNAL_RE`) or an explicit revocation signal reusing the shared
-    veto vocabulary (`NON_APPROVAL_RE`, or `HUMAN_MERGE_VETO_RE`). Revocation is
+    veto vocabulary (`NON_APPROVAL_RE`, or `DECISION_REVOKE_RE`). Revocation is
     tested first, so a comment mixing both reads as a revoke (fail closed). An
     unrelated later comment ("thanks", a status question) is non-decisive and
     leaves any prior decisive signal standing.
@@ -936,7 +951,7 @@ def _decision_default_ratified(
         if association not in RATIFYING_ASSOCIATIONS:
             continue
         body = str(comment.get("body") or "")
-        if NON_APPROVAL_RE.search(body) or HUMAN_MERGE_VETO_RE.search(body):
+        if NON_APPROVAL_RE.search(body) or DECISION_REVOKE_RE.search(body):
             latest_revoke = max(latest_revoke, created_at)
         elif RATIFICATION_SIGNAL_RE.search(body):
             latest_ratify = max(latest_ratify, created_at)
@@ -1019,7 +1034,7 @@ def _human_comments(
     reviews: list[dict[str, Any]],
     review_comments: list[dict[str, Any]] | None,
     actor_config: FeedbackConfig,
-) -> list[tuple[str, str, str, str]]:
+) -> list[tuple[str, str]]:
     corpus: list[dict[str, Any]] = list(fetch_issue_comments(repo, number))
     corpus.extend(reviews)
     if review_comments is None:
@@ -1039,15 +1054,7 @@ def _human_comments(
             continue
         login = item.get("author")
         login = login.get("login") if is_json_object(login) else login
-        at = item.get("submittedAt") or item.get("createdAt") or ""
-        found.append(
-            (
-                str(login or "unknown"),
-                str(at),
-                str(item.get("body") or ""),
-                str(item.get("authorAssociation") or "").upper(),
-            )
-        )
+        found.append((str(login or "unknown"), str(item.get("body") or "")))
     return found
 
 
@@ -1060,60 +1067,19 @@ def human_blocking_logins(
 ) -> list[str]:
     """The logins of the people with any blocking comment, sorted (the tier).
 
-    A human "do not merge"/blocking comment that is not a formal
-    CHANGES_REQUESTED and not an unresolved inline thread (both gated by the
-    base gate) still halts the tier: the shared blocking-text and severity
-    predicates and `HUMAN_MERGE_VETO_RE` run over every human comment.
+    A human blocking comment that is not a formal CHANGES_REQUESTED and not an
+    unresolved inline thread (both gated by the base gate) still halts the
+    tier: the shared blocking-text and severity predicates run over every
+    human comment.
     """
     return sorted(
         {
             login
-            for login, _, body, _ in _human_comments(
+            for login, body in _human_comments(
                 repo, number, reviews, review_comments, actor_config
             )
-            if has_blocking_text(body)
-            or has_blocking_severity(body)
-            or HUMAN_MERGE_VETO_RE.search(body)
+            if has_blocking_text(body) or has_blocking_severity(body)
         }
-    )
-
-
-def vetoing_logins(items: Iterable[tuple[str, str, str]]) -> list[str]:
-    """The logins, sorted, whose newest (login, time, body) item with text
-    says "do not merge"."""
-    newest: dict[str, tuple[str, str]] = {}
-    for login, at, body in items:
-        if body.strip() and (login not in newest or at >= newest[login][0]):
-            newest[login] = (at, body)
-    return sorted(
-        login for login, (_, body) in newest.items() if HUMAN_MERGE_VETO_RE.search(body)
-    )
-
-
-def human_veto_logins(
-    repo: str,
-    number: int,
-    reviews: list[dict[str, Any]],
-    review_comments: list[dict[str, Any]] | None,
-    actor_config: FeedbackConfig,
-) -> list[str]:
-    """The people whose newest comment on the pull request says "do not
-    merge" (`HUMAN_MERGE_VETO_RE` only), sorted (the pr-merge lane).
-
-    Each person's newest comment, review or inline comment with text decides,
-    so the same person lifts their hold with any later comment that does not
-    say it, such as "go ahead", or by editing the veto away. An item with no
-    text never lifts it: GitHub records an inline-only review, and an Approve
-    with no text, as a review summary with an empty body. Only an OWNER,
-    MEMBER or COLLABORATOR counts: on a public repository anyone else's
-    comment holds nothing.
-    """
-    return vetoing_logins(
-        (login, at, body)
-        for login, at, body, association in _human_comments(
-            repo, number, reviews, review_comments, actor_config
-        )
-        if association in merge_policy.BLOCKER_ASSOCIATIONS
     )
 
 
@@ -1664,11 +1630,6 @@ def evaluate(
         blockers.append(merge_policy.not_open_refusal(pr.get("state")))
     if pr.get("isDraft"):
         blockers.append("PR is a draft -- mark ready first")
-    if BODY_MERGE_HOLD_RE.search(str(pr.get("body") or "")):
-        blockers.append(
-            "PR body holds the merge (do not merge, or a Hold: line) -- a human "
-            "hold, report it and leave it"
-        )
     autonomous = unattended is not None or tier is not None
     try:
         human_gated = human_gated_label(repo) if autonomous else None
@@ -1678,7 +1639,15 @@ def evaluate(
             f"the human-gated role label is unreadable ({exc}) -- an autonomous "
             "merge cannot tell which label holds it"
         )
-    if held_by := merge_hold_label(labels, human_gated=human_gated):
+    try:
+        holds = hold_labels(repo)
+    except postmerge.PostMergeReadError as exc:
+        holds = MERGE_HOLD_LABELS
+        blockers.append(
+            f"the tracker binding's merge_hold_labels are unreadable ({exc}) -- "
+            "the merge cannot tell which labels hold it"
+        )
+    if held_by := merge_hold_label(labels, human_gated=human_gated, holds=holds):
         blockers.append(
             f"PR carries the {held_by!r} label -- a human hold, report it and leave it"
         )
@@ -1818,31 +1787,6 @@ def evaluate(
             review_comments,
         )
         blockers.extend(tier_blockers)
-
-    if (
-        tier is None
-        and unattended is not None
-        and (unattended.inputs or {}).get("authority") == merge_policy.PR_MERGE
-    ):
-        if reviews is None:
-            reviews = fetch_pull_request_reviews(repo, number)
-        identity = unattended.agent_identity
-        vetoes = human_veto_logins(
-            repo,
-            number,
-            reviews,
-            review_comments,
-            FeedbackConfig(
-                extra_bot_logins=frozenset({identity}) if identity else frozenset()
-            ),
-        )
-        if vetoes:
-            blockers.append(
-                "human merge veto from "
-                + ", ".join(vetoes)
-                + " -- their newest comment says do not merge; a later comment "
-                "from them lifts it"
-            )
 
     if (
         not blockers
@@ -3167,6 +3111,13 @@ def _main_reviews(
             )
             for lane in checks
         },
+        **collect_main_review_pending(
+            repo,
+            head_sha,
+            review_evidence.MAIN_REVIEW_WORKFLOW,
+            review_evidence.REQUIRE_CHECKS_WORKFLOW,
+            read_env,
+        ),
     }
 
 
@@ -3418,18 +3369,21 @@ def score_unattended(
         details["risk"] = {"score": None, "reason": "not-scored:dependabot"}
         return replace(policy, details=details)
     config = inputs["config"]
+    exempt = (
+        None if config is None else verify_evidence.verdict_exemption(repo, pr, config)
+    )
+    if exempt is not None:
+        details["verify"] = {"detail": exempt.detail}
+        if exempt.kind == verify_evidence.SYNCED_COPY:
+            details["risk"] = {"score": None, "reason": "not-scored:synced-copy"}
+            return replace(policy, details=details)
     reader: verify_evidence.Reader | None = None
     if (
-        inputs.get("authority") == merge_policy.PR_MERGE
+        exempt is None
+        and inputs.get("authority") == merge_policy.PR_MERGE
         and config.require_verifier_verdict
     ):
-        reader = verify_evidence.Reader(
-            repo,
-            str(inputs["branch"]),
-            max_fails=config.max_verify_fails,
-            agent_identity=config.agent_identity,
-            baseline_file=config.baseline_file,
-        )
+        reader = verify_evidence.configured_reader(repo, str(inputs["branch"]), config)
         verdict = reader.evidence(number, str(details["headSha"]), pr, provisional=True)
         details["verify"] = verdict.report()
         inputs["verify_reader"] = reader
@@ -3487,12 +3441,7 @@ def score_unattended(
     )
     files = merge_policy.with_contents(repo, pr, files)
     lane_switches = (
-        {
-            "high_floor": config.high_path_floor,
-            "path_holds": config.path_holds,
-            "max_changed_files": config.max_changed_files,
-            "lines_optional": True,
-        }
+        {"max_changed_files": config.max_changed_files, "lines_optional": True}
         if inputs.get("authority") == merge_policy.PR_MERGE
         else {}
     )
@@ -3510,6 +3459,8 @@ def score_unattended(
         pulumi_dirs=merge_policy.pulumi_dirs_at(repo, pr),
         base_sha=json_object(pr.get("base")).get("sha"),
         floor_rows=config.floor_paths,
+        high_floor=config.high_path_floor,
+        path_holds=config.path_holds,
         **lane_switches,
     )
     risk = diff_risk.score(risk_input)
@@ -3603,15 +3554,21 @@ def assess_unattended(
         )
 
     human_gated = None
+    holds: tuple[str, ...] | None = None
     if authority == merge_policy.PR_MERGE:
         try:
             human_gated = human_gated_label(repo)
+        except postmerge.PostMergeReadError:
+            pass
+        try:
+            holds = hold_labels(repo)
         except postmerge.PostMergeReadError:
             pass
     policy = merge_policy.assess(
         repo,
         number,
         human_gated=human_gated,
+        hold_labels=holds,
         self_logins=self_logins,
         post_merge=post_merge,
         promotion=promotion,
@@ -3864,8 +3821,9 @@ def close_capped(
     label hold it open, and the issue's hold labels
     (`merge_policy.issue_hold_labels`) or Work status
     (`config.issue_status`) keep it so. Any hold the gate reads on
-    a queued entry (`merge_policy.entry_hold`: a hold label, a body hold, a
-    member's veto; an unreadable one holds) keeps it open first,
+    a queued entry (`merge_policy.entry_hold`: a hold label, or off the
+    pr-merge lane a member's blocking comment; an unreadable one holds) keeps
+    it open first,
     as enable-auto-merge.mjs decide() does. An unreadable human-gated label
     raises `PostMergeReadError`: a default could miss the mapped one."""
     if hold := merge_policy.entry_hold(
@@ -3888,11 +3846,8 @@ def close_capped(
         role=merge_policy.ADMISSION_ROLE,
         default=verify_evidence.AGENT_READY,
     )
-    reader = verify_evidence.Reader(
-        repo,
-        branch,
-        max_fails=config.max_verify_fails,
-        agent_identity=identity,
+    reader = verify_evidence.configured_reader(
+        repo, branch, config, agent_identity=identity
     )
     return verify_evidence.capped_close(
         reader,
@@ -4179,12 +4134,12 @@ def _diagnostic_lines(message: str) -> list[str]:
     return [line for line in lines if line] or [message]
 
 
-def _annotation_lines(repo: str, check_run: Any) -> list[str] | None:
-    annotations = json_array(
-        _verdict_read(f"repos/{repo}/check-runs/{check_run}/annotations?per_page=100")
+def _annotation_lines(repo: str, check_run: Any) -> list[str]:
+    annotations = fetch_paginated_api(
+        f"repos/{repo}/check-runs/{check_run}/annotations?per_page=100",
+        f"check run {check_run} annotations",
+        env_overrides=_verdict_read_env(),
     )
-    if len(annotations) >= 100:
-        return None
     return [
         line
         for a in map(json_object, annotations)
@@ -4228,7 +4183,8 @@ def _attempt_jobs(repo: str, run: dict[str, Any]) -> list[dict[str, Any]] | None
 
 def _entry_jobs(repo: str, run: dict[str, Any]) -> list[dict[str, Any]] | None:
     """Each failed job of a failed merge_group run attempt, with its failure
-    lines (`_failure_line`; None when a full page may hide more), or None
+    lines (`_failure_line`, read from every annotation page; None only in an
+    older run-cache entry), or None
     when the jobs cannot be listed whole. The gate's alias mirrors the gate,
     so its lines are not read. A completed attempt cannot change, so its
     answer is kept for the run."""
@@ -4252,9 +4208,7 @@ def _entry_jobs(repo: str, run: dict[str, Any]) -> list[dict[str, Any]] | None:
             found.append(
                 {
                     "name": name,
-                    "lines": None
-                    if lines is None
-                    else [_failure_line(line, gate) for line in lines],
+                    "lines": [_failure_line(line, gate) for line in lines],
                 }
             )
     if run.get("status") == "completed":
@@ -4335,7 +4289,7 @@ def _red_on_main(
             and j.get("conclusion") not in PASSING_JOB_CONCLUSIONS
         ):
             lines = _annotation_lines(repo, j.get("id"))
-            if wanted and lines is not None and wanted <= set(lines):
+            if wanted and wanted <= set(lines):
                 return True
     return False
 
@@ -4576,13 +4530,7 @@ def unattended_writes(
         else:
             queued, _ = postmerge.identity_queue(repo, branch, identity)
             verifier = inputs.get("verify_reader") or (
-                verify_evidence.Reader(
-                    repo,
-                    branch,
-                    max_fails=config.max_verify_fails,
-                    agent_identity=config.agent_identity,
-                    baseline_file=config.baseline_file,
-                )
+                verify_evidence.configured_reader(repo, branch, config)
                 if inputs.get("authority") == merge_policy.PR_MERGE
                 and config is not None
                 and config.require_verifier_verdict
@@ -4683,7 +4631,9 @@ def unattended_writes(
             if report["wholeReview"] == {"toggle": True}:
                 node_id = str(json_object(inputs.get("pr")).get("node_id") or "")
                 report["wholeReview"] = whole_review.toggle(
-                    node_id, human_gated=human_gated_label(repo)
+                    node_id,
+                    human_gated=human_gated_label(repo),
+                    holds=hold_labels(repo),
                 )
         except (RuntimeError, ValueError, json.JSONDecodeError) as exc:
             report["errors"].append(f"reasons comment: {exc}")

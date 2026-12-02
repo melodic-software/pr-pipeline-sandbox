@@ -1,7 +1,7 @@
 import { runAsScript } from "../lib/run-main.mjs";
 import { loadTrustedList, trustedListPath } from "../lib/trusted-actors.mjs";
-import { baseHumanGatedLabel, createGitHubApi, loadBaseLimits, loadBaseRefineActivities, loadBaseTidyCutoffs, wrapRunIds } from "./dispatch.mjs";
-import { RUN_ID } from "./dispatch-record.mjs";
+import { baseHumanGatedLabel, createGitHubApi, loadBaseDocsPlan, loadBaseLimits, loadBaseRefineActivities, loadBaseTidyCutoffs, wrapRunIds } from "./dispatch.mjs";
+import { sendDispatch } from "./dispatch-record.mjs";
 import { DEFAULTS, dispatchDocsFixes } from "./fix-docs-dispatch.mjs";
 import { budgetedFetch } from "./request-budget.mjs";
 
@@ -18,6 +18,7 @@ export async function main(
     loadLimits = loadBaseLimits,
     loadTidyCutoffs = loadBaseTidyCutoffs,
     loadActivities = loadBaseRefineActivities,
+    loadDocsPlan = loadBaseDocsPlan,
     readGateLabel = baseHumanGatedLabel,
     readHumans = () => loadTrustedList(trustedListPath(env)).humans,
   } = {},
@@ -57,6 +58,7 @@ export async function main(
   try {
     const limits = await loadLimits(env);
     const tidyCutoffs = await loadTidyCutoffs(env);
+    const plansDocsFix = await loadDocsPlan(env, log);
     const activities = [...new Set(await loadActivities(env))];
     const unknown = activities.filter((activity) => !REFINE_ACTIVITIES.includes(activity));
     if (unknown.length > 0) {
@@ -78,6 +80,7 @@ export async function main(
         maxDispatch: limits["fix-docs-per-run"] ?? 2,
         maxRunsPerHead: limits["limit-stops-per-head"] ?? DEFAULTS.maxRunsPerHead,
         tidyCutoffs,
+        plansDocsFix,
         gateLabel,
         appSenderId,
       });
@@ -90,21 +93,16 @@ export async function main(
       log(`skip ${activities.join(", ")} #${number}: the lanes App sent this event, and its push of a patch would start the activity again`);
     }
     for (const activity of fromHuman ? activities : []) {
-      try {
-        const { workflowRunId } = await client.dispatchWorkflow({
-          workflow: DEFAULTS.workflow,
-          ref: `refs/heads/${DEFAULTS.base}`,
-          inputs: { "pr-number": String(number), activity, "dispatcher-run-id": String(env.GITHUB_RUN_ID) },
-        });
-        if (!RUN_ID.test(String(workflowRunId))) {
-          failed += 1;
-          log(`::error::#${number}: ${activity} dispatch returned no valid workflow_run_id`);
-          continue;
-        }
-        log(`dispatched ${activity} #${number} workflow_run_id=${workflowRunId}`);
-      } catch (error) {
+      const id = await sendDispatch(client, log, {
+        workflow: DEFAULTS.workflow,
+        base: DEFAULTS.base,
+        node: { number },
+        label: `${activity} `,
+        errorLabel: `${activity} `,
+        inputs: { "pr-number": String(number), activity, "dispatcher-run-id": String(env.GITHUB_RUN_ID) },
+      });
+      if (id === null) {
         failed += 1;
-        log(`::error::#${number}: ${activity} dispatch failed: ${error.message}`);
       }
     }
     return failed === 0 ? 0 : 1;

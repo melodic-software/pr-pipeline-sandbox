@@ -8,9 +8,6 @@ import { pathToFileURL } from "node:url";
 const isSha = (value) => /^[0-9a-f]{40}$/.test(String(value));
 const isRepo = (value) => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(value));
 
-export const BODY_HOLD = /\bdo(?:n['’]?t| not)\s+merge\b|(?:^|\r)[^\S\r\n]*hold:/im;
-export const HUMAN_VETO =
-  /\bdo(?:n['’]?t| not)[\s-]*merge\b|\bdo-not(?!-merge\b)[\s-]*merge\b|(?<!the )(?<!the `)\bdo-not-merge\b|(?<=the )do-not-merge\b(?!\s*labels?\b)|(?<=the `)do-not-merge\b(?!`\s*labels?\b)/i;
 export const LANES_APP_LOGIN = "melodic-automation-lanes[bot]";
 export const baselineOnly = (author, files, appId, baselineFile) =>
   typeof baselineFile === "string" &&
@@ -22,7 +19,24 @@ export const baselineOnly = (author, files, appId, baselineFile) =>
   Array.isArray(files) &&
   files.length === 1 &&
   files[0] === baselineFile;
-export const DEPENDENCY_MANAGERS = Object.freeze(["dependabot", "dependabot-preview", "renovate", "renovate-bot"]);
+/**
+ * A pull request `merge.synced-copy` exempts: a Bot `apps` lists, from its
+ * `branch` in this repository. Check Plugins' managed-files guard runs its
+ * sync mode on such a pull request and fails it unless every file is what the
+ * standards sync manifest writes, so its content was reviewed at the source.
+ */
+export const syncedCopy = (pull, config) =>
+  pull?.user?.type === "Bot" &&
+  Array.isArray(config?.apps) &&
+  config.apps.includes(pull.user.id) &&
+  typeof config.branch === "string" &&
+  config.branch !== "" &&
+  pull.head?.ref === config.branch &&
+  typeof pull.head?.repo?.full_name === "string" &&
+  pull.head.repo.full_name === pull.base?.repo?.full_name;
+export const syncedCopyNote = (branch) =>
+  `a merge.synced-copy App's pull request from ${branch}, whose files the managed-files guard holds to the standards sync manifest, merges with no pr-verify verdict or merge-risk hold`;
+export const DEPENDENCY_MANAGERS =Object.freeze(["dependabot", "dependabot-preview", "renovate", "renovate-bot"]);
 export const isDependencyManager = (user) =>
   user?.type === "Bot" &&
   DEPENDENCY_MANAGERS.includes(String(user.login ?? "").toLowerCase().replace(/^app\//, "").replace(/\[bot\]$/, ""));
@@ -37,10 +51,43 @@ export function authorSkip(user, verifyAuthors, laneIdentity, ownerIds) {
   if (verifyAuthors === "lane-or-owner" && !lane() && !owner()) return "author-not-lane-or-owner";
   return null;
 }
+const JUDGED_AUTHOR_HOLDS = Object.freeze(["verify:fail", "verify:earlier-fail", "verify:repeated-fail"]);
+export const judgedAuthorHolds = (refusal) => JUDGED_AUTHOR_HOLDS.includes(refusal);
 export const baselineNote = (baselineFile) =>
   `the lanes App's pull request changes only ${baselineFile} (merge.baseline-file), which merges with no linked issue or pr-verify verdict`;
-export const LANE_HOLD = /(?:^|[\r\n])Hold: a human merges this[^\S\r\n]*(?:[\r\n]|$)/;
-export const bodyHolds = (body, byPerson) => LANE_HOLD.test(String(body ?? "")) || (byPerson && BODY_HOLD.test(String(body ?? "")));
+/**
+ * ci-status's hold for a pr-verify pass: its step name and its one error line
+ * for the head's `pr-verify` state ("" when it has none). ci-status writes the
+ * line from the hold config's copy of this module, the default branch's, which
+ * pr-verify's resolver (resolve-pr.mjs heldOnly) reads it with.
+ */
+export const VERIFY_HOLD_STEP = "Require a pr-verify pass on this head";
+export const VERIFY_STATES = Object.freeze(["error", "failure", "pending"]);
+export const verifyMissingLine = (number, head) =>
+  `#${number}: pr-verify has no verdict on ${head} yet; pr-verify judges this head when this run ends, and its verdict re-runs ci-status.`;
+export const verifyNotPassedLine = (number, head, state) =>
+  `#${number}: pr-verify's status on ${head} is ${state}; a pass at a new head, a re-judgment after a trusted person edits the body, or an approving review of this head by a person on the trusted-actor list lifts it, and ci-status re-runs then.`;
+/**
+ * Pull request `number`'s `pr-verify` state in a head's combined commit status:
+ * the latest `pr-verify` status's state when its description starts
+ * `#<number>: `, as pr-verify's writers start it, else "". A commit status
+ * belongs to the commit, so another pull request's status at the same head is
+ * none for this one, and so is a status no verdict wrote. Throws on a list cut short.
+ */
+export function verifyState(combined, number) {
+  const statuses = combined?.statuses;
+  if (!Array.isArray(statuses) || !Number.isSafeInteger(combined.total_count) || combined.total_count > statuses.length) {
+    throw new Error("the combined status did not come back whole");
+  }
+  const status = statuses.find((entry) => entry?.context === "pr-verify");
+  return String(status?.description ?? "").startsWith(`#${number}: `) ? String(status.state) : "";
+}
+/** ci-status's hold line for pull request `number` at `head` from the head's combined status, or null once its pr-verify state is success. */
+export function verifyHold(combined, number, head) {
+  const state = verifyState(combined, number);
+  if (state === "success") return null;
+  return state === "" ? verifyMissingLine(number, head) : verifyNotPassedLine(number, head, state);
+}
 
 const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
@@ -106,22 +153,6 @@ export function linkHold(record, body, closing, repo) {
   }
   return null;
 }
-export const MEMBERS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
-
-export const BODY_WRITERS_QUERY = `query($owner: String!, $name: String!, $number: Int!) {
-  repository(owner: $owner, name: $name) {
-    pullRequest(number: $number) { author { __typename } userContentEdits(first: 100) { totalCount nodes { editor { __typename } } } }
-  }
-}`;
-
-export function personWrote(pull) {
-  const edits = pull?.userContentEdits;
-  if (!pull?.author || !Array.isArray(edits?.nodes) || !(edits.totalCount <= edits.nodes.length)) {
-    return true;
-  }
-  return [pull.author, ...edits.nodes.map((edit) => edit?.editor)].some((who) => who?.__typename !== "Bot");
-}
-
 export const COST_PATHS = Object.freeze([
   // BEGIN hold-floor COST_PATHS: generated by scripts/sync-hold-floor.py
   "**/Pulumi.yaml",
@@ -143,22 +174,6 @@ export const COST_PATHS = Object.freeze([
   // END hold-floor COST_PATHS
 ]);
 
-export function vetoers(items) {
-  const newest = new Map();
-  for (const { login, isUser, association, at, body } of items) {
-    if (!isUser || !MEMBERS.has(String(association).toUpperCase()) || !String(body ?? "").trim()) {
-      continue;
-    }
-    if (!newest.has(login) || at >= newest.get(login).at) {
-      newest.set(login, { at, body: String(body) });
-    }
-  }
-  return [...newest]
-    .filter(([, { body }]) => HUMAN_VETO.test(body))
-    .map(([login]) => login)
-    .sort();
-}
-
 export const fromRest = (row) => ({
   id: row?.id,
   login: String(row?.user?.login ?? ""),
@@ -177,6 +192,8 @@ export const UNPIN_RE = /^<!-- babysit-merge-unpin sha=([0-9a-f]{40}) -->$/;
 
 const APPROVAL_LIFTS = "an approving review of this head by a person on the trusted-actor list lifts it";
 const APPROVAL_CARRIES = `${APPROVAL_LIFTS}, and the approval carries over later merges that bring only the base's changes; then re-run ci-status`;
+
+const pinOffNote = (number, held) => `#${number}: pin holds are off (merge.pin-hold), so nothing holds it for this: ${escape(held)}.`;
 
 export function pinHold(items, head, { unpins = false } = {}) {
   const pin = newestPin(items, unpins);
@@ -262,6 +279,8 @@ export const HOLD_PATH_CLASSES = Object.freeze([
   [".github/actions/resolve-config/**", "trust"],
   [".github/actions/check-kill-switch/**", "trust"],
   [".github/actions/request-lane-token/**", "trust"],
+  [".github/actions/setup-maintenance-write/**", "trust"],
+  [".github/actions/setup-maintenance-scan/**", "trust"],
   [".github/source-control-settings.json", "trust"],
   [".github/verify-legacy-fails.json", "trust"],
   [".github/actions/log-api-budget/rate-guard.mjs", "gate"],
@@ -269,9 +288,11 @@ export const HOLD_PATH_CLASSES = Object.freeze([
   [".github/actions/log-api-budget/rate-limits.json", "gate"],
   [".github/scripts/pr-merge/merge-holds.mjs", "trust"],
   [".github/scripts/pr-merge/enable-auto-merge.mjs", "trust"],
+  [".github/scripts/pr-merge/dequeue-failed.mjs", "trust"],
   [".github/scripts/lib/lane-vocabulary.mjs", "trust"],
   [".github/scripts/pr-merge/superseded.mjs", "trust"],
   [".github/scripts/pr-merge/clear-escalations.mjs", "trust"],
+  [".github/scripts/pr-merge/verifier.mjs", "trust"],
   [".github/scripts/pr-merge/release-eval-hold.mjs", "trust"],
   [".github/scripts/pr-merge/carry-run-cache.mjs", "gate"],
   [".github/scripts/pr-merge/gate-check.mjs", "trust"],
@@ -280,11 +301,13 @@ export const HOLD_PATH_CLASSES = Object.freeze([
   [".github/scripts/pr-merge/last-report.mjs", "gate"],
   [".github/scripts/pr-merge/rate-stop.bash", "gate"],
   [".github/scripts/pr-merge/retry-call.bash", "gate"],
+  [".github/scripts/pr-merge/wake-pr-merge.bash", "gate"],
   [".github/scripts/pr-merge/refire-refused.mjs", "gate"],
   [".github/scripts/pr-merge/rotation.mjs", "gate"],
   [".github/scripts/pr-merge/sweep-summary.mjs", "gate"],
   [".github/scripts/pr-merge/who.mjs", "gate"],
   [".github/scripts/pr-merge/post-unarmed-status.mjs", "gate"],
+  [".github/scripts/pr-merge/cancel-orphaned-runs.mjs", "gate"],
   [".github/scripts/pr-merge/verify-answers.mjs", "gate"],
   [".github/scripts/lib/run-title.mjs", "gate"],
   [".github/scripts/lib/lane-branch.mjs", "gate"],
@@ -330,7 +353,15 @@ export const HOLD_PATH_CLASSES = Object.freeze([
   [".github/scripts/maintenance-scan-architecture/lane.mjs", "enforcement"],
   [".github/scripts/maintenance-scan-architecture/prepare-working-tree.sh", "enforcement"],
   [".github/scripts/maintenance-scan-architecture/prompt.md", "enforcement"],
+  [".github/scripts/work-prototype-issue/gate.mjs", "enforcement"],
+  [".github/scripts/work-prototype-issue/lane.mjs", "enforcement"],
+  [".github/scripts/work-prototype-issue/model-tools.json", "enforcement"],
+  [".github/scripts/work-prototype-issue/prepare-working-tree.sh", "enforcement"],
+  [".github/scripts/work-prototype-issue/prompt.md", "enforcement"],
+  [".github/scripts/work-prototype-issue/prototype.schema.json", "enforcement"],
+  [".github/scripts/work-prototype-issue/publish.mjs", "enforcement"],
   ["plugins/improvement/lib/state-key.sh", "enforcement"],
+  ["plugins/improvement/scripts/filing-plan.mjs", "enforcement"],
   ["plugins/architecture/lib/resolve-convention-home.sh", "enforcement"],
   ["plugins/architecture/lib/read-verification.sh", "enforcement"],
   ["plugins/architecture/lib/default-branch-file.sh", "enforcement"],
@@ -379,35 +410,50 @@ export const HOLD_PATH_CLASSES = Object.freeze([
   [".github/scripts/pr-unblock/declare-test-scope.mjs", "gate"],
   ["plugins/source-control/skills/babysit-prs/scripts/babysit_verify_evidence.py", "gate"],
   [".github/workflows/intake-reenter.yml", "gate"],
+  [".github/workflows/intake-triage-refine-leg.yml", "gate"],
   [".github/workflows/intake-triage.yml", "gate"],
   [".github/workflows/maintenance-audit-lane-runs.yml", "gate"],
   [".github/workflows/maintenance-measure-skill-edit-pass.yml", "gate"],
   [".github/workflows/maintenance-measure-skill-edit.yml", "gate"],
   [".github/workflows/maintenance-reconcile-lost-runs.yml", "gate"],
+  [".github/workflows/maintenance-scan-architecture-find-leg.yml", "gate"],
   [".github/workflows/maintenance-scan-architecture-find.yml", "gate"],
   [".github/workflows/maintenance-scan-architecture.yml", "gate"],
   [".github/workflows/maintenance-tidy-code-upkeep.yml", "gate"],
   [".github/workflows/post-merge-file-demotion-issues.yml", "gate"],
+  [".github/workflows/post-merge-test-mutation-leg.yml", "gate"],
   [".github/workflows/post-merge-test-mutation.yml", "gate"],
   [".github/workflows/pr-dispatch-feedback.yml", "gate"],
   [".github/workflows/pr-merge.yml", "gate"],
+  [".github/workflows/pr-rate-merge-risk-leg.yml", "gate"],
   [".github/workflows/pr-rate-merge-risk.yml", "gate"],
   [".github/workflows/pr-refine.yml", "gate"],
   [".github/workflows/pr-require-checks.yml", "gate"],
   [".github/workflows/pr-review-approved.yml", "gate"],
   [".github/workflows/pr-review-comment-relay.yml", "gate"],
   [".github/workflows/pr-review-hosted.yml", "gate"],
+  [".github/workflows/pr-review-main-leg.yml", "gate"],
   [".github/workflows/pr-review-main.yml", "gate"],
   [".github/workflows/pr-review-security-hosted.yml", "gate"],
   [".github/workflows/pr-run-activity-read.yml", "gate"],
   [".github/workflows/pr-run-activity-write.yml", "gate"],
+  [".github/workflows/pr-run-plugin-evals-leg.yml", "gate"],
   [".github/workflows/pr-run-plugin-evals.yml", "gate"],
+  [".github/workflows/pr-unblock-address-feedback.yml", "gate"],
   [".github/workflows/pr-unblock-dispatch.yml", "gate"],
+  [".github/workflows/pr-unblock-fix-ci.yml", "gate"],
+  [".github/workflows/pr-unblock-fix-test-scope.yml", "gate"],
+  [".github/workflows/pr-unblock-handoff.yml", "gate"],
+  [".github/workflows/pr-unblock-resolve-conflicts.yml", "gate"],
+  [".github/workflows/pr-unblock-review-dependency.yml", "gate"],
+  [".github/workflows/pr-unblock-sync-shared-copies.yml", "gate"],
   [".github/workflows/pr-unblock.yml", "gate"],
   [".github/workflows/pr-verify.yml", "gate"],
   [".github/workflows/release-generate-dependabot-changelog-fragments.yml", "gate"],
   [".github/workflows/release-publish-plugins.yml", "gate"],
   [".github/workflows/upstream-apply-changelog.yml", "gate"],
+  [".github/workflows/work-prototype-issue-build.yml", "gate"],
+  [".github/workflows/work-prototype-issue.yml", "gate"],
   [".github/workflows/work-resolve-issue.yml", "gate"],
   [".github/workflows/work-unblock.yml", "gate"],
   // END hold-floor HOLD_PATH_CLASSES
@@ -417,17 +463,67 @@ export const REVIEW_FLOOR = Object.freeze(HOLD_PATH_CLASSES.filter(([, kind]) =>
 
 export const pathHold = (files, holdPaths, on = true) => pathHoldKind(files, holdPaths, on)?.reason ?? null;
 
-export const pathHoldsOf = (value) => ![undefined, null, false, "false"].includes(value);
+/**
+ * Every pr-pipeline.yaml merge.* hold switch, with the value it takes when it
+ * is absent, unreadable or neither true nor false. babysit_merge_policy.py and
+ * merge-readiness.sh mirror this; hold-switches.test.mjs holds them to it.
+ */
+export const HOLD_SWITCHES = Object.freeze({
+  "merge.untrusted-removal-bot-hold": true,
+  "merge.pin-hold": false,
+  "merge.verify-approval-lift": false,
+  "merge.diff-check.path-holds": false,
+  "merge.diff-check.high-path-floor": false,
+  "merge.lane-source-hold": true,
+  "merge.escalation-freeze-on-comment": false,
+  "merge.escalation-trusted-push": false,
+  "merge.vouch-provenance-hold": false,
+});
 
-export function readPathHolds(path) {
-  try {
-    return pathHoldsOf(JSON.parse(readFileSync(path, "utf8"))?.merge?.["diff-check"]?.["path-holds"]);
-  } catch {
+const YAML_TRUE = new Set(["true", "True", "TRUE"]);
+const YAML_FALSE = new Set(["false", "False", "FALSE"]);
+/**
+ * A hold switch is on only when it reads true and off only when it reads false,
+ * as a boolean or as YAML's core spellings in a string. Quoted or not, the
+ * babysit and merge-guard readers see the same unquoted text.
+ */
+export const switchOn = (value, fallback = false) => {
+  if (value === true || YAML_TRUE.has(value)) {
     return true;
+  }
+  return value === false || YAML_FALSE.has(value) ? false : fallback;
+};
+
+/** Each HOLD_SWITCHES key's decided boolean in a parsed pr-pipeline.yaml. */
+export const holdSwitches = (config) =>
+  Object.fromEntries(
+    Object.entries(HOLD_SWITCHES).map(([key, fallback]) => [
+      key,
+      switchOn(key.split(".").reduce((at, part) => (at !== null && typeof at === "object" ? at[part] : undefined), config), fallback),
+    ]),
+  );
+
+export function readHoldSwitches(path) {
+  try {
+    return holdSwitches(JSON.parse(readFileSync(path, "utf8")));
+  } catch {
+    return holdSwitches(undefined);
   }
 }
 
+export function switchesCli([configFile] = []) {
+  if (!configFile) {
+    console.error("usage: merge-holds.mjs switches <pr-pipeline-json-file>");
+    return 2;
+  }
+  console.log(JSON.stringify(readHoldSwitches(configFile)));
+  return 0;
+}
+
 export function pathHoldKind(files, holdPaths, on = true) {
+  if (on === false) {
+    return null;
+  }
   if (!Array.isArray(holdPaths)) {
     return { kind: "unread", reason: "the hold paths could not be read" };
   }
@@ -436,9 +532,6 @@ export function pathHoldKind(files, holdPaths, on = true) {
   }
   if (typeof posix.matchesGlob !== "function") {
     return { kind: "unread", reason: "this Node has no path.matchesGlob, so its hold paths cannot be checked" };
-  }
-  if (on === false) {
-    return null;
   }
   const globs = [...holdPaths, ...HOLD_PATH_FLOOR];
   const held = files.find((path) => globs.some((glob) => matchesHoldPath(path, glob)));
@@ -1112,7 +1205,7 @@ export function pathLifters(items, humans, head) {
     .sort();
 }
 
-export function holds(body, items, files, holdPaths, lifters = [], decision = null, byPerson = true, pathHolds = true, missing = []) {
+export function holds(files, holdPaths, lifters = [], decision = null, pathHolds = true, missing = []) {
   const reasons = [];
   const pathReason = pathHold(files, holdPaths, pathHolds);
   const readable = Array.isArray(files) && Array.isArray(holdPaths);
@@ -1124,13 +1217,6 @@ export function holds(body, items, files, holdPaths, lifters = [], decision = nu
     reasons.push(
       `${cost}; the owner's unedited comment opening '**Decision recorded.** Cost:' on this pull request, or on its linked issue naming this pull request, linked from the body and carrying the owner's words quoted verbatim, lifts it for the head it decided and a later head that only merges the base${missing.length ? `; the linked decision comment lacks ${missing.join(" and ")}` : ""}`,
     );
-  }
-  if (bodyHolds(body, byPerson)) {
-    reasons.push("its body holds it (a line opening with 'Hold:', or 'do not merge'); removing that text lifts it");
-  }
-  const vetoes = vetoers(items);
-  if (vetoes.length) {
-    reasons.push(`${vetoes.join(", ")} asked not to merge it; a later comment by the same person lifts it, then re-run ci-status`);
   }
   return reasons;
 }
@@ -1269,6 +1355,8 @@ export function humanGatedLabel(tracker) {
   return typeof label === "string" && label.trim() ? label.trim() : "needs-human";
 }
 
+export const DO_NOT_MERGE = "do-not-merge";
+
 export const OUTSIDE_ACTOR_LABEL = "security: outside-actor";
 
 export const UNTRUSTED_LABEL = "provenance: untrusted";
@@ -1276,19 +1364,42 @@ export const UNTRUSTED_LABELS = Object.freeze([UNTRUSTED_LABEL]);
 
 export const PR_VERIFY_FAILED_LABEL = "pr-verify-failed";
 
+// BEGIN merge-hold-labels MERGE_HOLD_LABELS: https://github.com/melodic-software/claude-code-plugins/blob/main/lib/merge-hold-labels.json
+export const MERGE_HOLD_LABELS = Object.freeze(["do-not-merge", "pr-verify-failed", "security: outside-actor"]);
+// END merge-hold-labels MERGE_HOLD_LABELS: https://github.com/melodic-software/claude-code-plugins/blob/main/scripts/sync-hold-floor.py
+
+export function heldLabels(labels, holds) {
+  const names = new Set(labels.map((label) => String((typeof label === "string" ? label : label?.name) ?? "").toLowerCase()));
+  return holds.filter((hold) => names.has(hold.toLowerCase()));
+}
+
+/** The tracker binding's `config.merge_hold_labels` joined to MERGE_HOLD_LABELS: the binding adds labels, never removes one. */
+export function mergeHoldLabels(tracker) {
+  const listed = tracker?.config?.merge_hold_labels;
+  const extra = Array.isArray(listed) ? listed.filter((label) => typeof label === "string" && label.trim()).map((label) => label.trim()) : [];
+  const known = new Set(MERGE_HOLD_LABELS.map((label) => label.toLowerCase()));
+  return [...MERGE_HOLD_LABELS, ...extra.filter((label) => !known.has(label.toLowerCase()))];
+}
+
+const NAMED_HOLDS = new Set([DO_NOT_MERGE, PR_VERIFY_FAILED_LABEL, OUTSIDE_ACTOR_LABEL]);
+
 export function labelHolds(labels, tracker, number) {
   if (!Array.isArray(labels)) {
     throw new Error("the labels are not a list");
   }
-  const names = new Set(labels.map((label) => (typeof label === "string" ? label : label?.name)));
   const gated = humanGatedLabel(tracker);
+  const listed = mergeHoldLabels(tracker);
+  const held = new Set(heldLabels(labels, [...listed, gated]));
   return [
-    names.has("do-not-merge") && `#${number} carries the 'do-not-merge' label; the merge queue removes it. Remove the label and re-queue to merge.`,
-    names.has(gated) && `#${number} carries '${gated}'; the merge queue removes it. Removing the label approves this pull request; re-queue it to merge.`,
-    names.has(PR_VERIFY_FAILED_LABEL) &&
+    held.has(DO_NOT_MERGE) && `#${number} carries the '${DO_NOT_MERGE}' label; the merge queue removes it. Remove the label and re-queue to merge.`,
+    held.has(gated) && `#${number} carries '${gated}'; the merge queue removes it. Removing the label approves this pull request; re-queue it to merge.`,
+    held.has(PR_VERIFY_FAILED_LABEL) &&
       `#${number} carries '${PR_VERIFY_FAILED_LABEL}': pr-verify failed its head, and a pr-verify pass removes the label, at a new commit or at the same head: once a trusted person edits the body, and only trusted people have edited it since the fail, that head is judged again, so a fail on the body or the issues it links needs only the body fixed, no new commit. The merge queue removes it; re-queue it once the label is off.`,
-    names.has(OUTSIDE_ACTOR_LABEL) &&
+    held.has(OUTSIDE_ACTOR_LABEL) &&
       `#${number} carries '${OUTSIDE_ACTOR_LABEL}': someone outside the organization wrote on it, and only a person removes the label. Re-queue it once the label is off.`,
+    ...listed
+      .filter((label) => held.has(label) && !NAMED_HOLDS.has(label.toLowerCase()) && label.toLowerCase() !== gated.toLowerCase())
+      .map((label) => `#${number} carries '${label}', a hold label${MERGE_HOLD_LABELS.includes(label) ? "" : " of the tracker binding (config.merge_hold_labels)"}; the merge queue removes it. Remove the label and re-queue to merge.`),
   ].filter(Boolean);
 }
 
@@ -1319,6 +1430,30 @@ export function queueHolds({ pull, tracker = null, lanes = {} } = {}) {
   return [...labelHolds(pull.labels, tracker, pull.number), switchHold(pull, lanes)].filter(Boolean);
 }
 
+export async function queuedPinHold({ pull, comments, reviews, appId, pinHolds = false, notes = null } = {}, github) {
+  const head = pull?.head?.sha;
+  if (!Number.isInteger(pull?.number) || !isSha(head) || !/^[1-9][0-9]*$/.test(String(appId)) || !Array.isArray(comments) || !Array.isArray(reviews)) {
+    return null;
+  }
+  const lanes = pull?.user?.type === "Bot" && pull?.user?.id === Number(appId);
+  const reviewed = reviews.map(fromRest);
+  const items = await withPinEdit(github, [...comments.map(fromRest), ...(lanes ? reviewed : [])], { unpins: !lanes });
+  const pin = newestPin(items, !lanes);
+  if (pin === undefined || !("lastEditedAt" in pin)) {
+    return null;
+  }
+  const held = pinHold(items, head, { unpins: !lanes });
+  const people = new Set(reviewed.filter(({ isUser }) => isUser).map(({ userId }) => userId));
+  if (held === null || pathLifters(reviewed, people, head).length) {
+    return null;
+  }
+  if (!switchOn(pinHolds)) {
+    notes?.push(pinOffNote(pull.number, held));
+    return null;
+  }
+  return `#${pull.number}: ${held}.`;
+}
+
 function pullAuthor(path) {
   try {
     return JSON.parse(readFileSync(path, "utf8"))?.user ?? null;
@@ -1327,7 +1462,52 @@ function pullAuthor(path) {
   }
 }
 
+const lines = (file) => readFileSync(file, "utf8").split("\n").filter((line) => line.trim());
+
+function actorsOf(file) {
+  const actors = JSON.parse(readFileSync(file, "utf8"))?.actors;
+  if (!Array.isArray(actors)) {
+    throw new Error("the trusted-actor list has no actors");
+  }
+  return actors;
+}
+
+export function liftersCli([reviewsFile, actorsFile, head] = []) {
+  try {
+    if (!reviewsFile || !actorsFile || !isSha(head)) {
+      throw new Error("usage: merge-holds.mjs lifters <reviews-file> <trusted-actors-file> <head-sha>");
+    }
+    console.log(pathLifters(lines(reviewsFile).map((line) => fromRest(JSON.parse(line))), humansOf(actorsOf(actorsFile)), head).join(", "));
+    return 0;
+  } catch (error) {
+    console.error(`merge-holds lifters: ${String(error?.message ?? error)}`);
+    return 2;
+  }
+}
+
+export function verifyStateCli([number, statusFile] = []) {
+  try {
+    if (!/^[1-9][0-9]{0,9}$/.test(String(number)) || !statusFile) {
+      throw new Error("usage: merge-holds.mjs verify-state <pull-request-number> <combined-status-file>");
+    }
+    console.log(verifyState(JSON.parse(readFileSync(statusFile, "utf8")), number));
+    return 0;
+  } catch (error) {
+    console.error(`merge-holds verify-state: ${String(error?.message ?? error)}`);
+    return 2;
+  }
+}
+
 export async function main(argv = process.argv.slice(2), { env = process.env, github = fetchGitHub(env) } = {}) {
+  if (argv[0] === "lifters") {
+    return liftersCli(argv.slice(1));
+  }
+  if (argv[0] === "verify-state") {
+    return verifyStateCli(argv.slice(1));
+  }
+  if (argv[0] === "switches") {
+    return switchesCli(argv.slice(1));
+  }
   const [number, bodyFile, discussionFile, filesFile, deniedFile, actorsFile, head, verdictsFile, linkFile, evidenceFile] = argv;
   try {
     if (
@@ -1343,16 +1523,11 @@ export async function main(argv = process.argv.slice(2), { env = process.env, gi
         "usage: merge-holds.mjs <number> <body-file> <discussion-file> <files-file> <denied-paths-file> <trusted-actors-file> <head-sha> [<verdicts-file> <link-file> [<evidence-file>]]",
       );
     }
-    const lines = (file) => readFileSync(file, "utf8").split("\n").filter((line) => line.trim());
     const items = lines(discussionFile).map((line) => fromRest(JSON.parse(line)));
     const changes = lines(filesFile).map((line) => changeOf(JSON.parse(line)));
     const files = changes.flatMap(({ path, previous }) => [path, ...(previous === null ? [] : [previous])]);
     const holdPaths = holdPathsOf(JSON.parse(readFileSync(deniedFile, "utf8")));
-    const actors = JSON.parse(readFileSync(actorsFile, "utf8"))?.actors;
-    if (!Array.isArray(actors)) {
-      throw new Error("the trusted-actor list has no actors");
-    }
-    const humans = humansOf(actors);
+    const humans = humansOf(actorsOf(actorsFile));
     const approved = pathLifters(items, humans, head);
     const body = readFileSync(bodyFile, "utf8");
     const repo = String(env.GITHUB_REPOSITORY);
@@ -1361,9 +1536,16 @@ export async function main(argv = process.argv.slice(2), { env = process.env, gi
     if (decision) {
       console.log(`#${number}: ${decision} records the owner's cost decision, which lifts its cost hold.`);
     }
-    const pathHolds = env.PATH_HOLDS !== "false";
+    const pathHolds = switchOn(env.PATH_HOLDS);
+    const pinHolds = switchOn(env.PIN_HOLDS);
+    const verifyLifters = switchOn(env.VERIFY_APPROVAL_LIFT) ? approved : [];
+    const unlifted = (reason) => {
+      if (approved.length && !verifyLifters.length) {
+        console.log(`#${number}: approval lifts are off (merge.verify-approval-lift), so ${approved.join(", ")}'s approval of this head lifts nothing: ${escape(reason)}.`);
+      }
+    };
     const skipped = pathHolds ? null : pathHoldKind(files, holdPaths);
-    if (skipped?.kind === "hold-path") {
+    if (skipped) {
       console.log(`#${number}: path holds are off (merge.diff-check.path-holds), so nothing holds it for this: ${escape(skipped.reason)}.`);
     }
     const held = pathHold(files, holdPaths, pathHolds);
@@ -1372,7 +1554,7 @@ export async function main(argv = process.argv.slice(2), { env = process.env, gi
       lifted = await liftersOf(github, repo, Number(number), head, humans, holdPaths);
     }
     const lifters = approved.length ? approved : lifted.lifters;
-    const reasons = holds("", items, files, holdPaths, lifters, decision, true, pathHolds, missing);
+    const reasons = holds(files, holdPaths, lifters, decision, pathHolds, missing);
     const how = approved.length ? "approved this head" : "approved an earlier head whose every change since is a base merge";
     if (held && lifters.length && Array.isArray(holdPaths)) {
       console.log(`#${number}: ${lifters.join(", ")} ${how}, which lifts its hold path (${escape(held)}).`);
@@ -1398,31 +1580,38 @@ export async function main(argv = process.argv.slice(2), { env = process.env, gi
       } else if (unverified && records.length === 0 && refused) {
         unverified = `pr-verify's reader refuses this head's pass (${refused})`;
       }
-      const relinked = unverified || approved.length ? null : linkFile ? linkOf(linkFile, body, repo) : "its issue link could not be checked against its verifier pass";
+      const lift = verifyLifters.length ? `, or ${APPROVAL_LIFTS}` : "";
+      const relinked = unverified || verifyLifters.length ? null : linkFile ? linkOf(linkFile, body, repo) : "its issue link could not be checked against its verifier pass";
       if (!unverified && !relinked) {
         console.log(`#${number}: no verifier hold: pr-verify passed this head.`);
-      } else if (!unverified && approved.length === 0) {
-        verifier.push(`${relinked}; pr-verify does not judge this head again, so push a new head for it to judge, after which enable-auto-merge arms it again, or ${APPROVAL_LIFTS}, then re-queue`);
-      } else if (approved.length) {
-        console.log(`#${number}: no verifier hold: ${approved.join(", ")} approved this head, which lifts '${unverified}'.`);
+      } else if (!unverified && verifyLifters.length === 0) {
+        unlifted(relinked);
+        verifier.push(`${relinked}; pr-verify does not judge this head again, so push a new head for it to judge, after which enable-auto-merge arms it again${lift}, then re-queue`);
+      } else if (verifyLifters.length) {
+        console.log(`#${number}: no verifier hold: ${verifyLifters.join(", ")} approved this head, which lifts '${unverified}'.`);
       } else {
-        verifier.push(`${unverified}; wait for pr-verify to pass it, after which enable-auto-merge arms it again, or ${APPROVAL_LIFTS}, then re-queue`);
+        unlifted(unverified);
+        verifier.push(`${unverified}; wait for pr-verify to pass it, after which enable-auto-merge arms it again${lift}, then re-queue`);
       }
       const failed = evidenceHold(evidence, head);
       if (!failed) {
         const { refusal } = evidence;
         console.log(`#${number}: no pr-verify FAIL hold: ${refusal ? `the reader refuses this head only on its pass (${refusal})` : "the reader allows this head"}.`);
-      } else if (approved.length) {
-        console.log(`#${number}: no pr-verify FAIL hold: ${approved.join(", ")} approved this head, which lifts '${escape(failed)}'.`);
+      } else if (verifyLifters.length) {
+        console.log(`#${number}: no pr-verify FAIL hold: ${verifyLifters.join(", ")} approved this head, which lifts '${escape(failed)}'.`);
       } else {
-        verifier.push(`${failed}; push a new head for pr-verify to judge, after which enable-auto-merge arms it again, or ${APPROVAL_LIFTS}, then re-queue`);
+        unlifted(failed);
+        verifier.push(`${failed}; push a new head for pr-verify to judge, after which enable-auto-merge arms it again${lift}, then re-queue`);
       }
     }
     const unpinned = verdictsFile ? pinHold(await withPinEdit(github, items), head) : null;
     if (unpinned && approved.length) {
       console.log(`#${number}: no pin hold: ${approved.join(", ")} approved this head, which lifts '${escape(unpinned)}'.`);
     }
-    const pinHeld = unpinned !== null && approved.length === 0;
+    const pinHeld = unpinned !== null && approved.length === 0 && pinHolds;
+    if (unpinned !== null && approved.length === 0 && !pinHolds) {
+      console.log(pinOffNote(number, unpinned));
+    }
     for (const reason of reasons) {
       console.log(`::error::#${number}: ${escape(reason)}.`);
     }

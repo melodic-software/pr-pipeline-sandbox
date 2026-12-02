@@ -4,7 +4,16 @@
 
 Full detail for `/source-control:worktree cleanup [<path>...] [--dry-run]`. SKILL.md carries the headline and the safety invariants; this file carries the full procedure (prune → identify → present → execute → verify), including the Windows file-lock handling and the Step 4b branch deletion.
 
-The nightly reap (`<scripts-dir>/worktree-reap.sh`) records why it kept or removed each worktree in its run file, `${XDG_STATE_HOME:-~/.local/state}/worktree-reap/runs/<utc>.jsonl`. When a worktree you are cleaning up is in the newest run file, read its row first: the facts there are why the reap did not remove it. A row marked `review` goes to the `review` action ([review.md](review.md)), which makes its work durable before a cleanup removes it.
+The nightly reap (`<scripts-dir>/worktree-reap.sh`) records why it kept or removed each worktree in its run file, `${XDG_STATE_HOME:-~/.local/state}/worktree-reap/runs/<utc>.jsonl`. When a worktree you are cleaning up is in the newest run file, read its row first: the facts there are why the reap did not remove it. A row with `"cache":"hit"` in its `worktree-reap` facts reused an earlier run's verdict; its `cached_from` names the run file that holds the full facts. A row marked `review` goes to the `review` action ([review.md](review.md)), which makes its work durable before a cleanup removes it.
+
+## Contents
+
+- [Scope: explicit paths or the whole repository](#scope-explicit-paths-or-the-whole-repository)
+- [Step 1: Prune orphaned metadata](#step-1-prune-orphaned-metadata)
+- [Step 2: Identify cleanup candidates](#step-2-identify-cleanup-candidates)
+- [Step 3: Present candidates](#step-3-present-candidates)
+- [Step 4: Execute or report](#step-4-execute-or-report)
+- [Step 5: Verify physical deletion, prune, and report](#step-5-verify-physical-deletion-prune-and-report)
 
 ## Scope: explicit paths or the whole repository
 
@@ -145,7 +154,7 @@ Offer the non-destructive resolution first: `git -C <path> push -u origin HEAD` 
 **2. Carried-ignored-file guard:** `git worktree remove`
 succeeds on a worktree whose only edits are gitignored files, which `status --porcelain` does not
 show, so plain removal silently discards them. Run `bash "<scripts-dir>/worktree-include.sh" diff '<path>' --main-root '<main-root>'`
-before removing (exit 0: clean or no `.worktreeinclude`; exit 1: TSV `status<TAB>relpath<TAB>main_path` of `MODIFIED`, `NEW`, or `ABSENT` carried files; exit 3: unreadable, fail closed and stop). Show diffs with `--unified`; for `MODIFIED` or `NEW` files offer `bash "<scripts-dir>/worktree-include.sh" sync-back '<path>' --main-root '<main-root>' --copy '<relpath>'`; for `ABSENT` files offer `--remove '<relpath>'` only on explicit confirmation of a deliberate deletion (default keep, since the file may simply never have been carried). `sync-back` refuses (exit 2) a path main changed since the copy, judged against the worktree's `carried.index` (what `copy` carried, in the worktree's git dir); show the user both versions and let them merge by hand. To ask only whether the worktree edited a carried file, as the nightly reap does, add `--worktree-only`: `MODIFIED` is a carried file edited in the worktree, `NEW` an included file never carried, and one `NO-MANIFEST` row means the worktree has no `carried.index` to judge by. Removal without this pass loses the edits with exit 0.
+before removing (exit 0: clean or no `.worktreeinclude`; exit 1: TSV `status<TAB>relpath<TAB>main_path` of `MODIFIED`, `NEW`, or `ABSENT` carried files; exit 3: unreadable, fail closed and stop). Show diffs with `--unified`; for `MODIFIED` or `NEW` files offer `bash "<scripts-dir>/worktree-include.sh" sync-back '<path>' --main-root '<main-root>' --copy '<relpath>'`; for `ABSENT` files offer `--remove '<relpath>'` only on explicit confirmation of a deliberate deletion (default keep, since the file may simply never have been carried). `sync-back` refuses (exit 2) a path main changed since the copy, judged against the worktree's `carried.index` (what `copy` carried, in the worktree's git dir); show the user both versions and let them merge by hand. To ask only whether the worktree edited a carried file, as the nightly reap does, add `--worktree-only`: `MODIFIED` is a carried file edited in the worktree, `NEW` an included file never carried, and, for a worktree with no `carried.index`, one `NO-MANIFEST` row when a copy differs from main (copies that match main exit 0). Removal without this pass loses the edits with exit 0.
 
 **File-lock release (Windows-critical).** Once both guards have cleared, and for a locked candidate once `bash "<scripts-dir>/worktree-claim.sh" stale <path>` has exited 0 (run for that candidate just before its release, not read from the Step 2 batch, and after any owner-is-done confirmation, as the Escalation guard below describes; any other exit keeps the row, with nothing stopped), release the candidate's OS file locks. `git worktree remove --force` overrides git's dirty/locked-worktree check but does not release OS file handles: on Windows any process holding a file under the worktree blocks directory deletion ("Permission denied" / "being used by another process"), and `--force` then unregisters the worktree but leaves a husk on disk. Stop the processes rooted in the candidate's path:
 
@@ -355,7 +364,7 @@ Substitute `<branch-name>`, `<main-root>` and `<current-worktree-path>` only whe
 - **Windows: emit them for the user.** The running Claude Code process holds the session worktree's directory handle there, so the worktree cannot delete itself. Surface the commands to run from a main-repo terminal (or via the `!` prompt prefix) instead of running them.
 - **A hook blocks a command, on any host: stop, report the block and the command, and emit it for the user.** Try the command and report a block; never route around a hook, and never retry the same command.
 
-**The stranded-work precondition applies here too, and this is where it bites hardest.** Removal left the branch ref intact; this line is what destroys the commits. Run or emit the `git branch -D` line only for a branch whose row was `landed` or `ok`. For `STRANDED`, `UNKNOWN`, or `superseded`, run and emit nothing and say why. A suggested command in a code block reads as vetted, and a user pasting it cannot know the guard was never applied to it. Emit `git -C <path> push -u origin HEAD` instead.
+**The stranded-work precondition applies here too, and this is where it bites hardest.** Removal left the branch ref intact; this line is what destroys the commits. Run or emit the `git branch -D` line only for a branch whose row was `landed` or `ok`. For `STRANDED`, `UNKNOWN`, or `superseded`, run and emit nothing and say why. A suggested command in a code block reads as vetted, and a user pasting it cannot know the guard was never applied to it. Emit `git -C <path> push -u origin HEAD` instead. The nightly reap is the one remover allowed past this rule: it deletes a stranded branch only on a review lane `release` verdict that matches the worktree's current state, after writing the branch's recovery ref ([review.md](review.md#lane-verdicts)).
 
 The branch this deletes may also be checked out by another worktree; `git branch -D` refuses then, which is git protecting the peer, not an error to work around.
 
@@ -389,4 +398,4 @@ Report honestly, and never count a husk as removed:
   same disk during cleanup, so call the difference approximate; a husk that remains holds its
   space until the user removes it.
 
-Report: "Removed N worktrees (M fully deleted, K husks remaining, paths above); reaped R project-scope plugin install records; free space on <filesystem> went from X to Y (about Z freed). Run `/source-control:worktree status` to verify."
+Report: "Removed N worktrees (M fully deleted, K husks remaining, paths above); reaped R project-scope plugin install records; free space on `<filesystem>` went from X to Y (about Z freed). Run `/source-control:worktree status` to verify."

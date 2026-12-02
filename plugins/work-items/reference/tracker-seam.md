@@ -5,6 +5,23 @@ seam, one label taxonomy, one canonical-role remap, and one memory-tier write ru
 live here so each skill states them once by reference rather than restating them. Read this document
 (and the references it links) at the start of any work-items skill invocation.
 
+## Contents
+
+- [Scope](#scope)
+- [Provider-neutral over the seam](#provider-neutral-over-the-seam)
+- [Project root](#project-root)
+- [Operation routing](#operation-routing)
+- [Default = fix, not file](#default--fix-not-file)
+- [Label taxonomy](#label-taxonomy)
+- [Role-label resolution is an action-entry invariant](#role-label-resolution-is-an-action-entry-invariant)
+- [Reading an item's status](#reading-an-items-status)
+- [Setting an item's priority](#setting-an-items-priority)
+- [Recurring schedule](#recurring-schedule)
+- [Memory-tier writes](#memory-tier-writes)
+- [Integration points](#integration-points)
+- [Gotchas](#gotchas)
+- [What these skills do not do](#what-these-skills-do-not-do)
+
 ## Scope
 
 These skills manage **development work items** through a centralized, concurrent-safe work-item
@@ -45,7 +62,9 @@ routes rather than halting unconditionally.
   **loud and actionable, never a silent default and never a raw mid-flow `exit 3`**, but it does not halt the
   invocation unconditionally:
   - **Seam coordination verbs** (`create-item`, `get-item`, `claim`, `renew-lease`, `release`, `reclaim`,
-    `link-blocks`, `add-sub-item`, `list-sub-items`, `list-items`, `list-frontier`, `capabilities`) cannot run
+    `link-blocks`, `add-sub-item`, `list-sub-items`, `list-items`, `list-frontier`, `set-native-status`,
+    `put-artifact`, `list-artifacts`, `get-artifact`, `link-relates`, `unlink-relates`, `list-relates`,
+    `capabilities`) cannot run
     without a binding: the seam hard-errors `exit 3`
     (`${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/CONTRACT.md` "Exit codes"). Before the first
     coordination verb, if no binding resolves, surface a message that distinguishes the two ways to
@@ -96,12 +115,12 @@ ways:
 
 | Kind | Where |
 |------|-------|
-| **Coordination**: create, claim (assignee + lease), renew/release/reclaim lease, dependency links, sub-items, child enumeration (`list-sub-items`), listing by state and one exact label (`list-items`), frontier selection (incl. `--parent`-scoped and `--label`-scoped), single-item fetch (identity/state/`parent_id`/`created_at`, with `--history` its close and reopen events, **not** body) | Seam verbs: the resolved `"$TRACKER" <verb>` dispatcher, contract in `${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/CONTRACT.md` |
+| **Coordination**: create, claim (assignee + lease), renew/release/reclaim lease, dependency links (`link-blocks`), symmetric non-blocking links (`link-relates` / `unlink-relates` / `list-relates`), native lifecycle status writes (`set-native-status`), sub-items, child enumeration (`list-sub-items`), listing by state and one exact label (`list-items`), frontier selection (incl. `--parent`-scoped and `--label`-scoped), item artifacts (`put-artifact` / `list-artifacts` / `get-artifact`), single-item fetch (identity/state/`parent_id`/`created_at`/`native_status`, with `--history` its close and reopen events, **not** body) | Seam verbs: the resolved `"$TRACKER" <verb>` dispatcher, contract in `${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/CONTRACT.md` |
 | **Provider mechanics**: list with filters, search, aggregate/count, close, label/assignee edits, comments, **reading an item's body** | The bound adapter's operations reference (GitHub: `${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/adapters/github/README.md`) |
 
 **Single-item fetch does not return a body.** `get-item` yields the normalized item object,
 `schema_version, id, title, state, assignees, labels, type, blocked_by_count,
-blocked_by_wont_do_count, parent_id, url, created_at, milestone`
+blocked_by_wont_do_count, parent_id, url, created_at, milestone, native_status`
 (`${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/CONTRACT.md` "JSON output contract"), and there is
 **no `body` field** in it; `--body` exists only as a *write* parameter on `create-item`. `get-item`
 is nonetheless authoritative for `parent_id`, which is how an item reaches its container. Reading
@@ -164,7 +183,7 @@ from the tracker binding's `config.role_labels` (defaults `agent-ready` / `needs
 |------|-----------|-------|-----------------|
 | Type | native Issue Type (org) · `type:` label (personal) | universal | `Bug` / `Feature` / `Task`, the kind of issue; commit-type granularity stays at the commit layer |
 | Priority | `Priority` issue field (org) · `priority:` label (no such field) | universal | urgency, members from the live set; written per "Setting an item's priority" below |
-| Status | `status:` | universal | exception + gate flags only (e.g. `confirmed`, `ready`); claim = assignee + lease, blocked = native edge (neither is a label). the triage floor is the bare label `needs-triage`, not a status or priority value; see [`${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md`](${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md) |
+| Status | `status:` | universal | exception + gate flags only (e.g. `confirmed`, `ready`); claim = assignee + lease, blocked = native edge (neither is a label). the triage floor is the bare label `needs-triage` (on Work status field storage, the unset field), not a status or priority value; see [`${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md`](${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md) |
 | Meta | (none) | universal | `automated`, `good-first-issue`, `migrated`, `stale`, plus the canonical-role labels (defaults `agent-ready`, `needs-human`, `recurring`, `needs-owner-decision`, `session-owned`) |
 | Area | `area:` | repo-specific | the consuming repo's architecture surface, see [`${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md`](${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md) |
 | Category | `category:` | repo-specific | the consuming repo's domain categorization, see [`${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md`](${CLAUDE_PLUGIN_ROOT}/reference/label-taxonomy.md) |
@@ -199,15 +218,16 @@ never restate it. Verb forms are in `${CLAUDE_PLUGIN_ROOT}/tools/work-item-track
 2. **The field read.** On `field`, run `"$TRACKER" get-statuses --field "Work status" <id>...`
    over the open items the pass listed, at most 100 ids per call. A non-zero exit stops the pass
    the same way.
-3. **An item's status** is its Work status value when set, else its labels. A queue-state label
-   that disagrees with a set value no longer places the item: a `needs-triage` label on an item
-   whose value is `confirmed` lists as `confirmed`. Holds are decided by step 4 alone.
-4. **Held for a person.** An item is held when it carries the human-gated role label (resolved as
-   in "Role-label resolution is an action-entry invariant" above), carries a
-   `WIT_HOLD_STATE_LABELS` label, or its status is in `WIT_HUMAN_FLOOR_STATUS_STATES` (both in
-   [`${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/lib/labels.sh`](${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/lib/labels.sh)).
-   Either source holds it, whatever the other says. Those states are Work status option names and
-   take no `config.role_labels` remap.
+3. **An item's status** is its Work status value alone; an unset value reads as `needs-triage`.
+   A status label places nothing: a `needs-triage` label on an item whose value is `confirmed`
+   lists as `confirmed`, and an `agent-ready` label on an item with no value lists as
+   `needs-triage`.
+4. **Held for a person.** An item is held when its status is in `WIT_HUMAN_FLOOR_STATUS_STATES`
+   (in [`${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/lib/labels.sh`](${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/lib/labels.sh)).
+   A hold label holds nothing on field storage; to hold an item, set its Work status. Those states
+   are Work status option names and take no `config.role_labels` remap. On `labels` storage the
+   human-gated role label (resolved as in "Role-label resolution is an action-entry invariant"
+   above) or a `WIT_HOLD_STATE_LABELS` label holds it.
 5. **Who set the value.** Decision readers (the autonomous frontier, the work-loop's drain-terminal
    test) take setter trust from `get-statuses`, which counts only trusted setters when the binding
    configures it (GitHub: `${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/adapters/github/README.md`
@@ -219,6 +239,10 @@ never restate it. Verb forms are in `${CLAUDE_PLUGIN_ROOT}/tools/work-item-track
    skill names, then `"$TRACKER" set-fields <id> --field <field_id>=<option_id>`, before the label
    edit. A `null` `field_id`, a missing option, or a failed write leaves the item as it was, labels
    included, and is reported.
+7. **Native lifecycle status stays separate.** Normalized items also carry `native_status` (string
+   or `null`) for the provider's native lifecycle axis (`Backlog`, `Todo`, `In progress`,
+   `In review`, `Done`, `Not planned`, `Duplicate` on GitHub). It is display and board state only:
+   never substitute `native_status` for `Work status` or trusted-actor hold checks.
 
 ## Setting an item's priority
 
@@ -287,7 +311,7 @@ on Linear). The adapter owns that grammar and the change-to-item link text (`cha
 through `/work-items:track link` and writes the adapter's closing line into the PR body. The PR body
 shape and its pre-create linkage gate are owned by `/source-control:pull-request`.
 
-`/work-items:track done --pr <N>` is the belt-and-suspenders path for manual PR flows where
+`/work-items:track done --pr <N>` is the backup path for manual PR flows where
 `/source-control:pull-request create` was not used: it verifies keyword presence on the unmerged PR body or falls
 back to closing the item when the PR has already merged (mechanics: the GitHub adapter README "PR
 closing-keyword mechanics").

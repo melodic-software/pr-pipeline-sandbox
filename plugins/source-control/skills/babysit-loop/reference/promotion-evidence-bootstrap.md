@@ -7,7 +7,7 @@ owns what an operator provides. With a compliant set the seam returns a qualifie
 step 3 runs the operator-supplied `check-security-binding.mjs` on the three evidence surfaces each
 cycle. A cell then resolves promoted only when the binding's ceiling and the in-epoch evidence say
 so; every cell stays effective-unpromoted when a surface is absent or non-compliant. Operators keep `--merge human-only`
-on launch lines; lifting it is the owner's call after Phase 3 of the plan.
+on launch lines; lifting it is the owner's call.
 
 ## Contents
 
@@ -172,7 +172,8 @@ them merged autonomously (no human enqueued them, or a `--lane-login` identity m
 under which rung (the `rung=C2|C3` the lane's pin comment names at the merged head),
 reverts of those merges, the post-merge gate (the full and canary workflow runs on any later
 commit that contains the merge, the dispatch deadline and the pin read-back, read as
-`babysit-prs/scripts/babysit_postmerge.py` reads them, and the checks named by the required
+`babysit-prs/scripts/babysit_postmerge.py` reads them, the read-back only while the repository's
+`merge.pin-hold` is true (`--pin-hold true|false` overrides that read), and the checks named by the required
 `--gate-check` on the merge commit), and the missed-blocking label a human applied. No work-class
 label is read. A native auto-merge the pr-merge lane armed is credited by the pin it posted, like
 any other. An autonomous merge with no rung (no unedited lane pin at its head, a pin of the older
@@ -384,7 +385,7 @@ section states the behavior.
 - Reading promotion evidence from `.claude/source-control.md` or any other repo-local or
   agent-writable surface.
 - Lifting `--merge human-only`. Operators keep it on launch lines whether or not the bootstrap is
-  present; lifting it is the owner's call after Phase 3 of the plan.
+  present; lifting it is the owner's call.
 
 ## Verification record
 

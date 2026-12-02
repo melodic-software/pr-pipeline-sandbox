@@ -37,8 +37,9 @@ import {
   spoken,
 } from "../pr-unblock/gate-source.mjs";
 import { isProtectedPath } from "../pr-unblock/thread-scope.mjs";
-import { branchActivity, changedPaths, LANES_APP_LOGIN as DEFAULT_BOT, laneChangeIn, OUTSIDE_ACTOR_LABEL as OUTSIDE_ACTOR, readStatuses, REVIEW_LANES } from "./merge-holds.mjs";
-import { pythonVerify, READER_HOLDS, REFUSAL_MARKER, refusalReasons, rotated, verifyHold } from "./enable-auto-merge.mjs";
+import { branchActivity, changedPaths, LANES_APP_LOGIN as DEFAULT_BOT, laneChangeIn, OUTSIDE_ACTOR_LABEL as OUTSIDE_ACTOR, readHoldSwitches, readStatuses, REVIEW_LANES } from "./merge-holds.mjs";
+import { REFUSAL_MARKER, refusalReasons } from "./enable-auto-merge.mjs";
+import { escapeCommand, pythonVerify, READER_HOLDS, rotated, verifyHold } from "./verifier.mjs";
 
 const REASON = /^- (?:Lane code|Reason): `([a-z-]+)`$/m;
 const outsideActorHeld = (labels) => (labels ?? []).some((item) => same(item?.name, OUTSIDE_ACTOR));
@@ -94,20 +95,46 @@ async function checkRuns(reader, repo, head) {
   return null;
 }
 
-const REQUIRED_WORKFLOW = "pr-require-checks.yml";
-
-async function headFailing({ checks, repo, pull }) {
-  try {
-    const required = (await checks("GET", `/repos/${repo}/actions/workflows/${REQUIRED_WORKFLOW}/runs?head_sha=${pull.head.sha}&per_page=100`))?.workflow_runs;
-    if (!Array.isArray(required) || required.length >= 100) {
-      return false;
+function headCheckRuns(client, repo) {
+  const byHead = new Map();
+  return (head) => {
+    if (!byHead.has(head)) {
+      byHead.set(
+        head,
+        checkRuns(client, repo, head).catch((error) => {
+          byHead.delete(head);
+          throw error;
+        }),
+      );
     }
-    const suites = new Set(required.map((run) => run.check_suite_id));
-    const runs = await checkRuns(checks, repo, pull.head.sha);
+    return byHead.get(head);
+  };
+}
+
+const REQUIRED_WORKFLOW = "pr-require-checks.yml";
+export const REQUIRED_SUITE_MARKER = Object.freeze({ job: "mark-lanes", name: "Mark Lanes" });
+const actionsRun = (run) => run?.app?.slug === "github-actions";
+
+async function requiredSuites({ checks, repo, head }, runs) {
+  const marked = runs.filter((run) => actionsRun(run) && run.name === REQUIRED_SUITE_MARKER.name && run.check_suite?.id != null).map((run) => run.check_suite.id);
+  if (marked.length > 0) {
+    return new Set(marked);
+  }
+  const required = (await checks("GET", `/repos/${repo}/actions/workflows/${REQUIRED_WORKFLOW}/runs?head_sha=${head}&per_page=100`))?.workflow_runs;
+  return Array.isArray(required) && required.length < 100 ? new Set(required.map((run) => run.check_suite_id)) : null;
+}
+
+async function headFailing({ checks, repo, pull, checkRunsAt }) {
+  try {
+    const runs = await checkRunsAt(pull.head.sha);
     if (runs === null) {
       return false;
     }
-    return failingChecks(runs.filter((run) => run.app?.slug === "github-actions" && suites.has(run.check_suite?.id))).length > 0;
+    const suites = await requiredSuites({ checks, repo, head: pull.head.sha }, runs);
+    if (suites === null) {
+      return false;
+    }
+    return failingChecks(runs.filter((run) => actionsRun(run) && suites.has(run.check_suite?.id))).length > 0;
   } catch {
     return false;
   }
@@ -115,7 +142,6 @@ async function headFailing({ checks, repo, pull }) {
 
 const reasonOf = ({ body }) => REASON.exec(body.join("\n"))?.[1];
 const lastWrite = (item) => Math.max(Date.parse(item.created_at), Date.parse(item.updated_at ?? item.created_at));
-const escapeCommand = (text) => String(text).replaceAll(/[\r\n%]/g, " ");
 const reportError = (number, error) =>
   console.log(`::error title=clear-escalations::#${number}: ${escapeCommand(error?.message ?? error)}`);
 
@@ -207,12 +233,12 @@ async function ciPasses(context) {
   if (moved === null) {
     return { held: "no trusted push alone moved the head off the resume key" };
   }
-  const held = await checksHeld(context.read, context.repo, context.pull.head.sha);
+  const head = context.pull.head.sha;
+  const held = checksHeld(await context.read(() => context.checkRunsAt(head)), head);
   return held === null ? `${moved}, and no check other than ${AGGREGATE} fails, runs or was cancelled at it` : { held };
 }
 
-async function checksHeld(read, repo, head) {
-  const runs = await read((reader) => checkRuns(reader, repo, head));
+function checksHeld(runs, head) {
   const others = (runs ?? []).filter((run) => !AGGREGATE_JOBS.has(run?.name));
   const latest = new Map();
   for (const run of others) {
@@ -680,10 +706,10 @@ function findingsHeld({ head, timeline, threads }, reviews, heldLanes) {
   return null;
 }
 
-export async function trustedMove({ read, repo, pull, keys, since, trusted }) {
+export async function trustedMove({ read, repo, pull, keys, since, trusted, ownActor = null }) {
   const head = pull.head.sha;
   const ref = String(pull.head?.ref ?? "");
-  if (trusted === null || keys.includes(head) || pull.head?.repo?.full_name !== repo || ref === "") {
+  if ((trusted === null && ownActor === null) || keys.includes(head) || pull.head?.repo?.full_name !== repo || ref === "") {
     return null;
   }
   const activity = await read((reader) => branchActivity(reader, repo, ref));
@@ -695,10 +721,16 @@ export async function trustedMove({ read, repo, pull, keys, since, trusted }) {
   if (recent.length === 0 || recent.length === activity.length || recent[0].after !== head) {
     return null;
   }
-  if (recent.some((item) => !trusted.has(item?.actor?.id))) {
+  const untrusted = recent.filter((item) => !trusted?.has(item?.actor?.id));
+  if (untrusted.some((item) => !ownActor?.(item?.actor))) {
     return null;
   }
   const by = [...new Set(recent.map((item) => item.actor.login))].join(", ");
+  if (untrusted.length > 0) {
+    console.log(
+      `clear-escalations: #${pull.number} ${[...new Set(untrusted.map((item) => item.actor.login))].join(", ")} is one of our actors but not a listed human, and merge.escalation-trusted-push is off, so that push counts`,
+    );
+  }
   return `${by} moved the head from the resume key to ${head}`;
 }
 
@@ -982,7 +1014,9 @@ async function staleHoldMoved({ github, repo, number, label, result, check }) {
   return holds.length !== result.holds || holds.some((sha) => sha === undefined || sha === result.head) ? "a review lane wrote a hold since it was judged" : null;
 }
 
-async function verdict({ github, checks, repo, number, label, bot, mainSha, lanePrs, verify, reads, reader, trusted, checkerFor }) {
+async function verdict({ github, checks, checkRunsAt, repo, number, label, bot, mainSha, lanePrs, verify, reads, reader, trusted, ownIds = null, checkerFor, freezeOnComment = true, trustedPush = true }) {
+  const ownActor = (actor) => ownIds !== null && (ownIds.has(actor?.id) || isApp(actor, bot));
+  const spoke = (speaker) => spokeStop(number, speaker, label, freezeOnComment);
   const timeline = await laneTimeline(github, repo, number, checkerFor(number));
   const { labeled, since, lifted, reviewLabeled } = labelHistory(timeline, label, trusted ?? new Set());
   if (LANE_LABELERS.some((login) => isApp(labeled?.actor, login))) {
@@ -1021,9 +1055,9 @@ async function verdict({ github, checks, repo, number, label, bot, mainSha, lane
   if (foreign !== undefined) {
     return { reason: `a lanes App comment since ${label} went on carries another marker: ${foreign.slice(0, 120)}` };
   }
-  const speaker = personSince(timeline.flatMap(spoken), since);
-  if (speaker !== undefined) {
-    return { reason: spokeReason(speaker, label) };
+  const speaker = spoke(personSince(timeline.flatMap(spoken), since));
+  if (speaker !== null) {
+    return { reason: speaker };
   }
   const pull = await github("GET", `/repos/${repo}/pulls/${number}`);
   const closed = notOpenHeld(pull, label);
@@ -1041,9 +1075,9 @@ async function verdict({ github, checks, repo, number, label, bot, mainSha, lane
       return { reason: `enable-auto-merge's refusal at ${pull.head.sha} is one a person clears (${native.reason})` };
     }
     if (native !== null) {
-      const speaker = await threadSpeaker(github, repo, number, since);
-      if (speaker !== undefined) {
-        return { reason: spokeReason(speaker, label) };
+      const speaker = spoke(await threadSpeaker(github, repo, number, since));
+      if (speaker !== null) {
+        return { reason: speaker };
       }
       if (reads.left <= 0) {
         return { reason: `enable-auto-merge's refusal waits: ${NATIVE_READS_PER_RUN} reader runs this run` };
@@ -1071,7 +1105,7 @@ async function verdict({ github, checks, repo, number, label, bot, mainSha, lane
     why.push(`its escalation names head \`${[...new Set(merged.map(({ head }) => head))].join("`, `")}\`, and the head is now \`${pull.head.sha}\``);
   } else {
     let red;
-    const failing = () => (red ??= headFailing({ checks, repo, pull }));
+    const failing = () => (red ??= headFailing({ checks, repo, pull, checkRunsAt }));
     const read = async (fn) => {
       if (reader === null) {
         return null;
@@ -1087,13 +1121,13 @@ async function verdict({ github, checks, repo, number, label, bot, mainSha, lane
     let movedOnce;
     let threadsOnce;
     let speakerOnce;
-    const context = { github, repo, pull, mainSha, read, escalations, bot, timeline, appComments, lifted };
+    const context = { github, repo, pull, mainSha, read, checkRunsAt, escalations, bot, timeline, appComments, lifted };
     context.keysOf = (reason) => keys.filter((_, i) => reasonOf(escalations[i]) === reason);
-    context.moved = () => (movedOnce ??= trustedMove({ read, repo, pull, keys, since, trusted }));
+    context.moved = () => (movedOnce ??= trustedMove({ read, repo, pull, keys, since, trusted, ownActor: trustedPush ? null : ownActor }));
     context.threads = () => (threadsOnce ??= unresolvedThreads(context));
     context.mainMerged = (reason) => mainMergedAt(context, reason);
     context.failing = failing;
-    context.speaker = () => (speakerOnce ??= threadSpeaker(github, repo, number, since));
+    context.speaker = () => (speakerOnce ??= threadSpeaker(github, repo, number, since).then((speaker) => (spoke(speaker) === null ? undefined : speaker)));
     for (const reason of reasons) {
       const cleared = await CHECKS[reason](context);
       if (cleared?.spoke !== undefined) {
@@ -1119,6 +1153,19 @@ function cleared(timeline, bot, since, reasons, head, why) {
 
 const spokeReason = (speaker, label) => `${speaker.user?.login ?? "an account"} commented or reviewed after ${label} went on`;
 
+/** spokeReason when merge.escalation-freeze-on-comment holds the label for it; null when no one spoke, or the switch is off (logged). */
+export function spokeStop(number, speaker, label, freezeOnComment = true) {
+  if (speaker === undefined) {
+    return null;
+  }
+  const reason = spokeReason(speaker, label);
+  if (freezeOnComment) {
+    return reason;
+  }
+  console.log(`clear-escalations: #${number} ${escapeCommand(reason)}, but merge.escalation-freeze-on-comment is off, so that keeps nothing`);
+  return null;
+}
+
 async function reviewActivity(github, repo, number, since) {
   const comments = await paginate(github, `/repos/${repo}/pulls/${number}/comments?since=${sinceParam(since - 1000)}`);
   const reviews = await paginate(github, `/repos/${repo}/pulls/${number}/reviews`);
@@ -1129,11 +1176,11 @@ async function threadSpeaker(github, repo, number, since) {
   return personSince(reviewEntries(await reviewActivity(github, repo, number, since)), since);
 }
 
-async function threadsSettled(github, repo, number, since, readAt, label) {
+async function threadsSettled(github, repo, number, since, readAt, label, freezeOnComment = true) {
   const activity = await reviewActivity(github, repo, number, since);
-  const speaker = personSince(reviewEntries(activity), since);
-  if (speaker !== undefined) {
-    return spokeReason(speaker, label);
+  const speaker = spokeStop(number, personSince(reviewEntries(activity), since), label, freezeOnComment);
+  if (speaker !== null) {
+    return speaker;
   }
   const opened = activity.comments.find((comment) => comment?.in_reply_to_id == null && !(Date.parse(comment?.created_at) < readAt - 1000));
   return opened === undefined ? undefined : `a review thread was opened by ${opened.user?.login ?? "an account"} while its reads ran`;
@@ -1264,7 +1311,7 @@ async function verifierMend({ github, repo, pull, stops, bot, trusted, verify, r
   return { why: `pr-verify passed ${head} after a trusted body edit superseded its FAIL, and no review thread is open` };
 }
 
-async function sessionVerdict({ github, checks, repo, number, label, bot, trusted = null, verify, reads = { left: 0 } }) {
+async function sessionVerdict({ github, checks, checkRunsAt, repo, number, label, bot, trusted = null, verify, reads = { left: 0 } }) {
   const timeline = await paginate(github, `/repos/${repo}/issues/${number}/timeline`);
   const { labeled, since } = labelHistory(timeline, label, new Set());
   if (!isApp(labeled?.actor, bot)) {
@@ -1351,7 +1398,7 @@ async function sessionVerdict({ github, checks, repo, number, label, bot, truste
     }
     why.push(`${reason} stopped at ${head}, and no ${context} status fails at the new head ${current}`);
   }
-  const held = await checksHeld((fn) => guarded(() => fn(checks)), repo, current);
+  const held = checksHeld(await guarded(() => checkRunsAt(current)), current);
   if (held !== null) {
     return { reason: `${label} stays at the new head: ${held}` };
   }
@@ -1365,7 +1412,7 @@ async function labeledPulls(github, repo, label) {
   );
 }
 
-async function clearSessionLabels({ github, checks, repo, bot, runNumber, trusted, verify, reads, mended }) {
+async function clearSessionLabels({ github, checks, checkRunsAt, repo, bot, runNumber, trusted, verify, reads, mended }) {
   let failed = 0;
   for (const label of SESSION_LABELS) {
     for (const [index, { number }] of rotated(await labeledPulls(github, repo, label), runNumber).entries()) {
@@ -1374,7 +1421,7 @@ async function clearSessionLabels({ github, checks, repo, bot, runNumber, truste
         continue;
       }
       try {
-        const result = await sessionVerdict({ github, checks, repo, number, label, bot, trusted, verify, reads });
+        const result = await sessionVerdict({ github, checks, checkRunsAt, repo, number, label, bot, trusted, verify, reads });
         if (result.reason !== null) {
           console.log(`clear-escalations: #${number} ${label} kept: ${result.reason}`);
           continue;
@@ -1397,10 +1444,11 @@ async function clearSessionLabels({ github, checks, repo, bot, runNumber, truste
 
 function trustedIds(env) {
   try {
-    return new Set(loadTrustedList(trustedListPath(env, env.TRUSTED_ACTORS_PATH)).humans);
+    const { humans, ids } = loadTrustedList(trustedListPath(env, env.TRUSTED_ACTORS_PATH));
+    return { trusted: new Set(humans), ownIds: new Set(ids) };
   } catch (error) {
     console.log(`clear-escalations: no stop clears on a trusted move: ${escapeCommand(error?.message ?? error)}`);
-    return null;
+    return { trusted: null, ownIds: null };
   }
 }
 
@@ -1419,6 +1467,7 @@ export async function main({ env = process.env, github, checks, verify, reader, 
     const client = (token) => createGitHub({ token, apiUrl: env.GITHUB_API_URL || undefined });
     github ??= client(env.GH_TOKEN);
     checks ??= client(env.CHECKS_TOKEN);
+    const checkRunsAt = headCheckRuns(checks, repo);
     const download = artifactDownload({ token: env.CHECKS_TOKEN, repo, apiUrl: env.GITHUB_API_URL || undefined });
     const checkers = new Map();
     const checkerFor = (number) => {
@@ -1430,7 +1479,9 @@ export async function main({ env = process.env, github, checks, verify, reader, 
     verify ??= pythonVerify(env);
     const reads = { left: NATIVE_READS_PER_RUN };
     reader = env.BABYSIT_VERIFY_GH_TOKEN ? (reader ?? client(env.BABYSIT_VERIFY_GH_TOKEN)) : null;
-    const trusted = trustedIds(env);
+    const { trusted, ownIds } = trustedIds(env);
+    const holdSwitch = readHoldSwitches(env.RESOLVED_CONFIG ?? "");
+    const switches = { freezeOnComment: holdSwitch["merge.escalation-freeze-on-comment"], trustedPush: holdSwitch["merge.escalation-trusted-push"] };
     const tip = SHA.test(env.MAIN_TIP_SHA ?? "") ? null : await github("GET", `/repos/${repo}/git/ref/heads/main`);
     const mainSha = tip === null ? env.MAIN_TIP_SHA : tip?.ref === "refs/heads/main" ? tip.object?.sha : undefined;
     if (!SHA.test(String(mainSha))) {
@@ -1449,12 +1500,12 @@ export async function main({ env = process.env, github, checks, verify, reader, 
       }
       try {
         const readAt = Date.now();
-        const result = await verdict({ github, checks, repo, number, label, bot, mainSha, lanePrs: env.LANE_PRS, verify, reads, reader, trusted, checkerFor });
+        const result = await verdict({ github, checks, checkRunsAt, repo, number, label, bot, mainSha, lanePrs: env.LANE_PRS, verify, reads, reader, trusted, ownIds, checkerFor, ...switches });
         if (result.reason !== null) {
           console.log(`clear-escalations: #${number} kept: ${result.reason}`);
           continue;
         }
-        const unsettled = await threadsSettled(github, repo, number, result.since, readAt, label);
+        const unsettled = await threadsSettled(github, repo, number, result.since, readAt, label, result.recorded === STALE_HOLD || switches.freezeOnComment);
         if (unsettled !== undefined) {
           console.log(`clear-escalations: #${number} kept: ${unsettled}`);
           continue;
@@ -1479,7 +1530,7 @@ export async function main({ env = process.env, github, checks, verify, reader, 
       }
     }
     const mended = [];
-    failed += await clearSessionLabels({ github, checks, repo, bot, runNumber: Number(env.GITHUB_RUN_NUMBER), trusted, verify, reads, mended });
+    failed += await clearSessionLabels({ github, checks, checkRunsAt, repo, bot, runNumber: Number(env.GITHUB_RUN_NUMBER), trusted, verify, reads, mended });
     if (mended.length > 0 && env.GITHUB_OUTPUT) {
       appendFileSync(env.GITHUB_OUTPUT, `${MENDED_OUTPUT}=${mended.join(" ")}\n`);
     }

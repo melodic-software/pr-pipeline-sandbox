@@ -4,13 +4,13 @@ import { appendFileSync, lstatSync, readdirSync, readFileSync, writeFileSync } f
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { ACTIONS_BOT_ID } from "../lib/lane-vocabulary.mjs";
+import { ACTIONS_BOT_ID, FEEDBACK_HOLDS } from "../lib/lane-vocabulary.mjs";
 import { runAsScript } from "../lib/run-main.mjs";
 import { bindingOf, FOOTER as LANE_FOOTER, laneChecker, laneFooter, withoutBinding, withoutLaneFooters } from "../lib/lane-binding.mjs";
-import { commentItems, FAILING, gateSource, laneHold, latestRuns, listLabelEvents, prHold, ROUND_MARKER } from "./gate-source.mjs";
+import { commentItems, FAILING, gateSource, laneHold, latestRuns, listLabelEvents, prHold, ROUND_MARKER, unblockCheckNames } from "./gate-source.mjs";
 import { retryFetch } from "../lib/retry-fetch.mjs";
 import { loadTrustedList, readRawTrustedActors, trustedListPath } from "../lib/trusted-actors.mjs";
-import { BODY_HOLD, DIFF, LANE_HOLD, refsIssue, trackerBindingText, wholeCompare } from "../pr-merge/merge-holds.mjs";
+import { DIFF, refsIssue, trackerBindingText, wholeCompare } from "../pr-merge/merge-holds.mjs";
 import { copyPathsOf, isProtectedPath, namedInScope, prPathsOf, sharedCopyPairs } from "./thread-scope.mjs";
 import { retryRung, ROUTES, stopSkip } from "./escalation-routes.mjs";
 
@@ -300,10 +300,11 @@ export function countRounds(issueComments, appId) {
   return issueComments.filter((comment) => isRoundMarker(comment, appId)).length;
 }
 
-export const MODEL_CHECK = "pr-unblock / address-feedback";
-export const REPLY_CHECK = "pr-unblock / publish-feedback";
+export const MODEL_CHECKS = unblockCheckNames("address-feedback", "address-feedback");
+export const REPLY_CHECKS = unblockCheckNames("address-feedback", "publish-feedback");
 const isModelRun = (run, conclusions) =>
-  run.name === MODEL_CHECK && run.app?.slug === "github-actions" && conclusions.includes(run.conclusion);
+  MODEL_CHECKS.includes(run.name) && run.app?.slug === "github-actions" && conclusions.includes(run.conclusion);
+const replyRung = async (api, headSha) => retryRung((await Promise.all(REPLY_CHECKS.map((name) => api.listCheckRuns(headSha, name)))).flat());
 export function countCheckRounds(checkRunsByCommit) {
   return checkRunsByCommit.filter((runs) => runs.some((run) => isModelRun(run, ["success", "failure"]))).length;
 }
@@ -780,7 +781,11 @@ export function sessionQueued({ labels = [], issueComments, headSha, isLanesApp 
 const touchesProtected = (files) => files.length >= FILES_CAP || files.some((file) => isProtectedPath(file.filename) || isProtectedPath(file.previous_filename ?? ""));
 
 async function roundsSoFar(api, pr, issueComments, appId) {
-  const checkRuns = await api.listModelRounds(pr, MODEL_CHECK);
+  const bySha = new Map();
+  for (const { sha, runs } of (await Promise.all(MODEL_CHECKS.map((name) => api.listModelRounds(pr, name)))).flat()) {
+    bySha.set(sha, [...(bySha.get(sha) ?? []), ...runs]);
+  }
+  const checkRuns = [...bySha.values()];
   return { rounds: Math.max(countRounds(issueComments, appId), countCheckRounds(checkRuns)), checkRuns };
 }
 
@@ -803,7 +808,7 @@ async function earlierFailRound({ api, pr, headSha, repository, appId, files, is
   log(`earlier-fail: ${notes.length} note item(s) from pr-verify's FAIL at ${earlierFailHeads.join(", ")}`);
   return {
     decision: "proceed",
-    modelRung: retryRung(await api.listCheckRuns(headSha, REPLY_CHECK)),
+    modelRung: await replyRung(api, headSha),
     rounds,
     maxRounds: bound,
     humanGate: labeled ? "lane-escalation" : "",
@@ -877,7 +882,7 @@ export async function select({
   const reviewComments = await api.listReviewComments(pr);
   const threads = await api.listThreads(pr);
   const owner = ownerAuthored(pull, adoption);
-  if (owner && HOLD_LINE.test(String(pull.body ?? ""))) {
+  if (owner && (pull.labels ?? []).some((label) => FEEDBACK_HOLDS.includes(label.name))) {
     return { decision: "skip", skipReason: "awaiting-human", threads: [] };
   }
   const labeled = (pull.labels ?? []).some((label) => label.name === humanGatedLabel);
@@ -942,7 +947,7 @@ export async function select({
     if (asked.length > 0) {
       return {
         decision: "proceed",
-        modelRung: retryRung(await api.listCheckRuns(headSha, REPLY_CHECK)),
+        modelRung: await replyRung(api, headSha),
         humanGate: labeled ? "lane-escalation" : "",
         threads: kept,
         file: { version: 1, repository, pr, head_sha: headSha, pr_paths: prPathsOf(files), copy_paths: copyPathsFor(files), threads: kept, pr_comments: asked },
@@ -1005,7 +1010,7 @@ export async function select({
   }
   return {
     decision: "proceed",
-    modelRung: retryRung(await api.listCheckRuns(headSha, REPLY_CHECK)),
+    modelRung: await replyRung(api, headSha),
     rounds,
     maxRounds: bound,
     humanGate: labeled ? (gated ? "fix-request" : "lane-escalation") : "",
@@ -1060,10 +1065,8 @@ export const FORBIDDEN = /<!--|-->|gh[opsur]_[A-Za-z0-9]{20}|ghs_[0-9]+_|github_
 export const BODY_LIMITS = { text: 4000, sections: 8, record: 16384 };
 
 const asciiLower = (text) => text.replace(/[A-Z]/g, (c) => c.toLowerCase());
-const GATE_LEAD = /^[ \t>]*(?:(?:hold|draft|siblings|merge-risk|refs|relates[ \t]+to):|no[ \t]+(?:linked|related)[ \t]+issue)/;
-const HOLD_WORDING = /do(?:n[^ \t\n\v\f\r]{0,3}t|[ \t\n\v\f\r]+not)[ \t\n\v\f\r]+merge/g;
+const GATE_LEAD = /^[ \t>]*(?:(?:draft|siblings|merge-risk|refs|relates[ \t]+to):|no[ \t]+(?:linked|related)[ \t]+issue)/;
 const GATE_ANYWHERE = [
-  new RegExp(HOLD_WORDING.source),
   /(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)[ \t]*:?[ \t]*(?:[a-z0-9_.-]+\/[a-z0-9_.-]+)?#[0-9]+/,
   /(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?[ \t]*https?:\/\/github\.com\/[a-z0-9_.-]+\/[a-z0-9_.-]+\/issues\/[0-9]+/,
 ];
@@ -1081,11 +1084,6 @@ export function gateLines(body) {
     }
     if (followUps ? /[^ \t]/.test(line) : GATE_LEAD.test(lower) || GATE_ANYWHERE.some((re) => re.test(lower))) {
       found.push(line);
-    }
-  }
-  for (const [match] of asciiLower(String(body ?? "").replace(/\r/g, "")).matchAll(HOLD_WORDING)) {
-    if (match.includes("\n")) {
-      found.push(`hold wording across lines: ${match.replace(/[ \t\n\v\f\r]+/g, " ")}`);
     }
   }
   return found.sort();
@@ -1111,7 +1109,7 @@ export function sectionRefusal(text) {
   if (BAD_CHARS.test(value) || FORBIDDEN.test(value)) {
     return "a control character, an HTML comment or a token";
   }
-  if (gateLines(value).length > 0 || BODY_HOLD.test(value) || LANE_HOLD.test(value) || refsIssue(value) !== null) {
+  if (gateLines(value).length > 0 || refsIssue(value) !== null) {
     return "a line a gate reads";
   }
   return SECTION_REFUSALS.find(([shape]) => shape.test(value))?.[1] ?? null;
@@ -1285,7 +1283,7 @@ const TREE_QUERY = `query($owner: String!, $name: String!, $expression: String!)
 }`;
 
 export const QUEUE_ENTRY_QUERY = `query($owner: String!, $name: String!, $pr: Int!) {
-  repository(owner: $owner, name: $name) { pullRequest(number: $pr) { id mergeQueueEntry { id } } }
+  repository(owner: $owner, name: $name) { pullRequest(number: $pr) { id headRefOid mergeQueueEntry { id } } }
 }`;
 export const DEQUEUE_MUTATION = "mutation($id: ID!) { dequeuePullRequest(input: { id: $id }) { clientMutationId } }";
 
@@ -1412,7 +1410,7 @@ export function createGitHubApi({ token, repository, apiUrl, graphqlUrl, fetch: 
   const eachCommit = async (shas, check) => {
     const runs = [];
     for (const sha of shas) {
-      runs.push(await checkRunsNamed(sha, check));
+      runs.push({ sha, runs: await checkRunsNamed(sha, check) });
     }
     return runs;
   };
@@ -1449,17 +1447,19 @@ export function createGitHubApi({ token, repository, apiUrl, graphqlUrl, fetch: 
       const runs = [];
       for (const { commit } of commits.nodes) {
         const suites = commit.checkSuites;
-        runs.push(
-          suites.pageInfo.hasNextPage || suites.nodes.some((suite) => suite.checkRuns.pageInfo.hasNextPage)
-            ? await checkRunsNamed(commit.oid, check)
-            : [...new Map(suites.nodes.flatMap((suite) => suite.checkRuns.nodes).map((run) => [run.databaseId, run])).values()].map((run) => ({
-                id: run.databaseId,
-                name: run.name,
-                app: { slug: "github-actions" },
-                conclusion: String(run.conclusion ?? "").toLowerCase() || null,
-                completed_at: run.completedAt,
-              })),
-        );
+        runs.push({
+          sha: commit.oid,
+          runs:
+            suites.pageInfo.hasNextPage || suites.nodes.some((suite) => suite.checkRuns.pageInfo.hasNextPage)
+              ? await checkRunsNamed(commit.oid, check)
+              : [...new Map(suites.nodes.flatMap((suite) => suite.checkRuns.nodes).map((run) => [run.databaseId, run])).values()].map((run) => ({
+                  id: run.databaseId,
+                  name: run.name,
+                  app: { slug: "github-actions" },
+                  conclusion: String(run.conclusion ?? "").toLowerCase() || null,
+                  completed_at: run.completedAt,
+                })),
+        });
       }
       return runs;
     },
@@ -1579,7 +1579,7 @@ export function createGitHubApi({ token, repository, apiUrl, graphqlUrl, fetch: 
     },
     async readQueueEntry(pr) {
       const pull = (await graphql(QUEUE_ENTRY_QUERY, { owner, name, pr })).repository.pullRequest;
-      return { id: pull.id, queued: pull.mergeQueueEntry !== null };
+      return { id: pull.id, head: pull.headRefOid, queued: pull.mergeQueueEntry !== null };
     },
     async dequeuePull(id) {
       await graphql(DEQUEUE_MUTATION, { id });
@@ -1674,8 +1674,6 @@ export const NO_ADOPTION = Object.freeze({ ownerIds: Object.freeze(new Set()), i
 
 export const ownerAuthored = (pull, adoption = NO_ADOPTION) =>
   adoption.idleHours !== undefined && pull.user?.type === "User" && adoption.ownerIds.has(pull.user?.id);
-
-export const HOLD_LINE = /(?:^|(?<=[\r\n]))[^\S\r\n]*hold:/i;
 
 export async function ownerAdoption(env, log = () => {}) {
   try {
@@ -1780,6 +1778,22 @@ export async function main(argv, env, { api, actions, plan, readSpec: specReader
       log,
     });
   };
+  if (command === "select" && env.CLEARED_HEAD) {
+    if (!SHA.test(env.CLEARED_HEAD) || env.VERIFY_PASS_HEAD || env.VERIFY_EARLIER_FAIL_HEADS) {
+      throw new Error("CLEARED_HEAD is not a commit id, or comes with a pr-verify head");
+    }
+    if (!env.DISPATCHER_RUN_ID) {
+      throw new Error("only a dispatcher run sends a cleared head");
+    }
+    if (env.CLEARED_HEAD !== env.HEAD_SHA) {
+      log(`skip: the PR head ${env.HEAD_SHA} is not ${env.CLEARED_HEAD}, whose review cleared a thread`);
+      return 0;
+    }
+    const pull = pullFromFile(env.PULL_FILE, pr, env.HEAD_SHA);
+    output("person-opened", String(pull !== undefined && ownerPull(pull, trustedHumansFrom(env.TRUSTED_ACTORS))));
+    log(`cleared-only: head ${env.HEAD_SHA}; resolve-feedback-threads judges the threads`);
+    return 0;
+  }
   if (command === "select" && env.VERIFY_PASS_HEAD) {
     need(env, ["THREAD_FILE", "RUN_FILE"]);
     if (!SHA.test(env.VERIFY_PASS_HEAD)) {

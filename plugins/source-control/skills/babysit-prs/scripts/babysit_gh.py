@@ -12,6 +12,7 @@ import math
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -421,18 +422,30 @@ def _send_once(
     include = not binary and _includes_headers(args)
     token = _api_budget_token(env_overrides)
     traced = guarded and not include and token is not None
+    seam = _seam_argv() if guarded else None
+    env = dict(env_overrides or {})
+    if traced:
+        env["GH_DEBUG"] = "1"
+    if seam:
+        env["GHX_TAG"] = os.environ.get("GHX_TAG") or "babysit"
+    argv = [*(seam or ["gh"]), *(["api", "-i", *args[1:]] if include else args)]
     proc = run_command(
-        ["gh", "api", "-i", *args[1:]] if include else ["gh", *args],
-        allowed_executables=("gh",),
+        argv,
+        allowed_executables=(argv[0],),
         timeout_seconds=(
             timeout_seconds if timeout_seconds is not None else _default_timeout_seconds
         ),
         check=False,
-        env_overrides={**(env_overrides or {}), "GH_DEBUG": "1"}
-        if traced
-        else env_overrides,
+        env_overrides=env or env_overrides,
         binary=binary,
     )
+    if seam and proc.returncode == SEAM_COOL_DOWN_EXIT:
+        until = re.search(r"until epoch (\d{1,12})", proc.stderr or "")
+        raise _trip(
+            pool or ALL_POOLS,
+            int(until.group(1)) if until else None,
+            (proc.stderr or "gh-reads cool-down").strip().splitlines()[0],
+        )
     status, headers = None, {}
     if include:
         status, headers, proc.stdout = _split_headers(proc.stdout)
@@ -443,6 +456,37 @@ def _send_once(
     if guarded:
         _guard_response(limits_pool, args, proc, status, headers, binary=binary)
     return proc, headers, status
+
+
+SEAM_COOL_DOWN_EXIT = 75
+_WINDOWS = os.name == "nt"
+
+
+def _seam_argv() -> list[str] | None:
+    """`[bash, gh-reads.sh]` when an agent-side read goes through the seam,
+    by lib/gh.sh's rule (GHX_READ_WRAPPER, else SOURCE_CONTROL_GH, is
+    `reads`); None in CI, where RUNNER_TEMP's stop file is the contract."""
+    wrapper = os.environ.get("GHX_READ_WRAPPER") or os.environ.get("SOURCE_CONTROL_GH")
+    if (
+        os.environ.get("RUNNER_TEMP")
+        or wrapper != "reads"
+        or _SEAM is None
+        or not _SEAM.is_file()
+    ):
+        return None
+    bash = _seam_bash()
+    return None if bash is None else [bash, str(_SEAM)]
+
+
+def _seam_bash() -> str | None:
+    """Git Bash on Windows, found beside git, never System32's WSL bash."""
+    if not _WINDOWS:
+        return shutil.which("bash")
+    git = shutil.which("git")
+    if git is None:
+        return None
+    bash = Path(git).parents[1] / "bin" / "bash.exe"
+    return str(bash) if bash.is_file() else None
 
 
 RATE_LIMIT_STATUSES = frozenset({403, 429})
@@ -463,6 +507,7 @@ ALL_POOLS = "*"
 _SUBCOMMAND_POOLS = ("core", "graphql")
 _PARENTS = Path(__file__).resolve().parents
 _REPO_ROOT = _PARENTS[5] if len(_PARENTS) > 5 else None
+_SEAM = _PARENTS[3] / "lib" / "gh-reads.sh" if len(_PARENTS) > 3 else None
 _CONVENTIONS = None if _REPO_ROOT is None else _REPO_ROOT / "docs" / "conventions"
 LIMITS_CONFIG = None if _CONVENTIONS is None else _CONVENTIONS / "pr-pipeline.yaml"
 LIMITS_DEFAULTS = (
@@ -2852,6 +2897,37 @@ def main_review_critical(
                 elif main_review_stop(each) is None:
                     found[lane] = max(found[lane], int(each[1]))
     return found
+
+
+def collect_main_review_pending(
+    repo: str,
+    head_sha: str,
+    review_workflow: str,
+    require_workflow: str,
+    env_overrides: Mapping[str, str] | None = None,
+) -> dict[str, list[Any] | None]:
+    """The run listings `babysit_review_evidence.main_review_pending` reads:
+    the newest 100 runs of `review_workflow` (`review_runs`) and the
+    `pull_request` runs of `require_workflow` on `head_sha` (`require_runs`).
+    A listing that does not read is None, which reads as nothing pending."""
+
+    def runs(path: str) -> list[Any] | None:
+        try:
+            listed = json_object(_api_read(path, env_overrides)).get("workflow_runs")
+        except (RuntimeError, ValueError):
+            return None
+        return listed if isinstance(listed, list) else None
+
+    base = f"repos/{repo}/actions/workflows"
+    return {
+        "review_runs": runs(
+            f"{base}/{quote(review_workflow.rsplit('/', 1)[-1])}/runs?per_page=100"
+        ),
+        "require_runs": runs(
+            f"{base}/{quote(require_workflow.rsplit('/', 1)[-1])}/runs"
+            f"?head_sha={head_sha}&event=pull_request&per_page=100"
+        ),
+    }
 
 
 def collect_main_review_critical(

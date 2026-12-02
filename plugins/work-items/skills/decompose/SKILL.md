@@ -1,5 +1,5 @@
 ---
-description: "Turn a plan, spec, or PRD into independently-grabbable vertical-slice work items, classify each AFK (agent-ready) or HITL (needs-human), and publish them blockers-first with dependency edges, optionally under a spec container. Also re-slices (reroutes) when the spec changes mid-flight. Use when the user wants a plan, PRD, or brief broken into tickets or work items, published to the tracker, or re-decomposed. Single-item CRUD is /work-items:track; executing one is /work-items:work."
+description: "Turn a plan, spec, or PRD into vertical-slice work items, classify AFK (agent-ready) or HITL (needs-human), publish blockers-first with dependencies (optional spec container), or re-slice mid-flight. Use when: 'break plan into tickets', 'decompose PRD into work items'. Not for single-item CRUD: /work-items:track; execution: /work-items:work."
 argument-hint: "[source]"
 user-invocable: true
 disable-model-invocation: false
@@ -7,6 +7,8 @@ metadata:
   workflow-stage: decompose
   summary: Break a plan into vertical-slice work items with dependencies
 ---
+
+# Decompose
 
 ## Variables
 
@@ -119,31 +121,7 @@ A build vertical slice waiting on an unresolved decision names that investigatio
 
 ### 2b. Wide refactors: expand, migrate, contract
 
-Some changes are mechanical but reach so many call sites that one item would break every consumer
-at the same moment: moving every logging call onto a new structured-logging API, renaming a
-configuration key that dozens of packages read, or replacing a message envelope. No vertical slice
-fits them. Publish this item set instead, which keeps the default branch green after each merge:
-
-| Item | Lands | Blocked by |
-|---|---|---|
-| Expand | The replacement, added next to the current form; every consumer still works | nothing |
-| Migrate, one item per consumer batch | That batch's call sites on the new form; merges green alone | Expand |
-| Contract | The old form removed, once no call site uses it | every migrate batch |
-
-When a shared integration point (a stored schema, a protocol other services speak) forces expand
-and contract into one coordinated release window, write that into both item bodies.
-
-**Fallback: one integration branch.** Use it only when migrate batches cannot each merge green into
-the default branch, because a shared runtime, a coupled deploy, or a dual write that cannot be
-isolated ties them together. The item set and its order stay as in the table, with two changes:
-every batch targets one shared **integration branch** instead of the default branch, and one more
-item, **integrate-and-verify**, comes last, blocked by every batch. CI has to pass at that item;
-nothing earlier promises green. Batches that can each merge green never take this fallback.
-
-`/work-items:work` provisions every item's worktree from the default branch and opens its PR
-against the default branch, so items on the integration branch cannot run on that path. They need
-a separate workflow on the shared branch: the operator works it directly, or `/work-items:ship run`
-runs them onto it. Do not change `/work-items:work` to target the integration branch.
+When one change reaches so many call sites that a single item would break every consumer at once, read [context/wide-refactors.md](context/wide-refactors.md).
 
 ### 3. Present for approval
 
@@ -190,6 +168,11 @@ Ask the user:
 Iterate one question at a time until the user approves, never publish an unapproved breakdown.
 
 ### 4. Publish items
+
+When the bound tracker is `jira`, this step cannot run: that adapter is consume-only and creates no
+items. When the source is a Confluence page, hand that page to `/atlassian:spec-to-backlog` (if
+enabled) with the slices approved at Step 3 as the breakdown to keep; otherwise report the approved
+breakdown for manual entry ("Boundary" below).
 
 For each approved item, create a work item via the seam (`${CLAUDE_PLUGIN_ROOT}/tools/work-item-tracker/work-item-tracker.sh create-item`; `/work-items:track add` is the canonical creation path), applying the house style read at Step 3 to the container and every item. When a spec container was approved, create the **container first** ("Container lifecycle" below) and add `--parent "<container-id>"` to every item's `create-item` so each is a native sub-item. When the source is a tracker item (`#<item-number>`, or a map an accepted `Source map:` line names), attach native sub-items to it too: with no container, add `--parent "<source-item-id>"` to every item's `create-item`, so the created items become children of the source item; with a container, add it to the container's `create-item`, so the container sits under the source item and the items under the container. **Publish every blocker before the items that wait on it**, so real IDs exist to fill the `--blocked-by` edges of dependents (native dependency edges, not just body text):
 
@@ -329,7 +312,7 @@ Fill the sections this way:
 
 An item body is read by whoever picks the item up, so write it bottom line first with no filler: invoke `/writing:be-concise` (if enabled) via the Skill tool; otherwise apply that discipline inline. The section shape above, the approved Demo line, every acceptance criterion with its id and any `(passes at base; kept: <reason>)` note, the copied Problem, Goal and Constraints lines, every copied assumption row, every inlined decision with its Q/D id, the quoted design excerpt, and the closing born-triaged marker survive unchanged.
 
-Classify per taxonomy: the **issue type** from the item's nature. `Bug` (fixing broken behavior), `Feature` (new capability), `Task` (everything else). Set through the seam's `--type` on org repos (native Issue Type), or a `type:` label on personal / non-org repos. Stamp the Issue Type only, and write no status field; `area:` from the affected module; the autonomous-eligible label for AFK items, the human-gated label for HITL + investigation items. The seam records `--blocked-by` as a native dependency edge; the body's `## Depends on` list repeats it for people reading the item.
+Classify per taxonomy: the **issue type** from the item's nature. `Bug` (fixing broken behavior), `Feature` (new capability), `Task` (everything else). Set through the seam's `--type` on org repos (native Issue Type), or a `type:` label on personal / non-org repos. Stamp the Issue Type only, and write no status field; `area:` from the affected module; the autonomous-eligible label for AFK items, the human-gated label for HITL + investigation items. The seam records `--blocked-by` as a native dependency edge; the body's `## Depends on` list repeats it for people reading the item. For non-blocking cross-references between items, link them via `"$TRACKER" link-relates <id> --related-to <other-id>` (falling back to a `Refs` link on exit `6`). When publishing a spec container or decomposing from a full source plan or HTML report, optionally attach the full source document via `"$TRACKER" put-artifact <container-or-parent-id> --body-file <path> --name <name>` and post a concise summary comment linking `artifact.url` (falling back to comment text on exit `6`).
 
 Items published here are **born triaged**: they enter the tracker classified, role-labeled, and briefed at creation, so `/work-items:triage` never re-processes them. Keep the body's last line, `<!-- work-items:born-triaged -->`, verbatim: a repository's intake automation may key on it, together with the author, the Issue Type and the role label, to skip items born triaged.
 
@@ -353,6 +336,22 @@ them with `/work-items:ship run #<container-id>` (it runs a published spec conta
 otherwise, or away from the keyboard, leave the agent-ready items for the lanes, which pick them
 up from the frontier.
 
+## Boundary, the `atlassian:spec-to-backlog` marketplace skill
+
+Both turn a spec into a backlog; they meet when the bound tracker is `jira`.
+
+- **`atlassian:spec-to-backlog` (official marketplace plugin, opt-in)**: creates Jira issues from a
+  Confluence spec, invoked as `/atlassian:spec-to-backlog`
+  ([records](reference/native-surfaces.md)).
+- **This skill (marketplace plugin)**: slices, classifies and publishes through the bound tracker,
+  whose `jira` adapter publishes nothing.
+
+**Routing:** with a `jira` binding, this skill keeps Steps 1 to 3; for a Confluence page source it
+routes publishing to `/atlassian:spec-to-backlog` (if enabled), and any other source is reported for
+manual entry. Every other tracker publishes here.
+
+**Mutation gate:** that skill creates Jira issues, so it runs only after Step 3's approval.
+
 ## Spoke paths
 
 The `context/` files write the plugin's root directory as `<plugin-root>`, which is `${CLAUDE_PLUGIN_ROOT}`. Put that path in place of the
@@ -364,7 +363,7 @@ substituted. Basis: the plugins reference,
 ## Next
 
 - A vertical slice ready to build: /work-items:work.
-- At the keyboard, with a spec container published, to run its items: /work-items:ship run #<container-id>.
+- At the keyboard, with a spec container published, to run its items: /work-items:ship run #`<container-id>`.
 
 ## Re-decompose (rerouting)
 

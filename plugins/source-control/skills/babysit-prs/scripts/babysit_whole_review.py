@@ -38,7 +38,7 @@ import sys
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import diff_risk
@@ -266,46 +266,48 @@ def _graphql(query: str, node_id: str) -> bool:
 
 HOLD_STATE = (
     "query($id: ID!) { node(id: $id) { ... on PullRequest {"
-    " isDraft body labels(first: 100) { totalCount nodes { name } } } } }"
+    " isDraft labels(first: 100) { totalCount nodes { name } } } } }"
 )
 
 
-def _held(node_id: str, human_gated: str) -> str | None:
+def _held(node_id: str, human_gated: str, holds: Iterable[str]) -> str | None:
     """Why the pull request, read now, must not be toggled, or None: it is
     already a draft (a person's, whose hold a mark-ready would undo), carries
-    a merge-hold label, the tracker's `human_gated` role label or a body hold,
-    or did not read whole."""
-    import babysit_merge_policy as merge_policy  # noqa: PLC0415 - import cycle
-
+    one of `holds` (the merge-hold labels) or the tracker's `human_gated` role
+    label, or did not read whole."""
     proc = _graphql_capture(HOLD_STATE, node_id)
     try:
         node = json.loads(proc.stdout)["data"]["node"] if proc.returncode == 0 else None
         labels = node["labels"]
         names = {str(n["name"]).casefold() for n in labels["nodes"]}
         whole = labels["totalCount"] == len(labels["nodes"])
-        draft, body = node["isDraft"], str(node["body"] or "")
+        draft = node["isDraft"]
     except (KeyError, TypeError, ValueError):
         return "hold-state-unread"
     if draft is not False:
         return "already-draft"
     if not whole:
         return "hold-state-unread"
-    holds = {*merge_policy.MERGE_HOLD_LABELS, human_gated}
-    if names & {label.casefold() for label in holds}:
+    if names & {label.casefold() for label in (*holds, human_gated)}:
         return "hold-label"
-    if merge_policy.BODY_MERGE_HOLD_RE.search(body):
-        return "body-hold"
     return None
 
 
 def toggle(
-    node_id: str, *, human_gated: str, sleep: Any = time.sleep
+    node_id: str,
+    *,
+    human_gated: str,
+    holds: Iterable[str] = (),
+    sleep: Any = time.sleep,
 ) -> dict[str, Any]:
     """Draft, then ready again; `ready_for_review` runs a whole review. The
-    draft state and holds, `human_gated` (the tracker's role label) among
-    them, are read just before, so a person's draft or hold set since the
-    caller's listing is never undone."""
-    held = _held(node_id, human_gated)
+    draft state and holds, `human_gated` (the tracker's role label) and the
+    merge-hold labels among them (`merge_policy.merge_hold_labels` over
+    `holds`, the tracker binding's), are read just before, so a person's
+    draft or hold set since the caller's listing is never undone."""
+    import babysit_merge_policy as merge_policy  # noqa: PLC0415 - import cycle
+
+    held = _held(node_id, human_gated, merge_policy.merge_hold_labels(holds))
     if held is not None:
         return {"toggled": False, "skipped": held}
     if not _graphql(CONVERT, node_id):
@@ -456,6 +458,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     for cmd in (req, tog):
         cmd.add_argument("--node-id", required=True)
     tog.add_argument("--human-gated", required=True)
+    tog.add_argument(
+        "--hold-label",
+        action="append",
+        default=[],
+        help="a merge-hold label beyond the built-in ones (repeatable)",
+    )
     for name in ("--repo", "--identity", "--head"):
         req.add_argument(name, required=True)
     args = parser.parse_args(argv)
@@ -471,7 +479,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"line": lines[-1]} if answer == {"toggle": True} else answer))
         return 0
     if args.command == "toggle":
-        result = toggle(args.node_id, human_gated=args.human_gated)
+        result = toggle(
+            args.node_id, human_gated=args.human_gated, holds=args.hold_label
+        )
         print(json.dumps(result))
         return 0 if result["toggled"] else 1
     drafts = json.loads(Path(args.drafts).read_text())

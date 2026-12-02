@@ -58,18 +58,21 @@ retried_refusal() {
     notes=$(gh api "repos/$GITHUB_REPOSITORY/check-runs/$id/annotations?per_page=100") || return 1
     annotations=$(jq -c --arg id "$id" --argjson notes "$notes" '. + {($id): $notes}' <<<"$annotations") || return 1
   done
-  rounds=$(gh api "repos/$GITHUB_REPOSITORY/commits/${HEAD_SHA:-}/check-runs?check_name=pr-unblock%20%2F%20address-feedback&per_page=100") || return 1
+  rounds=$(gh api "repos/$GITHUB_REPOSITORY/commits/${HEAD_SHA:-}/check-runs?check_name=pr-unblock-address-feedback%20%2F%20address-feedback&per_page=100") || return 1
+  earlier_rounds=$(gh api "repos/$GITHUB_REPOSITORY/commits/${HEAD_SHA:-}/check-runs?check_name=pr-unblock%20%2F%20address-feedback&per_page=100") || return 1
   # shellcheck disable=SC2016 # a JavaScript template literal, not a shell expansion
-  REFIRE_MODULE="$(dirname "${BASH_SOURCE[0]}")/../pr-merge/refire-refused.mjs" DISPATCH_MODULE="$(dirname "${BASH_SOURCE[0]}")/feedback-dispatch.mjs" JOBS="$jobs" ANNOTATIONS="$annotations" ROUNDS="$rounds" node --input-type=module -e '
+  REFIRE_MODULE="$(dirname "${BASH_SOURCE[0]}")/../pr-merge/refire-refused.mjs" WORKFLOW_REF="${GITHUB_WORKFLOW_REF:-}" DISPATCH_MODULE="$(dirname "${BASH_SOURCE[0]}")/feedback-dispatch.mjs" JOBS="$jobs" ANNOTATIONS="$annotations" ROUNDS="[$rounds,$earlier_rounds]" node --input-type=module -e '
     const { pathToFileURL } = await import("node:url");
-    const { tokenRefusal } = await import(pathToFileURL(process.env.REFIRE_MODULE).href);
+    const { LANES, tokenRefusal } = await import(pathToFileURL(process.env.REFIRE_MODULE).href);
     const { DEFAULTS, SWEEP_HEAD_CAP } = await import(pathToFileURL(process.env.DISPATCH_MODULE).href);
     const notes = JSON.parse(process.env.ANNOTATIONS);
-    const why = await tokenRefusal({ jobs: JSON.parse(process.env.JOBS).jobs, readAnnotations: async (id) => notes[id] ?? [], activity: "address-feedback" });
+    const lane = LANES[/\.github\/workflows\/([^/@]+)@/.exec(process.env.WORKFLOW_REF)?.[1]];
+    const why = await tokenRefusal({ jobs: JSON.parse(process.env.JOBS).jobs, readAnnotations: async (id) => notes[id] ?? [], lane, activity: "address-feedback" });
     if (why === null || why.kind === "transient") process.exit(1);
-    // The URL names the check; a renamed one reads no rounds, so post.
-    if (DEFAULTS.checkName !== "pr-unblock / address-feedback") process.exit(1);
-    const rounds = (JSON.parse(process.env.ROUNDS).check_runs ?? []).filter((c) => c.name === DEFAULTS.checkName && c.app?.id === DEFAULTS.appId).length;
+    // The URLs name the checks; a renamed one reads no rounds, so post.
+    if (DEFAULTS.checkName !== "pr-unblock-address-feedback / address-feedback" || DEFAULTS.earlierCheckName !== "pr-unblock / address-feedback") process.exit(1);
+    const names = [DEFAULTS.checkName, DEFAULTS.earlierCheckName];
+    const rounds = JSON.parse(process.env.ROUNDS).flatMap((read) => read.check_runs ?? []).filter((c) => names.includes(c.name) && c.app?.id === DEFAULTS.appId).length;
     if (rounds >= SWEEP_HEAD_CAP) process.exit(1);
     process.stdout.write(`workflow-modified, ${why.path}`);' 2>/dev/null
 }
@@ -144,7 +147,7 @@ esac
 
 bot=${LANES_BOT_LOGIN:-melodic-automation-lanes[bot]}
 issue="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER"
-dispatch="gh workflow run pr-unblock.yml -R $GITHUB_REPOSITORY -f pr-number=$PR_NUMBER -f activity=$activity"
+dispatch="gh workflow run pr-unblock-$activity.yml -R $GITHUB_REPOSITORY -f pr-number=$PR_NUMBER"
 tracker=${TRACKER_CONFIG:-.base/docs/conventions/work-items.yaml}
 label=needs-human
 if [[ -f $tracker ]]; then
@@ -161,14 +164,13 @@ fi
 if [[ $route == hold ]]; then
   marker='<!-- work-items:escalation lane=pr-unblock kind=escalated -->'
   key_line="<!-- pr-unblock resume-key=$HEAD_SHA -->"
-  reason_lines=''
-  if [[ -n $owner_reason ]]; then
-    reason_lines=$(STOP_REASON_MODULE="$(dirname "${BASH_SOURCE[0]}")/../lib/stop-reason.mjs" OWNER_REASON=$owner_reason node --input-type=module -e '
-      const { pathToFileURL } = await import("node:url");
-      const m = await import(pathToFileURL(process.env.STOP_REASON_MODULE).href);
-      process.stdout.write(m.personReasonLines("pr-unblock", process.env.OWNER_REASON).join("\n"));') ||
-      die "cannot write the stop-reason lines for $ESCALATION_REASON"
-  fi
+  reason_lines=$(STOP_REASON_MODULE="$(dirname "${BASH_SOURCE[0]}")/../lib/stop-reason.mjs" OWNER_REASON=$owner_reason node --input-type=module -e '
+    const { pathToFileURL } = await import("node:url");
+    const m = await import(pathToFileURL(process.env.STOP_REASON_MODULE).href);
+    const code = process.env.OWNER_REASON;
+    const [marker, line] = code ? m.personReasonLines("pr-unblock", code) : [];
+    process.stdout.write([marker, m.holdReasonMarker("pr-unblock", code || "intent"), line].filter(Boolean).join("\n"));') ||
+    die "cannot write the reason lines for $ESCALATION_REASON"
   labeled=$(gh api "$issue" | jq --arg l "$label" '[.labels[].name] | index($l) != null')
   if [[ $labeled == true ]]; then
     marked=$(gh api --paginate "$issue/comments?per_page=100" | jq -s --arg bot "$bot" --arg m "$marker" --arg k "$key_line" \
@@ -223,7 +225,7 @@ if [[ $ESCALATION_REASON == feedback-not-converging || $ESCALATION_REASON == fee
     threads='- the open review threads could not be read; see the pull request'"'"'s Files changed tab'
   fi
   if [[ $ESCALATION_REASON == feedback-not-converging ]]; then
-    details=$'\n'"The review rounds are not converging after the round cap and one fresh fixer round. Open review threads:"$'\n\n'"$threads"$'\n'
+    details=$'\n'"Open review threads:"$'\n\n'"$threads"$'\n'
   else
     details=$'\n<details>\n<summary>Open review threads: the disputed finding is one of them</summary>\n\n'"$threads"$'\n\n</details>'
   fi
@@ -253,12 +255,12 @@ if [[ $route == fail ]]; then
   if [[ ${GITHUB_RUN_ID:-} =~ ^[1-9][0-9]*$ ]]; then
     run_line="- Run: ${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"$'\n'
   fi
-  labels_line='The lane sets no label: the run'
+  labels_line='sets no label; the run'
   if [[ -n $session_label ]]; then
-    labels_line="The lane labels it \`$session_label\` for a session builder, who makes the change this lane cannot, and the run"
+    labels_line="labels it \`$session_label\` for a session builder, who makes the change this lane cannot; the run"
   fi
   more=''
-  next_text='When a retry on this head can change the outcome, the lane runs one on its own, up to its per-head cap, and edits this comment if it stops again; a run that does not stop clears the status. When no retry can (a review thread the lane does not take or settle, or a failing check after the retries are spent), a person resolves the threads or gets the checks green, then dispatches the workflow below: that run finds the cause gone and clears the status. On a pull request the lanes App opened, the dispatchers start that run once per stop; on any other, a person does. A new commit to the branch starts clean.'
+  next_text='When a retry on this head can change the outcome, the lane runs one on its own, up to its per-head cap, and edits this comment if it stops again; a run that does not stop clears the status. When no retry can (a review thread the lane does not take or settle, or a failing check after the retries are spent), a person resolves the threads or gets the checks green, then dispatches the workflow below: that run finds the cause gone and clears the status. On a pull request the lanes App opened, the dispatchers start that run, up to three times per stop; on any other, a person does. A new commit to the branch starts clean.'
   if [[ $ESCALATION_REASON == feedback-not-converging && ${lane_pr:-false} == true ]]; then
     next_text="The pr-merge lane closes this pull request on its next run and re-admits its issue for a fresh attempt. To keep it open for one more round, first add \`$label\`, which holds the close but not a requested round, then reply on a thread, from an account with write access, starting \`PR-fix lane: please fix this finding\`. \`do-not-merge\` holds the close too, but it also stops the lane's rounds, so with it a person resolves the threads and dispatches the workflow below before removing it."
   elif [[ $ESCALATION_REASON == feedback-not-converging ]]; then
@@ -266,18 +268,25 @@ if [[ $route == fail ]]; then
   fi
   cat >"$body" <<EOF
 $marker
-The pr-unblock lane stopped \`$activity\` on this pull request: $why. $labels_line ends in a failing \`$context\` status on the head the lane gated.
+### pr-unblock / $activity
+Stopped: $why.
 
 - Reason: \`$ESCALATION_REASON\`
 - Head: \`$HEAD_SHA\`
-$run_line$details
+- Status: the lane $labels_line ends in a failing \`$context\` status on this head.
+$run_line
+<details>
+<summary>How the lane runs it again</summary>
+$details
 $next_text$more
 
-To run it again on this head now, dispatch the \`pr-unblock\` workflow:
+To run it again on this head now, dispatch the \`pr-unblock-$activity\` workflow:
 
 \`\`\`sh
 $dispatch
 \`\`\`
+
+</details>
 EOF
   if [[ -n $session_label ]] && [[ $(gh api "$issue" | jq --arg l "$session_label" '[.labels[].name] | index($l) != null') != true ]]; then
     gh api -X POST "$issue/labels" -f "labels[]=$session_label" >/dev/null
@@ -299,15 +308,15 @@ EOF
 fi
 
 if [[ -n $activity ]]; then
-  resume="- To resume: deal with the reason above, remove the \`$label\` label (and \`do-not-merge\`, if set), then dispatch the \`pr-unblock\` workflow:"$'\n\n```sh\n'"$dispatch"$'\n```'
+  resume="- To resume: deal with the reason above, remove the \`$label\` label (and \`do-not-merge\`, if set), then dispatch the \`pr-unblock-$activity\` workflow:"$'\n\n```sh\n'"$dispatch"$'\n```'
 else
   resume="- To resume: deal with the reason above, then remove the \`$label\` label (and \`do-not-merge\`, if set)."
 fi
 {
   printf '%s\n%s\n' "$marker" "$key_line"
-  [[ -z $reason_lines ]] || printf '%s\n' "${reason_lines%%$'\n'*}"
+  grep '^<!--' <<<"$reason_lines"
   printf '### pr-unblock / report-escalation\nHeld for a person: %s.\n' "$why"
-  [[ -z $reason_lines ]] || printf '%s\n' "${reason_lines#*$'\n'}"
+  grep -v '^<!--' <<<"$reason_lines" || true
 } >"$body"
 cat >>"$body" <<EOF
 

@@ -34,10 +34,31 @@ LINKED_ISSUE = 999
 LINKED_REF = f"owner/repo#{LINKED_ISSUE}"
 
 
-def role_label_stub(label: str = "needs-human") -> Any:
-    """A patcher for the tracker's role label reads: `label` for the
-    human-gated role an autonomous gate reads, each other role's default;
-    started per module so no test reads GitHub."""
+class _Patchers:
+    def __init__(self, *patchers: Any) -> None:
+        self.patchers = patchers
+
+    def start(self) -> None:
+        for patcher in self.patchers:
+            patcher.start()
+
+    def stop(self) -> None:
+        for patcher in self.patchers:
+            patcher.stop()
+
+    def __enter__(self) -> "_Patchers":
+        self.start()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.stop()
+
+
+def role_label_stub(label: str = "needs-human", holds: tuple[str, ...] = ()) -> Any:
+    """A patcher for the tracker binding's reads: `label` for the
+    human-gated role an autonomous gate reads, each other role's default,
+    and `holds` as its `config.merge_hold_labels`; started per module so no
+    test reads GitHub."""
 
     def read(
         owner: str,
@@ -49,7 +70,14 @@ def role_label_stub(label: str = "needs-human") -> Any:
     ) -> str:
         return label if role == "human-gated" else default
 
-    return mock.patch.object(postmerge, "_role_label", side_effect=read)
+    return _Patchers(
+        mock.patch.object(postmerge, "_role_label", side_effect=read),
+        mock.patch.object(
+            postmerge,
+            "_merge_hold_labels",
+            side_effect=lambda *_: merge.merge_policy.merge_hold_labels(holds),
+        ),
+    )
 
 
 _role_label = role_label_stub()
@@ -334,16 +362,22 @@ class TierFallsBackPerCriterion(TierEvaluateHarness):
         self.assertIsNone(result["autopilotMergeTier"]["distinctBotApproval"])
         self.assertFalse(result["ready"])
 
-    def test_plain_do_not_merge_comment_blocks(self) -> None:
+    def test_a_do_not_merge_comment_holds_nothing_but_the_label_does(self) -> None:
         comment = {
             "author": {"login": "maintainer", "__typename": "User", "is_bot": False},
             "body": "Please do not merge this PR yet.",
         }
         result = self._evaluate(_pr(), issue_comments=[comment])
-        self.assertIn(
-            "maintainer", result["autopilotMergeTier"]["humanBlockingComments"]
+        self.assertEqual(result["autopilotMergeTier"]["humanBlockingComments"], [])
+        self.assertTrue(result["ready"], result["blockers"])
+        labeled = self._evaluate(
+            _pr(labels=[{"name": "do-not-merge"}]), issue_comments=[comment]
         )
-        self.assertFalse(result["ready"])
+        self.assertFalse(labeled["ready"])
+        self.assertTrue(
+            any("'do-not-merge' label" in b for b in labeled["blockers"]),
+            labeled["blockers"],
+        )
 
     def test_inline_review_comment_veto_blocks(self) -> None:
         row = {
@@ -522,6 +556,19 @@ class TierFallsBackPerCriterion(TierEvaluateHarness):
             result["autopilotMergeTier"]["decisionDefaultHeldIssues"], [LINKED_REF]
         )
 
+    def test_dont_merge_until_i_approve_does_not_ratify(self) -> None:
+        mixed = _comment(
+            "maintainer",
+            "Don't merge until I approve the migration.",
+            association="OWNER",
+            created_at="2026-02-01T00:00:00Z",
+        )
+        result = self._evaluate(_pr(), linked_issue_comments=[DECISION_MARKER, mixed])
+        self.assertFalse(result["ready"])
+        self.assertEqual(
+            result["autopilotMergeTier"]["decisionDefaultHeldIssues"], [LINKED_REF]
+        )
+
     def test_bot_comment_with_blocking_prose_does_not_block(self) -> None:
         comment = {
             "author": {"login": "some-bot[bot]", "__typename": "Bot", "is_bot": True},
@@ -634,34 +681,26 @@ class TierAbsentIsInert(TierEvaluateHarness):
 
 
 class PullRequestBodyHold(TierEvaluateHarness):
-    def test_body_saying_do_not_merge_blocks_with_and_without_the_tier(self) -> None:
+    def test_body_hold_text_holds_nothing_but_the_label_does(self) -> None:
         for body in (
             "Superseded. Do not merge this draft.",
             "Please don't merge until the migration lands.",
-        ):
-            for tier in (TIER, None):
-                with self.subTest(body=body, tier=tier is not None):
-                    result = self._evaluate(_pr(body=body), tier=tier)
-                    self.assertFalse(result["ready"])
-                    self.assertTrue(
-                        any("body holds the merge" in b for b in result["blockers"]),
-                        result["blockers"],
-                    )
-
-    def test_body_line_starting_hold_blocks_with_and_without_the_tier(self) -> None:
-        for body in (
             "Refs: #1\r\n\r\nHold: a human merges this\r\n",
             "## Summary\n  hold: until the release ships",
-            "Refs: #1\n Hold: pasted from a rich-text editor",
+            "Refs: #1\n\u00a0Hold: pasted from a rich-text editor",
             "Refs: #1\rHold: a bare CR line break",
         ):
             for tier in (TIER, None):
                 with self.subTest(body=body, tier=tier is not None):
                     result = self._evaluate(_pr(body=body), tier=tier)
-                    self.assertFalse(result["ready"])
+                    self.assertTrue(result["ready"], result["blockers"])
+                    labeled = self._evaluate(
+                        _pr(body=body, labels=[{"name": "do-not-merge"}]), tier=tier
+                    )
+                    self.assertFalse(labeled["ready"])
                     self.assertTrue(
-                        any("body holds the merge" in b for b in result["blockers"]),
-                        result["blockers"],
+                        any("'do-not-merge' label" in b for b in labeled["blockers"]),
+                        labeled["blockers"],
                     )
 
     def test_hold_word_inside_a_line_does_not_block(self) -> None:
@@ -683,6 +722,31 @@ class PullRequestBodyHold(TierEvaluateHarness):
                         any("'do-not-merge' label" in b for b in result["blockers"]),
                         result["blockers"],
                     )
+
+    def test_a_tracker_binding_hold_label_blocks_with_and_without_the_tier(
+        self,
+    ) -> None:
+        labeled = _pr(labels=[{"name": "On Hold"}])
+        for tier in (TIER, None):
+            with self.subTest(tier=tier is not None):
+                self.assertTrue(self._evaluate(labeled, tier=tier)["ready"])
+                with role_label_stub(holds=("on hold",)):
+                    result = self._evaluate(labeled, tier=tier)
+                self.assertFalse(result["ready"])
+                self.assertTrue(
+                    any("'on hold' label" in b for b in result["blockers"]),
+                    result["blockers"],
+                )
+
+    def test_an_unreadable_tracker_binding_blocks(self) -> None:
+        failed = postmerge.PostMergeReadError("tracker binding: 502")
+        with mock.patch.object(postmerge, "_merge_hold_labels", side_effect=failed):
+            result = self._evaluate(_pr(), tier=None)
+        self.assertFalse(result["ready"])
+        self.assertTrue(
+            any("merge_hold_labels are unreadable" in b for b in result["blockers"]),
+            result["blockers"],
+        )
 
     def test_needs_human_label_does_not_block_an_attended_merge(self) -> None:
         result = self._evaluate(_pr(labels=[{"name": "needs-human"}]), tier=None)
@@ -1464,11 +1528,26 @@ class AutoMergeArming(unittest.TestCase):
     ) -> None:
         hold = "AI review check {!r} has not succeeded on the live head"
         for names, held in (
-            (("Claude", "Status"), ("claude-review-status", "claude-security-review-status")),
-            (("other / Claude", "other / Status"), ("claude-review-status", "claude-security-review-status")),
-            (("PR Review Security / Claude", "PR Review Security / Status"), ("claude-review-status",)),
-            (("PR Review / Claude", "pr-review / Status"), ("claude-security-review-status",)),
-            (("Publish Review", "other / Publish Review"), ("claude-review-status", "claude-security-review-status")),
+            (
+                ("Claude", "Status"),
+                ("claude-review-status", "claude-security-review-status"),
+            ),
+            (
+                ("other / Claude", "other / Status"),
+                ("claude-review-status", "claude-security-review-status"),
+            ),
+            (
+                ("PR Review Security / Claude", "PR Review Security / Status"),
+                ("claude-review-status",),
+            ),
+            (
+                ("PR Review / Claude", "pr-review / Status"),
+                ("claude-security-review-status",),
+            ),
+            (
+                ("Publish Review", "other / Publish Review"),
+                ("claude-review-status", "claude-security-review-status"),
+            ),
             (("PR Review Security / Publish Review",), ("claude-review-status",)),
         ):
             with self.subTest(names=names):
@@ -2706,6 +2785,14 @@ class MainReviewInputTests(unittest.TestCase):
                     }
                 ),
             ),
+            mock.patch.object(
+                merge,
+                "collect_main_review_pending",
+                side_effect=lambda repo, head, review, require, env: (
+                    calls.append(("pending", repo, head, review, require))
+                    or {"review_runs": [{"id": 1}], "require_runs": None}
+                ),
+            ),
         ):
             reviews, context = merge._main_reviews(
                 "owner/repo",
@@ -2744,7 +2831,19 @@ class MainReviewInputTests(unittest.TestCase):
                     "claude-review": ["too-large"],
                     "claude-security-review": [],
                 },
+                "review_runs": [{"id": 1}],
+                "require_runs": None,
             },
+        )
+        self.assertIn(
+            (
+                "pending",
+                "owner/repo",
+                HEAD,
+                ".github/workflows/pr-review-main.yml",
+                ".github/workflows/pr-require-checks.yml",
+            ),
+            calls,
         )
         self.assertEqual(
             calls[1],

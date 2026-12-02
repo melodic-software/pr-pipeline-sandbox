@@ -15,6 +15,7 @@ from unittest import mock
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
+import babysit_gh
 import babysit_merge as merge
 import babysit_merge_skip as skip
 import test_babysit_merge as base
@@ -82,7 +83,12 @@ class RerunRateLimitedReview(unittest.TestCase):
         posts: list[list[str]] = []
         self.comment_reads: list[str] = []
 
+        annotations_path = f"repos/{REPO}/check-runs/{JOB_ID}/annotations"
+
         def pages(endpoint: str, label: str) -> list[dict[str, Any]]:
+            if endpoint.startswith(annotations_path):
+                slurped = gh_json(["api", endpoint, "--paginate", "--slurp"])
+                return babysit_gh.flatten_paginated_items(slurped, label)
             self.comment_reads.append(endpoint)
             return list(comments)
 
@@ -90,12 +96,17 @@ class RerunRateLimitedReview(unittest.TestCase):
             reads.append(args)
             if args[1] == f"repos/{REPO}/actions/jobs/{JOB_ID}":
                 return job if job is not None else _job()
-            if args[1].startswith(f"repos/{REPO}/check-runs/{JOB_ID}/annotations"):
+            if args[1].startswith(annotations_path) and args[2:] == [
+                "--paginate",
+                "--slurp",
+            ]:
                 return [
-                    a
-                    if isinstance(a, dict)
-                    else {"annotation_level": "failure", "message": a}
-                    for a in annotations
+                    [
+                        a
+                        if isinstance(a, dict)
+                        else {"annotation_level": "failure", "message": a}
+                        for a in annotations
+                    ]
                 ]
             if args[1] == f"repos/{REPO}/actions/runs/{RUN_ID}/attempts/1":
                 return {
@@ -162,7 +173,9 @@ class RerunRateLimitedReview(unittest.TestCase):
             self.assertEqual(posts, [], text)
 
     def test_an_install_failure_reruns_at_once(self) -> None:
-        security = INSTALL_FAILED.replace("claude-review:", "claude-security-review:", 1)
+        security = INSTALL_FAILED.replace(
+            "claude-review:", "claude-security-review:", 1
+        )
         for check, text in ((CHECK, INSTALL_FAILED), (SECURITY_CHECK, security)):
             with self.subTest(check["name"]):
                 report, posts = self._run(
@@ -174,13 +187,18 @@ class RerunRateLimitedReview(unittest.TestCase):
                 self.assertTrue(report["rerun"], report)
                 self.assertEqual(
                     posts,
-                    [["api", "-X", "POST", f"repos/{REPO}/actions/runs/{RUN_ID}/rerun"]],
+                    [
+                        [
+                            "api",
+                            "-X",
+                            "POST",
+                            f"repos/{REPO}/actions/runs/{RUN_ID}/rerun",
+                        ]
+                    ],
                 )
 
     def test_an_install_failure_is_rerun_once(self) -> None:
-        report, posts = self._run(
-            job=_job(run_attempt=2), annotations=[INSTALL_FAILED]
-        )
+        report, posts = self._run(job=_job(run_attempt=2), annotations=[INSTALL_FAILED])
         self.assertFalse(report["rerun"])
         self.assertIn("re-run at most once", report["reason"])
         self.assertEqual(posts, [])
@@ -410,7 +428,14 @@ class LostReviewRerun(unittest.TestCase):
                 self.assertTrue(report["rerun"], report)
                 self.assertEqual(
                     posts,
-                    [["api", "-X", "POST", f"repos/{REPO}/actions/runs/{RUN_ID}/rerun"]],
+                    [
+                        [
+                            "api",
+                            "-X",
+                            "POST",
+                            f"repos/{REPO}/actions/runs/{RUN_ID}/rerun",
+                        ]
+                    ],
                 )
                 self.assertEqual(
                     self.comment_reads, [f"repos/{REPO}/issues/7/comments?per_page=100"]
