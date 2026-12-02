@@ -13,6 +13,14 @@ on:
         description: "Arm only this pull request (number); empty runs the full sweep"
         type: string
         required: false
+      verdict:
+        description: "With pr: fail dequeues the pull request at head instead of arming it; empty arms"
+        type: string
+        required: false
+      head:
+        description: "With verdict fail: the head pr-verify failed, the only head that is dequeued"
+        type: string
+        required: false
 
   schedule:
     - cron: "11,41 * * * *"
@@ -51,6 +59,10 @@ jobs:
       paced: ${{ steps.pace.outputs.paced }}
       standards-sha: ${{ steps.standards.outputs.sha }}
     env:
+      npm_config_audit: "false"
+      npm_config_fetch_timeout: "60000"
+      npm_config_fund: "false"
+      npm_config_globalconfig: ${{ github.workspace }}/.base/.github/npm-fetch.npmrc
       API_BUDGET_TOKEN: github-token
     steps:
       - name: Resolve main's tip
@@ -66,11 +78,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Resolve the standards commit
+      - name: Download standards
         id: standards
         uses: melodic-software/ci-workflows/.github/actions/download-standards@main
-        with:
-          checkout: 'false'
 
       - name: Write the source-control trust settings
         uses: melodic-software/ci-workflows/.github/actions/apply-claude-managed-settings@main
@@ -83,12 +93,18 @@ jobs:
         with:
           node-version-file: .base/.node-version
 
+      - name: Install resolve-config's packages
+        timeout-minutes: 3
+        run: npm ci --ignore-scripts --omit=dev --prefix .base/.github/actions/resolve-config
+
       - name: Check the kill switch
         id: kill
         uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
+          lane: pr-merge
+          standards-path: ${{ steps.standards.outputs.path }}
 
       - name: Read the pace override from the base config
         if: steps.kill.outputs.proceed == 'true'
@@ -146,6 +162,7 @@ jobs:
         if: steps.mode.outputs.live == 'true'
         env:
           MAIN_TIP_SHA: ${{ steps.tip.outputs.sha }}
+          BABYSIT_CONFIG_CHECKOUT: ${{ github.workspace }}/.base
           GH_TOKEN: ${{ github.token }}
           BABYSIT_POSTMERGE_LANE_RECORDS: ${{ runner.temp }}/lane-records.json
           BABYSIT_POSTMERGE_ATTEMPTS: ${{ runner.temp }}/post-merge-attempts.json
@@ -798,6 +815,11 @@ jobs:
       dispatch: ${{ steps.mode.outputs.live == 'true' && steps.gate.outputs.dispatch == 'true' }}
       mended-heads: ${{ steps.clear.outputs.mended-heads }}
       eval-released: ${{ steps.release-eval.outputs.released }}
+    env:
+      npm_config_audit: "false"
+      npm_config_fetch_timeout: "60000"
+      npm_config_fund: "false"
+      npm_config_globalconfig: ${{ github.workspace }}/.base/.github/npm-fetch.npmrc
     steps:
       - name: Stop on dispatch-post-merge-runs's rate limit
         if: needs.dispatch-post-merge-runs.outputs.rate-limited != ''
@@ -851,18 +873,19 @@ jobs:
         continue-on-error: true
         run: bash .base/.github/scripts/lib/install-pinned-pyyaml.sh 'PyYAML did not install; no workflow-file change binds its review this run'
 
+      - name: Install resolve-config's packages
+        timeout-minutes: 3
+        run: npm ci --ignore-scripts --omit=dev --prefix .base/.github/actions/resolve-config
+
       - name: Check the kill switch
         id: kill
         uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
-
-      - name: Report the kill switch
-        if: steps.kill.outputs.proceed != 'true'
-        env:
-          REASON: ${{ steps.kill.outputs.reason }}
-        run: echo "::notice::the lanes kill switch stops this run (reason ${REASON:-unreadable}); nothing checked or merged"
+          stop-notice: "the lanes kill switch stops this run (reason {reason}); nothing checked or merged"
+          lane: pr-merge
+          standards-path: ${{ steps.standards.outputs.path }}
 
       - name: Check who started the run
         id: who
@@ -930,6 +953,7 @@ jobs:
             echo "gate-deferred-minutes=$(yq '.merge."gate-deferred-minutes" // ""' "$config")"
             echo "skip-max-minutes=$(yq '.merge."skip-unchanged"."max-minutes" // ""' "$config")"
             echo "skip-max-skips=$(yq '.merge."skip-unchanged"."max-skips" // ""' "$config")"
+            echo "eval-split-release=$(yq '.merge."eval-split-release"' "$config")"
           } >>"$GITHUB_OUTPUT"
 
       - name: Report a lane the config turns off
@@ -992,6 +1016,7 @@ jobs:
           fi
           # The gate resolves the same label through babysit_postmerge._role_label.
           human_gated=needs-human
+          hold_args=()
           if [ -f .base/docs/conventions/work-items.yaml ]; then
             human_gated=$(yq -o=json -I=0 '.tracker' .base/docs/conventions/work-items.yaml |
               jq -er '[objects | .config | objects | .role_labels | objects
@@ -1000,6 +1025,15 @@ jobs:
               echo "::error::cannot read the human-gated role label from the base docs/conventions/work-items.yaml"
               exit 1
             }
+            # The binding's merge-hold labels; the gate reads them through babysit_merge.hold_labels.
+            labels=$(yq -o=json -I=0 '.tracker.config.merge_hold_labels // []' .base/docs/conventions/work-items.yaml |
+              jq -r '.[] | strings') || {
+              echo "::error::cannot read merge_hold_labels from the base docs/conventions/work-items.yaml"
+              exit 1
+            }
+            while IFS= read -r label; do
+              if [ -n "$label" ]; then hold_args+=("--hold-label=$label"); fi
+            done <<<"$labels"
           fi
           # A failed read, a rate stop past the budget, a 200 that fails the
           # completeness check, or a listing past the page cap leaves the
@@ -1111,7 +1145,7 @@ jobs:
               | {number, head: .headRefOid, updatedAt, labels: [.labels[].name], body}]
               | unique_by(.number)' "$RUNNER_TEMP/authored.json" |
             python3 .base/plugins/source-control/skills/babysit-prs/scripts/babysit_merge_prefilter.py \
-              --human-gated="$human_gated" >"$RUNNER_TEMP/prefilter.json"
+              --human-gated="$human_gated" "${hold_args[@]}" >"$RUNNER_TEMP/prefilter.json"
           jq -c .candidates "$RUNNER_TEMP/prefilter.json" >"$RUNNER_TEMP/candidates.json"
           jq -c .held "$RUNNER_TEMP/prefilter.json" >"$RUNNER_TEMP/held.json"
           jq -c '[.[] | select(.isDraft) | {number, id, head: .headRefOid, updatedAt,
@@ -1189,6 +1223,7 @@ jobs:
         if: steps.lane-token.outputs.token != '' && steps.candidates.outputs.listed == 'true'
         env:
           MAIN_TIP_SHA: ${{ steps.tip.outputs.sha }}
+          BABYSIT_CONFIG_CHECKOUT: ${{ github.workspace }}/.base
           GH_TOKEN: ${{ github.token }}
           API_BUDGET_TOKEN: github-token
           BABYSIT_POSTMERGE_LANE_RECORDS: ${{ runner.temp }}/lane-records.json
@@ -1769,6 +1804,7 @@ jobs:
           API_BUDGET_OVERRIDE_TOKEN: github-token
           KILL_SWITCH: ${{ steps.kill.outputs.proceed == 'true' && 'proceed' || '' }}
           LANE_PRS: ${{ steps.mode.outputs.lane-prs }}
+          RESOLVED_CONFIG: ${{ runner.temp }}/resolved-config.json
           TRUSTED_ACTORS_PATH: ${{ steps.standards.outputs.path }}/components/trusted-actors/trusted-actors.json
           STANDARDS_DIR: ${{ steps.standards.outputs.path }}
         run: node .base/.github/scripts/pr-merge/clear-escalations.mjs
@@ -1791,6 +1827,7 @@ jobs:
           KILL_SWITCH: ${{ steps.kill.outputs.proceed == 'true' && 'proceed' || '' }}
           TRUSTED_ACTORS_PATH: ${{ steps.standards.outputs.path }}/components/trusted-actors/trusted-actors.json
           STANDARDS_DIR: ${{ steps.standards.outputs.path }}
+          EVAL_SPLIT_RELEASE: ${{ steps.mode.outputs.eval-split-release }}
         run: node .base/.github/scripts/pr-merge/release-eval-hold.mjs
 
       - name: Mark this tick's work done
@@ -1866,7 +1903,7 @@ jobs:
       group: pr-merge-enable-auto-merge
       queue: max
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 48
     permissions:
       contents: read
       actions: read
@@ -1877,6 +1914,11 @@ jobs:
       id-token: write
     outputs:
       unarmed-statuses: ${{ steps.arm.outputs.unarmed-statuses }}
+    env:
+      npm_config_audit: "false"
+      npm_config_fetch_timeout: "60000"
+      npm_config_fund: "false"
+      npm_config_globalconfig: ${{ github.workspace }}/.base/.github/npm-fetch.npmrc
     steps:
       - name: Stop on dispatch-post-merge-runs's rate limit
         if: needs.dispatch-post-merge-runs.outputs.rate-limited != ''
@@ -1936,15 +1978,21 @@ jobs:
         run: |
           yq -o=json '{"limits": {"api": (.limits.api // {})}}' .base/docs/conventions/pr-pipeline.yaml >"$RUNNER_TEMP/defer-config.json"
 
+      - name: Install resolve-config's packages
+        timeout-minutes: 3
+        run: npm ci --ignore-scripts --omit=dev --prefix .base/.github/actions/resolve-config
+
       - name: Check the kill switch
         id: kill
         uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
-          defer: ${{ inputs.pr && 'true' || 'false' }}
+          defer: ${{ inputs.pr && inputs.verdict != 'fail' && 'true' || 'false' }}
           defer-job: pr-merge
           resolved-config: ${{ runner.temp }}/defer-config.json
+          lane: pr-merge
+          standards-path: ${{ steps.standards.outputs.path }}
 
       - name: Check who started the run
         id: who
@@ -2006,10 +2054,23 @@ jobs:
           superseded-ok: true
           kill-switch-ok: true
           rate-limit-hold-ok: true
+          pr-not-open-ok: true
+
+      - name: Dequeue the pull request pr-verify failed
+        id: dequeue
+        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && inputs.verdict == 'fail'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LANE_TOKEN: ${{ steps.lane-token.outputs.token }}
+          PR: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.head }}
+          API_BUDGET_TOKEN: github-token
+          API_BUDGET_SCRIPT: dequeue-failed
+        run: node .base/.github/scripts/pr-merge/dequeue-failed.mjs
 
       - name: Check whether a full run covers the newest lane merge
         id: precheck
-        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr
+        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && inputs.verdict != 'fail'
         continue-on-error: true
         timeout-minutes: 1
         env:
@@ -2034,7 +2095,7 @@ jobs:
           fi
 
       - name: Read the post-merge report the last sweep kept
-        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && steps.precheck.outputs.uncovered != 'true'
+        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && inputs.verdict != 'fail' && steps.precheck.outputs.uncovered != 'true'
         continue-on-error: true
         timeout-minutes: 2
         env:
@@ -2048,7 +2109,7 @@ jobs:
 
       - name: Check whether the last sweep's report predates a code change
         id: code
-        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && steps.precheck.outputs.uncovered != 'true'
+        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && inputs.verdict != 'fail' && steps.precheck.outputs.uncovered != 'true'
         continue-on-error: true
         run: |
           last=$RUNNER_TEMP/post-merge
@@ -2063,7 +2124,7 @@ jobs:
       - name: Read the verdict reads the last run kept
         if: >-
           steps.lane-token.outputs.token != '' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && steps.code.outputs.changed != 'true' && steps.precheck.outputs.uncovered != 'true'
+          && steps.code.outputs.changed != 'true' && steps.precheck.outputs.uncovered != 'true' && inputs.verdict != 'fail'
         continue-on-error: true
         timeout-minutes: 2
         env:
@@ -2078,7 +2139,7 @@ jobs:
       - name: Start the run cache from them
         if: >-
           steps.lane-token.outputs.token != '' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && steps.code.outputs.changed != 'true' && steps.precheck.outputs.uncovered != 'true'
+          && steps.code.outputs.changed != 'true' && steps.precheck.outputs.uncovered != 'true' && inputs.verdict != 'fail'
         continue-on-error: true
         env:
           CARRY_FROM: ${{ runner.temp }}/pr-merge-carried.json
@@ -2100,7 +2161,7 @@ jobs:
       - name: Read the lane records the last run kept
         if: >-
           steps.lane-token.outputs.token != '' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && steps.code.outputs.changed != 'true' && steps.precheck.outputs.uncovered != 'true'
+          && steps.code.outputs.changed != 'true' && steps.precheck.outputs.uncovered != 'true' && inputs.verdict != 'fail'
         continue-on-error: true
         timeout-minutes: 2
         env:
@@ -2114,7 +2175,7 @@ jobs:
 
       - name: Keep the last sweep's report only while nothing it read has moved
         id: keep-report
-        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && steps.precheck.outputs.uncovered != 'true'
+        if: steps.lane-token.outputs.token != '' && github.event_name == 'workflow_dispatch' && inputs.pr && inputs.verdict != 'fail' && steps.precheck.outputs.uncovered != 'true'
         timeout-minutes: 5
         env:
           MAIN_TIP_SHA: ${{ steps.tip.outputs.sha }}
@@ -2379,9 +2440,12 @@ jobs:
           FRESH_REASON: ${{ steps.keep-report.outputs.fresh-reason }}
           FRESH_STARTED: ${{ steps.keep-report.outputs.fresh-started }}
           CALLS: ${{ steps.budget-end.outputs.calls }}
+          DEQUEUE: ${{ steps.dequeue.outputs.outcome }}
         run: |
           if [ -z "$OUTCOME" ]; then
-            if [ "$KILL" != true ] && [ "$KILL_CAUSE" = defer ]; then
+            if [ -n "$DEQUEUE" ]; then
+              OUTCOME="pr-verify failed: $DEQUEUE"
+            elif [ "$KILL" != true ] && [ "$KILL_CAUSE" = defer ]; then
               OUTCOME="deferred (cause defer): the GITHUB_TOKEN window is projected to run short before its reset at $KILL_RESET (epoch seconds); the next sweep, which never defers, arms what this run would"
             elif [ "$KILL" != true ]; then
               OUTCOME="skipped: the lanes kill switch stopped it"
@@ -2518,6 +2582,9 @@ jobs:
           sparse-checkout: |
             /.github/actions/log-api-budget/
             /lib/publish-gate.mjs
+            /.github/scripts/pr-merge/cancel-orphaned-runs.mjs
+            /.github/scripts/lib/github-client.mjs
+            /.node-version
           sparse-checkout-cone-mode: false
 
       - name: Read main's full-run cover
@@ -2672,6 +2739,24 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Set up Node
+        id: node
+        if: ${{ !cancelled() && steps.tip.outputs.sha != '' }}
+        continue-on-error: true
+        uses: melodic-software/ci-workflows/.github/actions/setup-pinned-node@main
+        with:
+          node-version-file: .base/.node-version
+
+      - name: Cancel merge_group runs whose queue group is gone
+        if: >-
+          !cancelled() && steps.node.outcome == 'success'
+          && steps.cover.outputs.rate-limited != 'true' && steps.dispatch.outputs.rate-limited != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .base/.github/scripts/pr-merge/cancel-orphaned-runs.mjs
+
       - name: Log the API budget at the end
         if: always()
         continue-on-error: true
@@ -2710,6 +2795,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /.github/actions/log-api-budget/
+            /.github/scripts/pr-merge/wake-pr-merge.bash
           sparse-checkout-cone-mode: false
       - name: Download standards
         id: standards
@@ -2727,9 +2813,16 @@ jobs:
           TRUSTED_ACTORS_PATH: ${{ steps.standards.outputs.path }}/components/trusted-actors/trusted-actors.json
           RELEASED: ${{ needs.merge.outputs.eval-released }}
           MAX_WAKES: 5
+          WAKE_TITLE: eval-release wake
+          WAKE_JOB: wake-eval-released
         run: |
           set -euo pipefail
           { . .base/.github/actions/log-api-budget/api-budget.bash 2>/dev/null && api_budget_wrap_gh github-token; } || true
+          . .base/.github/scripts/pr-merge/wake-pr-merge.bash
+          if [[ ! ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]]; then
+            echo "::warning::wake-eval-released: AUTOMATION_LANES_APP_SENDER_ID is unset or invalid; nothing woken (the next scheduled run arms released pull requests)"
+            exit 0
+          fi
           woken=0
           for pr in $RELEASED; do
             if [[ ! $pr =~ ^[1-9][0-9]{0,15}$ ]]; then
@@ -2740,48 +2833,9 @@ jobs:
               echo "::notice title=eval-release wake::pr=$pr not woken: $MAX_WAKES woken this run; the next scheduled run arms it"
               continue
             fi
-            # Kept in step with pr-verify.yml's wake-pr-merge: the broker
-            # mints for this wake on a lanes App pull request and on a
-            # trusted person's (a User whose id is kind "human" on the
-            # trusted-actor list), whose draft or body Hold: line waits for
-            # the sweep. A failed read, an unread list for a User, or no lanes
-            # App id, dispatches anyway.
-            if [[ ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]] &&
-              answer=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
-                --jq '"\(.user.id) \(.user.type) \(.auto_merge != null) \([.labels[].name] | index("do-not-merge") != null) \(.draft) \((.body // "") | test("(^|[\\r\\n])[ \\t]*hold:"; "i"))"') &&
-              read -r id type armed held draft hold <<<"$answer"; then
-              if [ "$id $type" != "$LANES_APP_ID Bot" ]; then
-                person=false
-                if [ "$type" = User ]; then
-                  person=$(jq --argjson id "$id" 'any(.actors[]; .kind == "human" and .id == $id)' "$TRUSTED_ACTORS_PATH" 2>/dev/null) || person=unread
-                fi
-                if [ "$person" != true ] && [ "$person" != unread ]; then
-                  echo "::notice title=eval-release wake::pr=$pr not a lanes App or trusted person pull request; nothing woken"
-                  continue
-                fi
-              fi
-              if [ "$armed" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr already armed; nothing woken"
-                continue
-              fi
-              if [ "$held" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr held (do-not-merge); nothing woken"
-                continue
-              fi
-              if [ "$type" = User ] && [ "$draft" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr a draft; nothing woken"
-                continue
-              fi
-              if [ "$type" = User ] && [ "$hold" = true ]; then
-                echo "::notice title=eval-release wake::pr=$pr held (body Hold: line); nothing woken"
-                continue
-              fi
-            fi
-            woken=$((woken + 1))
-            if gh workflow run pr-merge.yml -R "$GITHUB_REPOSITORY" --ref main -f pr="$pr"; then
-              echo "::notice title=eval-release wake::pr=$pr pr-merge dispatched"
-            else
-              echo "::warning::wake-eval-released: the pr-merge dispatch for #$pr failed; its next scheduled run arms it"
+            answer=$(wake_pr_read "$pr") || answer=
+            if wake_pr_merge "$pr" "$answer"; then
+              woken=$((woken + 1))
             fi
           done
 

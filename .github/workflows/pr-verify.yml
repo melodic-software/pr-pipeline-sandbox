@@ -10,8 +10,12 @@ on:
 permissions: {}
 
 concurrency:
-  group: pr-verify-${{ github.event.workflow_run.pull_requests[0].number || 'none' }}-${{ github.event.workflow_run.head_sha }}
+  group: >-
+    ${{ github.event.workflow_run.conclusion == 'cancelled'
+    && format('pr-verify-upstream-cancelled-{0}', github.run_id)
+    || format('pr-verify-{0}-{1}', github.event.workflow_run.pull_requests[0].number || 'none', github.event.workflow_run.head_sha) }}
   cancel-in-progress: false
+  queue: max
 
 defaults:
   run:
@@ -39,7 +43,10 @@ jobs:
       reads: ${{ steps.carry.outputs.reads }}
       pr-number: ${{ steps.pr.outputs.pr-number }}
       verdict: ${{ steps.upload-verdict.outcome == 'success' && steps.verdict.outputs.verdict || '' }}
+      judged-head: ${{ steps.upload-verdict.outcome == 'success' && steps.pr.outputs.head-sha || '' }}
       standards-sha: ${{ steps.standards.outputs.sha }}
+      resolve-reason: ${{ steps.pr.outputs.reason }}
+      judged-verdict: ${{ steps.pr.outputs.judged-verdict }}
     steps:
       - name: Resolve main's tip
         id: tip
@@ -62,12 +69,23 @@ jobs:
         with:
           node-version-file: .base/.node-version
 
+      - name: Install resolve-config's packages
+        timeout-minutes: 3
+        env:
+          npm_config_audit: "false"
+          npm_config_fetch_timeout: "60000"
+          npm_config_fund: "false"
+          npm_config_globalconfig: ${{ github.workspace }}/.base/.github/npm-fetch.npmrc
+        run: npm ci --ignore-scripts --omit=dev --prefix .base/.github/actions/resolve-config
+
       - name: Check the kill switch
         id: kill
         uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
+          lane: pr-verify
+          standards-path: ${{ steps.standards.outputs.path }}
 
       - name: Report the kill switch
         if: steps.kill.outputs.proceed != 'true'
@@ -99,7 +117,9 @@ jobs:
           ISSUE_LANE_WEB_HOSTS=$(yq -o=json -I=0 '(.activities."resolve-issue"."web-access" | select(.enabled == true) | .domains) // []' .base/docs/conventions/pr-pipeline.yaml)
           # The one file a lanes App pull request may change alone with no verdict (resolve-pr.mjs baselineOnly).
           BASELINE_FILE=$(yq '.merge."baseline-file" // ""' .base/docs/conventions/pr-pipeline.yaml)
-          export VERIFY_AUTHORS LANE_IDENTITY SPEC_FROM_BODY_APPS ISSUE_LANE_WEB_HOSTS BASELINE_FILE
+          # The sync Apps whose pull requests pr-verify does not judge (merge-holds.mjs syncedCopy).
+          SYNCED_COPY=$(yq -o=json -I=0 '.merge."synced-copy" // {}' .base/docs/conventions/pr-pipeline.yaml)
+          export VERIFY_AUTHORS LANE_IDENTITY SPEC_FROM_BODY_APPS ISSUE_LANE_WEB_HOSTS BASELINE_FILE SYNCED_COPY
           node .base/.github/scripts/pr-verify/resolve-pr.mjs
 
       - name: Check the trigger
@@ -831,6 +851,9 @@ jobs:
       next-reason: ${{ steps.next.outputs.next-reason }}
       pr-number: ${{ steps.pr.outputs.pr-number }}
       verdict: ${{ steps.upload-verdict.outcome == 'success' && steps.verdict.outputs.verdict || '' }}
+      judged-head: ${{ steps.upload-verdict.outcome == 'success' && steps.pr.outputs.head-sha || '' }}
+      resolve-reason: ${{ steps.pr.outputs.reason }}
+      judged-verdict: ${{ steps.pr.outputs.judged-verdict }}
     steps:
       - name: Resolve main's tip
         id: tip
@@ -855,12 +878,23 @@ jobs:
         with:
           node-version-file: .base/.node-version
 
+      - name: Install resolve-config's packages
+        timeout-minutes: 3
+        env:
+          npm_config_audit: "false"
+          npm_config_fetch_timeout: "60000"
+          npm_config_fund: "false"
+          npm_config_globalconfig: ${{ github.workspace }}/.base/.github/npm-fetch.npmrc
+        run: npm ci --ignore-scripts --omit=dev --prefix .base/.github/actions/resolve-config
+
       - name: Check the kill switch
         id: kill
         uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
+          lane: pr-verify
+          standards-path: ${{ steps.standards.outputs.path }}
 
       - name: Report the kill switch
         if: steps.kill.outputs.proceed != 'true'
@@ -894,7 +928,9 @@ jobs:
           ISSUE_LANE_WEB_HOSTS=$(yq -o=json -I=0 '(.activities."resolve-issue"."web-access" | select(.enabled == true) | .domains) // []' .base/docs/conventions/pr-pipeline.yaml)
           # The one file a lanes App pull request may change alone with no verdict (resolve-pr.mjs baselineOnly).
           BASELINE_FILE=$(yq '.merge."baseline-file" // ""' .base/docs/conventions/pr-pipeline.yaml)
-          export VERIFY_AUTHORS LANE_IDENTITY SPEC_FROM_BODY_APPS ISSUE_LANE_WEB_HOSTS BASELINE_FILE
+          # The sync Apps whose pull requests pr-verify does not judge (merge-holds.mjs syncedCopy).
+          SYNCED_COPY=$(yq -o=json -I=0 '.merge."synced-copy" // {}' .base/docs/conventions/pr-pipeline.yaml)
+          export VERIFY_AUTHORS LANE_IDENTITY SPEC_FROM_BODY_APPS ISSUE_LANE_WEB_HOSTS BASELINE_FILE SYNCED_COPY
           node .base/.github/scripts/pr-verify/resolve-pr.mjs
 
       - name: Check the trigger
@@ -1490,6 +1526,9 @@ jobs:
     outputs:
       pr-number: ${{ steps.pr.outputs.pr-number }}
       verdict: ${{ steps.upload-verdict.outcome == 'success' && steps.verdict.outputs.verdict || '' }}
+      judged-head: ${{ steps.upload-verdict.outcome == 'success' && steps.pr.outputs.head-sha || '' }}
+      resolve-reason: ${{ steps.pr.outputs.reason }}
+      judged-verdict: ${{ steps.pr.outputs.judged-verdict }}
     steps:
       - name: Resolve main's tip
         id: tip
@@ -1514,12 +1553,23 @@ jobs:
         with:
           node-version-file: .base/.node-version
 
+      - name: Install resolve-config's packages
+        timeout-minutes: 3
+        env:
+          npm_config_audit: "false"
+          npm_config_fetch_timeout: "60000"
+          npm_config_fund: "false"
+          npm_config_globalconfig: ${{ github.workspace }}/.base/.github/npm-fetch.npmrc
+        run: npm ci --ignore-scripts --omit=dev --prefix .base/.github/actions/resolve-config
+
       - name: Check the kill switch
         id: kill
         uses: ./.base/.github/actions/check-kill-switch # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
         with:
           value: ${{ vars.CLAUDE_LANES_DISABLED }}
           repo-value: ${{ vars.CLAUDE_LANES_REPO_DISABLED }}
+          lane: pr-verify
+          standards-path: ${{ steps.standards.outputs.path }}
 
       - name: Report the kill switch
         if: steps.kill.outputs.proceed != 'true'
@@ -1553,7 +1603,9 @@ jobs:
           ISSUE_LANE_WEB_HOSTS=$(yq -o=json -I=0 '(.activities."resolve-issue"."web-access" | select(.enabled == true) | .domains) // []' .base/docs/conventions/pr-pipeline.yaml)
           # The one file a lanes App pull request may change alone with no verdict (resolve-pr.mjs baselineOnly).
           BASELINE_FILE=$(yq '.merge."baseline-file" // ""' .base/docs/conventions/pr-pipeline.yaml)
-          export VERIFY_AUTHORS LANE_IDENTITY SPEC_FROM_BODY_APPS ISSUE_LANE_WEB_HOSTS BASELINE_FILE
+          # The sync Apps whose pull requests pr-verify does not judge (merge-holds.mjs syncedCopy).
+          SYNCED_COPY=$(yq -o=json -I=0 '.merge."synced-copy" // {}' .base/docs/conventions/pr-pipeline.yaml)
+          export VERIFY_AUTHORS LANE_IDENTITY SPEC_FROM_BODY_APPS ISSUE_LANE_WEB_HOSTS BASELINE_FILE SYNCED_COPY
           node .base/.github/scripts/pr-verify/resolve-pr.mjs
 
       - name: Check the trigger
@@ -2079,10 +2131,13 @@ jobs:
       && github.ref == 'refs/heads/main'
       && (needs.check-intent.outputs.verdict == 'pass'
       || needs.check-intent.outputs.verdict == 'pass-notes'
+      || needs.check-intent.outputs.verdict == 'fail'
       || needs.check-intent-subscription.outputs.verdict == 'pass'
       || needs.check-intent-subscription.outputs.verdict == 'pass-notes'
+      || needs.check-intent-subscription.outputs.verdict == 'fail'
       || needs.check-intent-fallback.outputs.verdict == 'pass'
-      || needs.check-intent-fallback.outputs.verdict == 'pass-notes')
+      || needs.check-intent-fallback.outputs.verdict == 'pass-notes'
+      || needs.check-intent-fallback.outputs.verdict == 'fail')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     continue-on-error: true
@@ -2109,8 +2164,9 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /.github/actions/log-api-budget/
+            /.github/scripts/pr-merge/wake-pr-merge.bash
           sparse-checkout-cone-mode: false
-      - name: Read the passing pull request
+      - name: Read the judged pull request
         id: pull
         continue-on-error: true
         timeout-minutes: 2
@@ -2119,32 +2175,34 @@ jobs:
           LANES_APP_ID: ${{ vars.AUTOMATION_LANES_APP_SENDER_ID }}
           KEY_PR: ${{ needs.check-intent.outputs.pr-number }}
           KEY_VERDICT: ${{ needs.check-intent.outputs.verdict }}
+          KEY_HEAD: ${{ needs.check-intent.outputs.judged-head }}
           SUB_PR: ${{ needs.check-intent-subscription.outputs.pr-number }}
           SUB_VERDICT: ${{ needs.check-intent-subscription.outputs.verdict }}
+          SUB_HEAD: ${{ needs.check-intent-subscription.outputs.judged-head }}
           FB_PR: ${{ needs.check-intent-fallback.outputs.pr-number }}
           FB_VERDICT: ${{ needs.check-intent-fallback.outputs.verdict }}
+          FB_HEAD: ${{ needs.check-intent-fallback.outputs.judged-head }}
         run: |
           set -euo pipefail
           { . .base/.github/actions/log-api-budget/api-budget.bash 2>/dev/null && api_budget_wrap_gh github-token; } || true
-          pr='' verdict=''
-          # One job per run judges; the first pass in job order names the PR.
+          . .base/.github/scripts/pr-merge/wake-pr-merge.bash
+          pr='' verdict='' head=''
+          # One job per run judges; the first verdict in job order names the PR and the head it judged.
           for leg in KEY SUB FB; do
-            verdict_var=${leg}_VERDICT pr_var=${leg}_PR
-            if [[ ${!verdict_var:-} =~ ^(pass|pass-notes)$ ]]; then
-              pr=${!pr_var:-} verdict=${!verdict_var}
+            verdict_var=${leg}_VERDICT pr_var=${leg}_PR head_var=${leg}_HEAD
+            if [[ ${!verdict_var:-} =~ ^(pass|pass-notes|fail)$ ]]; then
+              pr=${!pr_var:-} verdict=${!verdict_var} head=${!head_var:-}
               break
             fi
           done
           [[ $pr =~ ^[1-9][0-9]{0,15}$ ]] || exit 0
-          { echo "pr=$pr"; echo "verdict=$verdict"; } >>"$GITHUB_OUTPUT"
-          # The Hold: test spells a line start as (^|[\r\n]), not ^ with a
-          # multiline flag: gh --jq runs gojq, whose Go regexp anchors and
-          # flags differ from jq's Oniguruma, and this form reads alike in both.
-          if [[ ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]] &&
-            answer=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
-              --jq '"\(.user.id) \(.user.type) \(.auto_merge != null) \([.labels[].name] | index("do-not-merge") != null) \(.draft) \((.body // "") | test("(^|[\\r\\n])[ \\t]*hold:"; "i"))"') &&
-            read -r _ type _ <<<"$answer"; then
+          { echo "pr=$pr"; echo "verdict=$verdict"; echo "head=$head"; } >>"$GITHUB_OUTPUT"
+          if [[ ! ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]]; then
+            echo "::warning::wake-pr-merge: AUTOMATION_LANES_APP_SENDER_ID is unset or invalid; skipping PR read"
+          elif answer=$(wake_pr_read "$pr") && read -r _ type _ <<<"$answer"; then
             { echo "answer=$answer"; echo "type=$type"; } >>"$GITHUB_OUTPUT"
+          else
+            echo "::warning::wake-pr-merge: could not read pull request #$pr; nothing will be woken"
           fi
       - name: Download standards
         id: standards
@@ -2163,59 +2221,207 @@ jobs:
           TRUSTED_ACTORS_PATH: ${{ steps.standards.outputs.path }}/components/trusted-actors/trusted-actors.json
           PR: ${{ steps.pull.outputs.pr }}
           VERDICT: ${{ steps.pull.outputs.verdict }}
+          JUDGED_HEAD: ${{ steps.pull.outputs.head }}
           ANSWER: ${{ steps.pull.outputs.answer }}
+          WAKE_TITLE: pr-verify wake
+          WAKE_JOB: wake-pr-merge
         run: |
           set -euo pipefail
           { . .base/.github/actions/log-api-budget/api-budget.bash 2>/dev/null && api_budget_wrap_gh github-token; } || true
-          pr=${PR:-} verdict=${VERDICT:-}
-          if [[ ! $pr =~ ^[1-9][0-9]{0,15}$ ]]; then
-            echo "::warning::wake-pr-merge: the passing job named no pull request number; nothing woken"
+          . .base/.github/scripts/pr-merge/wake-pr-merge.bash
+          if [[ ! ${PR:-} =~ ^[1-9][0-9]{0,15}$ ]]; then
+            echo "::warning::wake-pr-merge: the judging job named no pull request number; nothing woken"
             exit 0
           fi
-          # Per the owner decision of 2026-11-27, the wake arms a trusted
-          # person's pull request (a User whose id is kind "human" on the
-          # trusted-actor list) as well as a lanes App one, the two the token
-          # broker mints this wake for; the read above spares any other author
-          # a pr-merge run the broker would refuse. One already armed or held
-          # by do-not-merge needs no wake: the scheduled sweep runs the same
-          # decision on it, disarms included, and ci-status holds do-not-merge
-          # in the merge queue. A person's draft or body Hold: line also
-          # waits for the sweep. A failed read, or no lanes App id, dispatches
-          # anyway: pr-merge decides all of this itself.
-          if [[ ${LANES_APP_ID:-} =~ ^[1-9][0-9]*$ ]] && [ -n "${ANSWER:-}" ] &&
-            read -r id type armed held draft hold <<<"$ANSWER"; then
-            if [ "$id $type" != "$LANES_APP_ID Bot" ]; then
-              person=false
-              if [ "$type" = User ]; then
-                person=$(jq --argjson id "$id" 'any(.actors[]; .kind == "human" and .id == $id)' "$TRUSTED_ACTORS_PATH" 2>/dev/null) || person=unread
+          wake_pr_merge "$PR" "${ANSWER:-}" "${VERDICT:-}" "${JUDGED_HEAD:-}" || :
+
+      - name: Log the API budget
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: ./.base/.github/actions/log-api-budget # zizmor: ignore[self-repository] see docs/conventions/pr-pipeline/README.md#zizmor-self-repository-ignores
+        with:
+          tokens: github-token
+
+  report-status:
+    name: Report Verdict Status
+    needs: [check-intent, check-intent-subscription, check-intent-fallback]
+    if: >-
+      !cancelled()
+      && github.ref == 'refs/heads/main'
+      && (needs.check-intent.outputs.verdict != ''
+      || needs.check-intent-subscription.outputs.verdict != ''
+      || needs.check-intent-fallback.outputs.verdict != ''
+      || needs.check-intent.outputs.resolve-reason == 'native-baseline'
+      || needs.check-intent-subscription.outputs.resolve-reason == 'native-baseline'
+      || needs.check-intent-fallback.outputs.resolve-reason == 'native-baseline'
+      || needs.check-intent.outputs.resolve-reason == 'already-judged'
+      || needs.check-intent-subscription.outputs.resolve-reason == 'already-judged'
+      || needs.check-intent-fallback.outputs.resolve-reason == 'already-judged')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+      contents: read
+      pull-requests: read
+    env:
+      API_BUDGET_TOKEN: github-token
+    steps:
+      - name: Resolve main's tip
+        id: tip
+        continue-on-error: true
+        uses: melodic-software/ci-workflows/.github/actions/resolve-branch-tip@main
+        with:
+          branch: main
+      - name: Check out the api-budget library and the lift rule
+        if: steps.tip.outputs.sha != ''
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.tip.outputs.sha }}
+          path: .base
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/actions/log-api-budget/
+            /.github/scripts/pr-merge/merge-holds.mjs
+            /.node-version
+          sparse-checkout-cone-mode: false
+
+      - name: Download standards
+        id: standards
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: melodic-software/ci-workflows/.github/actions/download-standards@main
+
+      - name: Set up Node
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: melodic-software/ci-workflows/.github/actions/setup-pinned-node@main
+        with:
+          node-version-file: .base/.node-version
+
+      - name: Post the pr-verify status on the head
+        id: post
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          KEY_VERDICT: ${{ needs.check-intent.outputs.verdict }}
+          SUB_VERDICT: ${{ needs.check-intent-subscription.outputs.verdict }}
+          FB_VERDICT: ${{ needs.check-intent-fallback.outputs.verdict }}
+          KEY_REASON: ${{ needs.check-intent.outputs.resolve-reason }}
+          SUB_REASON: ${{ needs.check-intent-subscription.outputs.resolve-reason }}
+          FB_REASON: ${{ needs.check-intent-fallback.outputs.resolve-reason }}
+          KEY_JUDGED: ${{ needs.check-intent.outputs.judged-verdict }}
+          SUB_JUDGED: ${{ needs.check-intent-subscription.outputs.judged-verdict }}
+          FB_JUDGED: ${{ needs.check-intent-fallback.outputs.judged-verdict }}
+          KEY_PR: ${{ needs.check-intent.outputs.pr-number }}
+          SUB_PR: ${{ needs.check-intent-subscription.outputs.pr-number }}
+          FB_PR: ${{ needs.check-intent-fallback.outputs.pr-number }}
+          TRUSTED_ACTORS: ${{ steps.standards.outputs.path }}/components/trusted-actors/trusted-actors.json
+        run: |
+          set -euo pipefail
+          { . .base/.github/actions/log-api-budget/api-budget.bash 2>/dev/null && api_budget_wrap_gh github-token; } || true
+          if [[ ! ${HEAD_SHA:-} =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::report-status: the upstream run's head '${HEAD_SHA:-}' is not a commit SHA; no pr-verify status posted"
+            exit 1
+          fi
+          # The trusted people whose latest review of the head approves it, for pull request $1 (merge-holds.mjs pathLifters).
+          lifters() {
+            [[ $1 =~ ^[1-9][0-9]{0,15}$ ]] &&
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$1/reviews?per_page=100" --paginate --jq '.[] | @json' >"$RUNNER_TEMP/reviews.jsonl" &&
+              node .base/.github/scripts/pr-merge/merge-holds.mjs lifters "$RUNNER_TEMP/reviews.jsonl" "$TRUSTED_ACTORS" "$HEAD_SHA"
+          }
+          # Sets the status for verdict $1 of pull request $2: a FAIL stands unless a trusted approval of the head lifts it.
+          # The description starts '#<pr>: ', which binds the status to that pull request (merge-holds.mjs verifyState).
+          judge() {
+            bound=''
+            [[ ! $2 =~ ^[1-9][0-9]{0,9}$ ]] || bound="#$2: "
+            case $1 in
+            pass | pass-notes) state=success description="${bound}pr-verify ${1^^} on this head" ;;
+            fail)
+              state=failure description="${bound}pr-verify FAIL on this head" failed_pr=$2
+              if ! approvers=$(lifters "$2"); then
+                echo "::warning title=pr-verify status::the reviews of pull request '$2' or the trusted-actor list could not be read; the FAIL stands"
+              elif [ -n "$approvers" ]; then
+                state=success description="${bound}pr-verify FAIL lifted: $approvers approved this head"
               fi
-              if [ "$person" != true ] && [ "$person" != unread ]; then
-                echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict not a lanes App or trusted person pull request; nothing woken"
+              ;;
+            *) return 1 ;;
+            esac
+          }
+          state='' description=''
+          # One job per run judges; the first uploaded verdict in job order is it.
+          for leg in KEY SUB FB; do
+            verdict=${leg}_VERDICT pr=${leg}_PR
+            judge "${!verdict:-}" "${!pr:-}" && break
+          done
+          if [ -z "$state" ]; then
+            for leg in KEY SUB FB; do
+              reason=${leg}_REASON
+              [ -z "${!reason:-}" ] || break
+            done
+            reason=${!reason:-} judged=${leg}_JUDGED pr=${leg}_PR
+            case $reason in
+            native-baseline) state=success description="lanes App baseline-only change, not judged" ;;
+            already-judged)
+              if ! gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/status?per_page=100" >"$RUNNER_TEMP/verify-status.json" ||
+                ! posted=$(node .base/.github/scripts/pr-merge/merge-holds.mjs verify-state "${!pr:-}" "$RUNNER_TEMP/verify-status.json"); then
+                echo "::error::report-status: could not read the pr-verify status of $HEAD_SHA for pull request '${!pr:-}'; no status posted"
+                exit 1
+              fi
+              if [ -n "$posted" ]; then
+                echo "::notice title=pr-verify status::$HEAD_SHA is already judged and its pr-verify status for #${!pr} is $posted; no status posted"
+                echo "$HEAD_SHA" >"$RUNNER_TEMP/verify-status"
+                echo "marker=verify-status-${!pr}-$HEAD_SHA" >>"$GITHUB_OUTPUT"
                 exit 0
               fi
-            fi
-            if [ "$armed" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict already armed; nothing woken"
+              if ! judge "${!judged:-}" "${!pr}"; then
+                echo "::notice title=pr-verify status::$HEAD_SHA is already judged, but its verdict ('${!judged:-}') did not reach this job; no status posted"
+                exit 0
+              fi
+              # This path uploads no verdict, so a marker names the head for pr-dispatch-feedback.yml's rerun-ci-status.
+              reposted=${!pr}
+              ;;
+            *)
+              echo "::notice title=pr-verify status::no verdict and no lanes App baseline-only change for $HEAD_SHA (reason: ${reason:-none}); no status posted here"
               exit 0
-            fi
-            if [ "$held" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict held (do-not-merge); nothing woken"
-              exit 0
-            fi
-            if [ "$type" = User ] && [ "$draft" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict a draft; nothing woken"
-              exit 0
-            fi
-            if [ "$type" = User ] && [ "$hold" = true ]; then
-              echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict held (body Hold: line); nothing woken"
-              exit 0
-            fi
+              ;;
+            esac
           fi
-          if gh workflow run pr-merge.yml -R "$GITHUB_REPOSITORY" --ref main -f pr="$pr"; then
-            echo "::notice title=pr-verify wake::pr=$pr verdict=$verdict pr-merge dispatched"
-          else
-            echo "::warning::wake-pr-merge: the pr-merge dispatch for #$pr failed; its next scheduled run arms it"
+          # Posts state $1 with description $2, retrying twice.
+          post() {
+            for attempt in 1 2 3; do
+              if gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+                -f state="$1" -f context=pr-verify -f description="${2:0:140}" \
+                -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null; then
+                echo "::notice title=pr-verify status::$1 ($2) on $HEAD_SHA"
+                return 0
+              fi
+              [ "$attempt" -eq 3 ] || sleep $((attempt * 5))
+            done
+            echo "::error::report-status: could not post pr-verify $1 on $HEAD_SHA; a re-run of this job posts it"
+            return 1
+          }
+          post "$state" "$description" || exit 1
+          # An approval that landed after the first reviews read may have met lift-verify-fail before this failure did.
+          if [ "$state" = failure ] && approvers=$(lifters "${failed_pr:-}") && [ -n "$approvers" ]; then
+            post success "${bound}pr-verify FAIL lifted: $approvers approved this head"
           fi
+          if [ -n "${reposted:-}" ]; then
+            echo "$HEAD_SHA" >"$RUNNER_TEMP/verify-status"
+            echo "marker=verify-status-$reposted-$HEAD_SHA" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Name the re-posted head for rerun-ci-status
+        if: steps.post.outputs.marker != ''
+        timeout-minutes: 1
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.post.outputs.marker }}
+          path: ${{ runner.temp }}/verify-status
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Log the API budget
         if: always()

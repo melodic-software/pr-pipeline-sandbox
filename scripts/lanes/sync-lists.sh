@@ -15,9 +15,11 @@ SYNCED=(
   .github/actions/log-api-budget
   .github/actions/open-lane-output
   .github/actions/report-check-run
+  .github/actions/report-pr-unblock-not-run
   .github/actions/request-lane-token
   .github/actions/resolve-config
   .github/actions/seal-lane-output
+  .github/actions/select-pr-unblock-activity
   .github/actions/select-trusted-text
   .github/actions/setup-runner-isolation
   .github/actions/upload-fail-index
@@ -29,6 +31,7 @@ SYNCED=(
   .github/scripts/merge-base
   .github/scripts/plugin-eval/eval-handoff.mjs
   .github/scripts/pr-merge
+  .github/scripts/pr-run-activity-read
   .github/scripts/pr-unblock
   .github/scripts/pr-verify
   .github/scripts/read-patch
@@ -40,6 +43,26 @@ SYNCED=(
   .github/scripts/intake-triage/issue-spec.mjs
   .github/scripts/intake-triage/size-split.mjs
   .github/scripts/intake-triage/split-child.vectors.json
+  .github/scripts/intake-triage/write-intake-issue.mjs
+  .github/lane-funding.json
+  .github/workflows/pr-dispatch-feedback.yml
+  .github/workflows/pr-merge.yml
+  .github/workflows/pr-run-activity-read.yml
+  .github/workflows/pr-run-activity-write.yml
+  .github/workflows/pr-unblock-address-feedback.yml
+  .github/workflows/pr-unblock-dispatch.yml
+  .github/workflows/pr-unblock-fix-ci.yml
+  .github/workflows/pr-unblock-fix-test-scope.yml
+  .github/workflows/pr-unblock-handoff.yml
+  .github/workflows/pr-unblock-not-run.yml
+  .github/workflows/pr-unblock-resolve-conflicts.yml
+  .github/workflows/pr-unblock-review-dependency.yml
+  .github/workflows/pr-unblock-select.yml
+  .github/workflows/pr-unblock-subscription-handoff.yml
+  .github/workflows/pr-unblock-sync-shared-copies.yml
+  .github/workflows/pr-unblock.yml
+  .github/workflows/pr-verify.yml
+  .github/workflows/work-resolve-issue.yml
   .github/scripts/lane-run-report/post.mjs
   .github/scripts/maintenance-monitor-signals/issues.mjs
   .github/scripts/maintenance-reconcile-lost-runs/component-status.mjs
@@ -47,6 +70,7 @@ SYNCED=(
   .github/scripts/maintenance-reconcile-lost-runs/infra-failure.mjs
   .github/scripts/post-merge-demotion-alert/demotion-record.vectors.json
   .github/scripts/pr-dispatch-feedback/rerun-ci-status.sh
+  .github/scripts/pr-refine/plan-passes.mjs
   .github/scripts/pr-review-main/write-verdict.mjs
   .github/scripts/recurring-schedule/file-due.mjs
   .github/source-control-settings.json
@@ -74,6 +98,7 @@ SYNCED=(
   scripts/check-scan-carrier-secret-shadow.sh
   scripts/check-affected.sh
   scripts/git-mv-rm.sh
+  scripts/node-test.mjs
   scripts/lib/checkout-path.sh
   lib/org-standards.sh
   scripts/lane-transcripts/store.mjs
@@ -94,6 +119,9 @@ TESTS_OF_UPSTREAM_WORKFLOWS=(
   .github/scripts/lib/model-job-permissions.test.mjs
   .github/scripts/lib/run-title.test.mjs
   .github/scripts/pr-merge/ci-status-hold-ref.test.mjs
+  .github/scripts/pr-merge/clear-escalations.test.mjs
+  .github/scripts/pr-merge/hold-switches.test.mjs
+  .github/scripts/pr-run-activity-read/credential-legs.test.mjs
   .github/scripts/pr-merge/main-tip-carry.test.mjs
   .github/scripts/pr-merge/merge-risk-line.test.mjs
   .github/scripts/pr-merge/workflow.test.mjs
@@ -104,6 +132,8 @@ TESTS_OF_UPSTREAM_WORKFLOWS=(
 TESTS_OF_UPSTREAM_CONFIG=(
   .github/actions/check-wip-cap/check-wip-cap.test.mjs
   .github/actions/resolve-config/dispatch-limits.test.mjs
+  .github/actions/resolve-config/feedback-dispatch.test.mjs
+  .github/actions/resolve-config/pr-unblock-lanes.test.mjs
   .github/actions/resolve-config/issue-status.test.mjs
   .github/actions/resolve-config/lane-grants.test.mjs
   .github/actions/resolve-config/lane-ids.test.mjs
@@ -112,14 +142,18 @@ TESTS_OF_UPSTREAM_CONFIG=(
   .github/scripts/apply-patch/apply-patch.test.mjs
   .github/scripts/pr-merge/merge-job.test.mjs
   .github/scripts/pr-unblock/feedback-dispatch.test.mjs
+  .github/scripts/pr-unblock/fix-docs-dispatch.test.mjs
+  .github/scripts/pr-unblock/refine-event-dispatch.test.mjs
   .github/scripts/pr-verify/resolve-pr.test.mjs
 )
 
 TESTS_OF_LANES_NOT_RUN_HERE=(
+  .github/actions/check-kill-switch/lane-gate.test.mjs
   .github/actions/collect-base-activity/collect-base-activity.test.mjs
   .github/actions/log-api-budget/pace.test.mjs
   .github/actions/resolve-config/live-config.test.mjs
   .github/scripts/pr-merge/merge-holds.test.mjs
+  .github/scripts/pr-merge/release-eval-hold-split.test.mjs
   .github/scripts/pr-merge/retry-call.test.mjs
   .github/scripts/pr-unblock/address-feedback.test.mjs
   .github/scripts/pr-unblock/declare-test-scope.test.mjs
@@ -133,22 +167,13 @@ LEFT_OUT=(
   .github/scripts/diff-chunking/test_comment_only.py
   .github/scripts/pr-verify/probe
   plugins/ai-slop/skills/audit/scripts/generated-docs-regions.test.sh
+  plugins/discovery/scripts/turns-to-complete.test.sh
+  plugins/source-control/skills/babysit-prs/scripts/tests/test_babysit_gh_seam.py
   plugins/work-items/skills/work/unattended-callers.test.mjs
   plugins/work-items/skills/work/unattended-callers.test.sh
   "${TESTS_OF_UPSTREAM_WORKFLOWS[@]}"
   "${TESTS_OF_UPSTREAM_CONFIG[@]}"
   "${TESTS_OF_LANES_NOT_RUN_HERE[@]}"
-)
-
-SYNCED_AT_NEXT_FULL_RESYNC=(
-  .github/workflows/pr-dispatch-feedback.yml
-  .github/workflows/pr-merge.yml
-  .github/workflows/pr-run-activity-read.yml
-  .github/workflows/pr-run-activity-write.yml
-  .github/workflows/pr-unblock-dispatch.yml
-  .github/workflows/pr-unblock.yml
-  .github/workflows/pr-verify.yml
-  .github/workflows/work-resolve-issue.yml
 )
 
 ADAPTED=(
@@ -160,7 +185,6 @@ ADAPTED=(
   # automations role: sync them with the dispatcher, which sends that input.
   .github/workflows/pr-refine.yml
   .github/lane-keys/scan-carrier.pub
-  "${SYNCED_AT_NEXT_FULL_RESYNC[@]}"
 )
 
 PINNED=()

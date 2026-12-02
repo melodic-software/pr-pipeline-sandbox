@@ -361,11 +361,11 @@ jobs:
               exit 1
             fi
           fi
-          # A dimension skip is one of the issue-dimension reasons, or the check-admission
-          # job's outside-author stop, only in issue mode.
+          # A dimension skip is one of the issue-dimension reasons, the check-admission
+          # job's outside-author stop, or a pre-model stop of the read run, only in issue mode.
           if [ -n "$DIMENSION_SKIP" ] && { [ -z "$ISSUE_NUMBER" ] ||
-            ! [[ $DIMENSION_SKIP =~ ^(split-required|research-first|probe-first|outside-author|workflow-stale)$ ]]; }; then
-            echo "::error::dimension-skip must be an issue-dimension skip reason, outside-author or workflow-stale, in issue mode"
+            ! [[ $DIMENSION_SKIP =~ ^(split-required|research-first|probe-first|outside-author|workflow-stale|closed-by-open-pr)$ ]]; }; then
+            echo "::error::dimension-skip must be an issue-dimension skip reason, outside-author, workflow-stale or closed-by-open-pr, in issue mode"
             exit 1
           fi
           # A finished parent's sub-issues are issue numbers, only in issue mode.
@@ -492,7 +492,7 @@ jobs:
           expected-upstream-head: ${{ inputs.expected-upstream-head }}
           pushed-commit: ${{ inputs.pushed-commit }}
           lanes-app-id: ${{ vars.AUTOMATION_LANES_APP_SENDER_ID }}
-          dispatched-workflow: ${{ inputs.lane == 'pr-refine' && '.github/workflows/pr-refine.yml' || '.github/workflows/pr-unblock.yml' }}
+          dispatched-workflow: ${{ contains(fromJSON('["pr-refine","pr-unblock","pr-unblock-resolve-conflicts","pr-unblock-address-feedback","pr-unblock-review-dependency","pr-unblock-fix-ci","pr-unblock-sync-shared-copies","pr-unblock-fix-test-scope"]'), inputs.lane) && format('.github/workflows/{0}.yml', inputs.lane) || '.github/workflows/pr-unblock.yml' }}
           require-pr: ${{ inputs.issue-number == '' }}
           require-kind: ${{ inputs.issue-number != '' && 'human' || '' }}
           app-field-id: ${{ inputs.issue-number != '' && inputs.app-field-id || '' }}
@@ -922,6 +922,7 @@ jobs:
           APP_SENDER_ID: ${{ vars.AUTOMATION_LANES_APP_SENDER_ID }}
           ACTIVITY: ${{ inputs.patch-activity }}
           STANDARDS_DIR: ${{ steps.standards.outputs.path }}
+          ISSUE_NUMBER: ${{ inputs.issue-number }}
         run: |
           hold_label=needs-human
           if [ -f .base/docs/conventions/work-items.yaml ]; then
@@ -954,6 +955,16 @@ jobs:
             echo "::error::cannot read the activity's labels-absent list from the resolved config"
             exit 1
           }
+          if [ -n "$ISSUE_NUMBER" ]; then
+            # An issue's holds live on the Work status field, which this job's
+            # resolve-config selection already read, so the raw label list
+            # apply-patch reads drops every label the field maps.
+            if ! mapped=$(yq -o=json -I=0 '.models["issue-status"].labels // {} | [.[][]]' .base/docs/conventions/pr-pipeline.yaml) ||
+              ! labels=$(jq -ce --argjson mapped "$mapped" '. - $mapped' <<<"$labels"); then
+              echo "::error::cannot read the issue-status labels from the base docs/conventions/pr-pipeline.yaml"
+              exit 1
+            fi
+          fi
           echo "labels=$labels" >>"$GITHUB_OUTPUT"
 
       - name: Read the required labels
@@ -1189,8 +1200,9 @@ jobs:
           REVIEW_ROUNDS=$(jq -r '.loop["review-rounds"]' "$RESOLVED")
           export REVIEW_ROUNDS
           # publish-feedback's listed review bots (review-threads.reviewer-ids).
-          REVIEWER_IDS=$(jq -r '.["review-threads"]["reviewer-ids"] // [] | .[]' "$RESOLVED")
-          export REVIEWER_IDS
+          # LANE_CLEARED: resolve-threads.mjs's review-threads.lane-cleared.
+          REVIEWER_IDS=$(jq -r '.["review-threads"]["reviewer-ids"] // [] | .[]' "$RESOLVED") LANE_CLEARED=$(jq -c '."review-threads"."lane-cleared"' "$RESOLVED")
+          export REVIEWER_IDS LANE_CLEARED
           unset GH_TOKEN GITHUB_TOKEN
           if [ -n "$LANE_TOKEN" ]; then
             export GH_TOKEN="$LANE_TOKEN"
