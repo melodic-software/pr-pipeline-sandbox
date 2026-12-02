@@ -1,8 +1,5 @@
 # pr-pipeline-sandbox
 
-Case 10a fixture: the base side edits this file.
-Base-side line.
-
 ## Merging a full resync from claude-code-plugins
 
 This rule is for whoever merges a full resync PR, one that copies every

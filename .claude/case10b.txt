@@ -1,2 +1,0 @@
-Case 10b fixture under .claude.
-value: base-side
