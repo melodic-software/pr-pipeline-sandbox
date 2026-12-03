@@ -1,7 +1,0 @@
-{
-  "name": "check-trusted-trigger",
-  "private": true,
-  "scripts": {
-    "test": "node ../../../scripts/node-test.mjs"
-  }
-}

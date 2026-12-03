@@ -1,17 +1,22 @@
 # pr-pipeline-sandbox
 
-Run a full resync from claude-code-plugins only on demand, right before a sandbox probe needs
-updated lane files. Before producing or admin-merging one, read
-[scripts/lanes/README.md](scripts/lanes/README.md).
+Disposable test bed for `melodic-software/ci-workflows` factory facades and pipeline contracts.
 
-Never hand-edit a `SYNCED` copy (`scripts/lanes/sync-lists.sh`): it changes only through a resync
-([scripts/lanes/README.md](scripts/lanes/README.md)), and a `.claude/settings.json` hook denies
-Edit and Write on one.
+## Architecture
 
-## Tests
+- Configuration: [`.factory.json`](.factory.json) declares runner labels, language check profiles, stage enablement, stage routing, explicit lane grant policies, CONWIP watermarks, dossier settings, and telemetry sinks against `melodic-software/ci-workflows` `schemas/factory.v1.schema.json`.
+- Thin workflow callers under `.github/workflows/` delegate all execution to `melodic-software/ci-workflows` reusable workflows (`@main`) and stay under 100 lines each:
+  - `pr-require-checks.yml`: calls `factory-checks.yml` and `pr-audit-workflows.yml`, enforces `.ci-force-red`, and emits the required `CI Status` check via `report-ci-status` on `pull_request` and `merge_group`.
+  - `pr-check-managed-files.yml`: runs `check-managed-files` on `pull_request` and `merge_group`.
+  - `factory-pr-pipeline.yml`: calls `factory-pr-pipeline.yml` for `code-review`, `security-review`, `merge-risk`, and bot-thread triage.
+  - `factory-intake.yml`: calls `intake-label-needs-triage.yml` and `factory-intake.yml` for issue triage.
+  - `factory-dossier.yml`: calls `factory-dossier.yml` for exploration/research dossier branches and auto-prune on close.
+  - `factory-work.yml`: calls `factory-work.yml` for dynamic WIP slot allocation and issue resolution.
+  - `factory-sweep.yml`: calls `factory-sweep.yml` for scheduled/dispatched batch simplification and CONWIP replenishment.
+- Sandbox fixtures live in `plugins/sandbox-marker/`, `plugins/bump-case/`, `sandbox/`, and `probe.txt`.
 
-Each `package.json` under `.github/actions/` and `.github/scripts/` declares a `test` script; run
-one with `npm test --prefix <package dir>`. Most route through `scripts/node-test.mjs`, which runs
-`node --test` with `--test-concurrency` capped at 4. No workflow in this repository runs them.
-`scripts/check-affected.sh` is a synced copy from claude-code-plugins; several scripts it calls,
-such as `scripts/affected-tests.sh`, are not in this repository.
+## Local verification
+
+- Validate workflows with `actionlint` and `zizmor --persona=regular --offline --config <standards>/.github/zizmor.yml -- .github/workflows`.
+- Validate `.factory.json` against `melodic-software/ci-workflows` `schemas/factory.v1.schema.json` and `packages/factory-core` `loadConfig`.
+- Run `typos` for spell-checking and `lefthook run pre-commit` where configured.

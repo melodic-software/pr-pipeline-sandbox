@@ -13,4 +13,4 @@ install-hint: |
 tool-pin:
   zizmor: "1.32.0"
 gates: []
-notes: "Lint-only. check-cmd fails on any finding, as CI does. --offline is narrower than CI, which runs the online audits with the job token: a local run spends no GitHub API calls, and a finding only an online audit reports shows in CI and not here. The repository keeps no zizmor config, so check-cmd and CI both read standards' .github/zizmor.yml; a finding this repository accepts is suppressed inline with `# zizmor: ignore[<audit>]`. No fix-cmd: most files are copies from claude-code-plugins, linted and tested there, and scripts/lanes/check-sync.sh requires the synced ones to stay byte-identical, which a fix-cmd would break."
+notes: "Lint-only. check-cmd fails on any finding, as CI does. --offline is narrower than CI, which runs the online audits with the job token. The repository keeps no zizmor config, so check-cmd and CI both read standards' .github/zizmor.yml; an accepted finding is suppressed inline with `# zizmor: ignore[<audit>]`."

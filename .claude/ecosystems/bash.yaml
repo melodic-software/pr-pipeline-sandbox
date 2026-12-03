@@ -7,4 +7,4 @@ check-cmd: null
 fix-cmd: null
 code-fix-cmd: null
 gates: []
-notes: "Null by design: CI here gates no Shell command. Most files are copies from claude-code-plugins, linted and tested there, and scripts/lanes/check-sync.sh requires the synced ones to stay byte-identical, which a fix-cmd would break. Add a command here when a CI lane in this repository starts running one."
+notes: "Null by design: CI validates this repository via melodic-software/ci-workflows factory-checks."

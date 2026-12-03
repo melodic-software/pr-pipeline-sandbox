@@ -7,5 +7,5 @@ tracker:
     github:
       status_trust:
         trusted_actors: standards:melodic-software/standards:components/trusted-actors/trusted-actors.json
-        model: docs/conventions/pr-pipeline.yaml
+        model: .factory.json
         lanes_app: melodic-automation-lanes[bot]
