@@ -6,7 +6,7 @@ suppressions:
     sites:
       - surface: plugins/sandbox-marker/skills/audit-env/SKILL.md
         "anchor/v1": "e:583cc8f5035d:6e340b9c"
-    reason: "Test fixture for the pr-run-activity runner (SKILL.md:3). The audit-env activity (docs/conventions/pr-pipeline.yaml:66-72, pr-review slot at :362) has effect read, so it runs in CI through pr-run-activity-read.yml, not in an auto-mode session. Its one compound script matches no bare-name command grant."
+    reason: "Test fixture skill for sandbox environment-isolation probes; its single compound bash script intentionally matches no bare-name command grant."
     date: "2026-12-02"
   773bf51ae187c7ec:
     check: harness-config/audit/B/baseline-ask-rules

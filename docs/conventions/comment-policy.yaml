@@ -1,21 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/melodic-software/claude-code-plugins/main/plugins/code-tidying/schemas/comment-policy.schema.json
 comment_lint_allow:
-  # reader: check-affected.sh and pr-unblock/test-scope.mjs select suites by these lines:
-  # https://github.com/melodic-software/claude-code-plugins/blob/main/.github/scripts/pr-unblock/test-scope.mjs
   - '^(#|//)[[:space:]]*test-scope:'
-  # reader: the fixture git-isolation scan reads the declared scope:
-  # https://github.com/melodic-software/claude-code-plugins/blob/main/scripts/lib/fixture-git-isolation-scan.awk
   - '^(#|//)[[:space:]]*fixture-isolation-scope:[[:space:]]*[^[:space:]]'
-  # generator: sync-hold-floor.py writes and finds these regions:
-  # https://github.com/melodic-software/claude-code-plugins/blob/main/scripts/sync-hold-floor.py
   - '^(#|//)[[:space:]]*(BEGIN|END) hold-floor[[:space:]]'
-  # reader: the page-chrome tests compare the rules between these markers:
-  # https://github.com/melodic-software/claude-code-plugins/blob/main/plugins/planning/shared/tests/test_page_chrome.py
   - '^/\*[[:space:]]*rv-chrome:(begin|end)[[:space:]]*\*/$'
-comment_lint_keep_opening:
-  # owner-keep: synced claude-code-plugins eval scaffolds keep the summary a person reads before approving a run, as there: https://github.com/melodic-software/claude-code-plugins/blob/main/docs/conventions/comment-policy.yaml
-  - plugins/*/evals/*/scaffold.sh
-  - plugins/*/evals/**/fixtures/**/*.sh
-  - plugins/source-control/evals/fixtures/gh-forge/gh
-  - plugins/source-control/evals/fixtures/gh-forge/git
-  - plugins/source-control/evals/fixtures/gh-forge/git-remote-evalforge
