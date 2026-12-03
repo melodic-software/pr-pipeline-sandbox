@@ -10,19 +10,9 @@
       "description": "Test fixture for the pr-run-activity runner: skills that print or commit a fixed base marker string."
     },
     {
-      "name": "source-control",
-      "source": "./plugins/source-control",
-      "description": "Copy of claude-code-plugins' source-control plugin, for the pr-unblock lane's pull-request skill."
-    },
-    {
       "name": "work-items",
       "source": "./plugins/work-items",
       "description": "Copy of claude-code-plugins' work-items plugin, for the work-resolve-issue lane's work skill."
-    },
-    {
-      "name": "ai-slop",
-      "source": "./plugins/ai-slop",
-      "description": "Copy of claude-code-plugins' ai-slop plugin, for the pr-refine lane's fix-docs activity, which runs its audit skill."
     }
   ]
 }
