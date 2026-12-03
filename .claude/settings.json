@@ -7,7 +7,8 @@
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PROJECT_DIR}/scripts/lanes/guard-synced.sh"]
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/lanes/guard-synced.sh"],
+            "onFailure": "block"
           }
         ]
       }

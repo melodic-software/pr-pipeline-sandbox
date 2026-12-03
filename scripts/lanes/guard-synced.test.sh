@@ -8,11 +8,28 @@ FAILED=0
 
 S=$TMP/sandbox
 mkdir -p "$S/.git" "$S/scripts/lanes" "$S/sync/out" "$TMP/norepo"
-cat >"$S/scripts/lanes/sync-lists.sh" <<'EOF'
-SYNCED=(sync single.json)
-LEFT_OUT=(sync/out)
-ADAPTED=(sync/mine.txt)
-PINNED=()
+PWNED=$TMP/pwned
+cat >"$S/scripts/lanes/sync-lists.sh" <<EOF
+# SYNCED=(commented/out) is not a list
+touch "$PWNED"
+SYNCED=(
+  sync # a trailing comment
+  single.json
+  \$(touch "$PWNED")
+)
+touch "$PWNED"
+TESTS=(
+  sync/a.test.mjs
+)
+LEFT_OUT=(
+  sync/out
+  "\${TESTS[@]}"
+)
+ADAPTED=(
+  # a comment line (with parentheses)
+  sync/mine.txt
+)
+PINNED=("sync/pin.txt abc123")
 EOF
 
 decide() {
@@ -42,6 +59,8 @@ check deny Edit "$S/sync/./a.txt"
 check deny Edit "$S/sync/new/../a.txt"
 check deny Write "$S//sync//a.txt"
 check allow Edit "$S/sync/../unrelated.txt"
+check deny Edit "$S/sync/pin.txt"
+check allow Edit "$S/sync/a.test.mjs"
 check allow Edit "$S/sync/mine.txt"
 check allow Write "$S/sync/out/skip.txt"
 check allow Edit "$S/syncfoo.txt"
@@ -56,6 +75,22 @@ if [[ $reason == sync/a.txt*scripts/lanes/README.md* ]]; then
 else
   echo "not ok - reason: $reason"
   FAILED=1
+fi
+
+RC=0
+echo 'not json' | bash "$SCRIPT_DIR/guard-synced.sh" 2>/dev/null || RC=$?
+if [[ $RC == 2 ]]; then
+  echo 'ok - an internal error exits 2, which blocks the edit'
+else
+  echo "not ok - an internal error exited $RC, not 2"
+  FAILED=1
+fi
+
+if [[ -e $PWNED ]]; then
+  echo 'not ok - the hook ran code from sync-lists.sh'
+  FAILED=1
+else
+  echo 'ok - the hook runs no code from sync-lists.sh'
 fi
 
 if ((FAILED)); then
