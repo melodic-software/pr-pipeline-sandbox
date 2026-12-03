@@ -44,10 +44,6 @@ jobs:
     with:
       runner: ubuntu-24.04
       editorconfig: false
-      markdown: false
-      shellcheck: false
-      machine-specific-paths-exclude: ':(exclude)plugins/**'
-      lychee-offline-exclude: '^plugins/(ai-slop|discovery|knowledge|multi-agent|source-control|work-items)/'
       check-jsonschema: true
       check-jsonschema-files: .github/dependabot.yml
       check-jsonschema-builtin-schema: vendor.dependabot
@@ -56,6 +52,11 @@ jobs:
           .github/**
         check-jsonschema:
           .github/dependabot.yml
+        markdown:
+          **/*.md
+        shellcheck:
+          **/*.sh
+          **/*.bash
   pr-audit-workflows:
     name: PR Audit Workflows
     if: ${{ !(github.event.pull_request.head.repo.full_name == github.repository && (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || (github.event.action == 'edited' && !github.event.changes.base))) }}

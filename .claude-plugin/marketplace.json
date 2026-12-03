@@ -8,11 +8,6 @@
       "name": "sandbox-marker",
       "source": "./plugins/sandbox-marker",
       "description": "Test fixture for the pr-run-activity runner: skills that print or commit a fixed base marker string."
-    },
-    {
-      "name": "work-items",
-      "source": "./plugins/work-items",
-      "description": "Copy of claude-code-plugins' work-items plugin, for the work-resolve-issue lane's work skill."
     }
   ]
 }
