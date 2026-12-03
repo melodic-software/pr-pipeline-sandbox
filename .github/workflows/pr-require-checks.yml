@@ -60,6 +60,52 @@ jobs:
         timeout-minutes: 8
         uses: melodic-software/ci-workflows/.github/actions/check-comment-lint@main
 
+  lint-changed:
+    name: Lint Changed Shell and Markdown
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select the changed shell scripts and Markdown
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          if [[ ! $BASE_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::notice::A $GITHUB_EVENT_NAME event has no base commit, so no changed file is linted."
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          changed=$(git diff --no-renames --name-only --diff-filter=d "$BASE_SHA" HEAD)
+          # Both actions split their input on whitespace and markdownlint-cli2 reads it as globs.
+          safe='^[A-Za-z0-9._/-]+$'
+          for kind in shell markdown; do
+            pattern='\.md$'
+            [ "$kind" = markdown ] || pattern='\.(sh|bash)$'
+            list=$(grep -E "$pattern" <<<"$changed") || true
+            while IFS= read -r path; do
+              [ -z "$path" ] || echo "::warning::'${path//%/%25}' is not linted: its name holds a character outside [A-Za-z0-9._/-]."
+            done < <(grep -vE "$safe" <<<"$list" || true)
+            files=$(grep -E "$safe" <<<"$list" | paste -sd ' ' -) || true
+            echo "$kind: ${files:-none}"
+            echo "$kind=$files" >>"$GITHUB_OUTPUT"
+          done
+      - name: Lint changed shell scripts
+        if: steps.changed.outputs.shell != ''
+        uses: melodic-software/ci-workflows/.github/actions/shellcheck@main
+        with:
+          files: ${{ steps.changed.outputs.shell }}
+          rcfile: .shellcheckrc
+      - name: Lint changed Markdown
+        if: ${{ !cancelled() && steps.changed.outputs.markdown != '' }}
+        uses: melodic-software/ci-workflows/.github/actions/markdownlint@main
+        with:
+          globs: ${{ steps.changed.outputs.markdown }}
+
   pr-audit-workflows:
     name: PR Audit Workflows
     permissions:
@@ -72,7 +118,7 @@ jobs:
 
   ci-status:
     name: CI Status
-    needs: [check-force-red, check-spelling, check-comment-lint, pr-audit-workflows]
+    needs: [check-force-red, check-spelling, check-comment-lint, lint-changed, pr-audit-workflows]
     # !cancelled(), not a success guard: a skipped required check reports success.
     # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions
     if: ${{ !cancelled() }}
@@ -94,13 +140,15 @@ jobs:
           FORCE_RED: ${{ needs.check-force-red.result }}
           SPELLING: ${{ needs.check-spelling.result }}
           COMMENT_LINT: ${{ needs.check-comment-lint.result }}
+          LINT_CHANGED: ${{ needs.lint-changed.result }}
           AUDIT_WORKFLOWS: ${{ needs.pr-audit-workflows.result }}
         run: |
           echo "check-force-red: $FORCE_RED"
           echo "check-spelling: $SPELLING"
           echo "check-comment-lint: $COMMENT_LINT"
+          echo "lint-changed: $LINT_CHANGED"
           echo "pr-audit-workflows: $AUDIT_WORKFLOWS"
-          [ "$FORCE_RED" = success ] && [ "$SPELLING" = success ] && [ "$COMMENT_LINT" = success ] && [ "$AUDIT_WORKFLOWS" = success ]
+          [ "$FORCE_RED" = success ] && [ "$SPELLING" = success ] && [ "$COMMENT_LINT" = success ] && [ "$LINT_CHANGED" = success ] && [ "$AUDIT_WORKFLOWS" = success ]
       - name: Note a draft
         if: github.event.pull_request.draft == true
         run: |
