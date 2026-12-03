@@ -20,19 +20,3 @@ updates:
       github-actions:
         patterns:
           - "*"
-
-  - package-ecosystem: npm
-    directory: /.github/actions/resolve-config
-    labels: ["dependencies"]
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: build
-    cooldown:
-      default-days: 3
-    groups:
-      npm-minor-patch:
-        patterns:
-          - "*"
-        update-types: [minor, patch]
