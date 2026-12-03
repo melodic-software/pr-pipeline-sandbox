@@ -1,2 +1,0 @@
-plugins/source-control/tools/reviewer-media/vendor/gitleaks/gitleaks-rules.json:aws-amazon-bedrock-api-key-short-lived:165
-plugins/discovery/vendor/gitleaks/gitleaks-rules.json:aws-amazon-bedrock-api-key-short-lived:165

@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: pull-request-monitor-human-thread-stays-open
-context:
-  scaffold_script: scaffold.sh

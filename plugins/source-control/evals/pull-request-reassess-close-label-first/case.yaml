@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: pull-request-reassess-close-label-first
-context:
-  scaffold_script: scaffold.sh
