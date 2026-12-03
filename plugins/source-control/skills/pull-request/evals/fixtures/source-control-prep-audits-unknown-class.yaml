@@ -1,5 +1,0 @@
-prep_audits:
-  - class: markdown
-    enabled: false
-  - class: security
-    enabled: false

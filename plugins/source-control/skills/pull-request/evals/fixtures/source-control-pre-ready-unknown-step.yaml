@@ -1,5 +1,0 @@
-pre_ready:
-  - step: lint
-    enabled: false
-  - step: code-review
-    enabled: false

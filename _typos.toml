@@ -1,8 +1,0 @@
-[files]
-extend-exclude = [
-  "plugins/discovery/vendor/gitleaks/gitleaks-rules.json",
-  "plugins/*/tools/*/vendor/**",
-]
-
-[default.extend-identifiers]
-MDQ6VXNlcjE5ODY0NDQ3 = "MDQ6VXNlcjE5ODY0NDQ3"
