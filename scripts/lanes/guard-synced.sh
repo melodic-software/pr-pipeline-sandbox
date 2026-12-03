@@ -5,6 +5,22 @@ file=$(jq -r '.tool_input.file_path // empty')
 file=${file//\\//}
 [ -n "$file" ] || exit 0
 
+IFS=/ read -ra parts <<<"$file"
+kept=()
+for part in "${parts[@]}"; do
+  case $part in
+    '' | .) ;;
+    ..) [ ${#kept[@]} -eq 0 ] || unset 'kept[-1]' ;;
+    *) kept+=("$part") ;;
+  esac
+done
+lead=/
+case $file in /*) ;; *) lead="" ;; esac
+file=$lead$(
+  IFS=/
+  echo "${kept[*]}"
+)
+
 root=$(dirname "$file")
 until [ -e "$root/.git" ]; do
   [ "$root" != / ] && [ "$root" != . ] || exit 0
