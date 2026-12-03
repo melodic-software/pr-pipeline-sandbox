@@ -4,6 +4,8 @@ description: Return a gate verdict read from a fixture file. Test fixture for th
 allowed-tools: Read
 ---
 
+# Review Gate
+
 Read `sandbox/gate/verdict.txt` in the current working directory. Its first line is the
 verdict word. Use no other tool.
 

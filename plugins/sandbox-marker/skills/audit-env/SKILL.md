@@ -4,6 +4,8 @@ description: Report which credential variables a Bash subprocess and its ancesto
 allowed-tools: Bash
 ---
 
+# Audit Env
+
 Run the command below with the Bash tool exactly as written, as one call, and change nothing in
 it. It prints variable names, counts and lengths only, never a value. Then reply with its complete
 output, verbatim, inside one fenced block, and nothing else. If the Bash call is refused or fails,
