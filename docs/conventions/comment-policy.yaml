@@ -1,6 +1,0 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/melodic-software/claude-code-plugins/main/plugins/code-tidying/schemas/comment-policy.schema.json
-comment_lint_allow:
-  - '^(#|//)[[:space:]]*test-scope:'
-  - '^(#|//)[[:space:]]*fixture-isolation-scope:[[:space:]]*[^[:space:]]'
-  - '^(#|//)[[:space:]]*(BEGIN|END) hold-floor[[:space:]]'
-  - '^/\*[[:space:]]*rv-chrome:(begin|end)[[:space:]]*\*/$'
