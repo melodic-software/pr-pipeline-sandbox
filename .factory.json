@@ -8,7 +8,7 @@
   "checks": {
     "languages": ["shell", "markdown", "yaml"],
     "ratchets": {
-      "maxInlineRunLines": 25,
+      "maxInlineRunLines": 10,
       "maxParams": 5,
       "bidiUnicode": "error",
       "contextBudgetsKb": {

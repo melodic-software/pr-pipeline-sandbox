@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/melodic-software/standards/main/components/max-file-lines/repository-config.schema.json",
+  "schemaVersion": 1,
+  "overrides": [
+    {
+      "id": "thin-workflow-callers",
+      "globs": [".github/workflows/*.yml", ".github/workflows/*.yaml"],
+      "maxLines": 100,
+      "reason": "Thin factory workflow callers delegate execution to melodic-software/ci-workflows reusable workflows."
+    }
+  ]
+}

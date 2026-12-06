@@ -8,11 +8,3 @@ suppressions:
         "anchor/v1": "e:583cc8f5035d:6e340b9c"
     reason: "Test fixture skill for sandbox environment-isolation probes; its single compound bash script intentionally matches no bare-name command grant."
     date: "2026-12-02"
-  773bf51ae187c7ec:
-    check: harness-config/audit/B/baseline-ask-rules
-    claim: "missing-pattern:Bash(git push *)"
-    sites:
-      - surface: .claude/settings.json
-        "anchor/v1": "e:b40d4d51d2c2:6e340b9c"
-    reason: "Sessions push PR branches to this repository as routine work. The user settings allow Bash(git push *) and ask only on the delete forms (--delete, -d, :ref), and deny force and mirror pushes, so a project ask rule on every push would prompt on the normal path."
-    date: "2026-12-02"
