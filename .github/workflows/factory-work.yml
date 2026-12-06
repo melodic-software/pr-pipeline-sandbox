@@ -24,8 +24,8 @@ jobs:
   work:
     name: Work
     if: >-
-      vars.CLAUDE_LANES_DISABLED != 'true' &&
-      vars.CLAUDE_LANES_REPO_DISABLED != 'true' &&
+      vars.FACTORY_LANES_ENABLED == 'true' &&
+      vars.FACTORY_LANES_REPO_ENABLED == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
       ((github.event.sender.type == 'User' || format('{0}', github.event.sender.id) == vars.AUTOMATION_LANES_APP_SENDER_ID) &&
       ((github.event.action == 'labeled' && github.event.label.name == 'agent-ready') ||

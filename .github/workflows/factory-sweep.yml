@@ -24,8 +24,8 @@ jobs:
     name: Sweep
     if: >-
       github.ref == 'refs/heads/main' &&
-      vars.CLAUDE_LANES_DISABLED != 'true' &&
-      vars.CLAUDE_LANES_REPO_DISABLED != 'true'
+      vars.FACTORY_LANES_ENABLED == 'true' &&
+      vars.FACTORY_LANES_REPO_ENABLED == 'true'
     permissions:
       contents: write
       issues: read
