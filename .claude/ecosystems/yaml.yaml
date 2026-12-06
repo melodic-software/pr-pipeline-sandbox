@@ -9,8 +9,8 @@ check-cmd: |
 fix-cmd: null
 code-fix-cmd: null
 install-hint: |
-  zizmor: uv tool install zizmor==1.32.0 (the version ci-workflows' pr-audit-workflows.yml defaults to)
+  zizmor: uv tool install zizmor==1.33.1 (the version ci-workflows' pr-audit-workflows.yml defaults to)
 tool-pin:
-  zizmor: "1.32.0"
+  zizmor: "1.33.1"
 gates: []
 notes: "Lint-only. check-cmd fails on any finding, as CI does. --offline is narrower than CI, which runs the online audits with the job token. The repository keeps no zizmor config, so check-cmd and CI both read standards' .github/zizmor.yml; an accepted finding is suppressed inline with `# zizmor: ignore[<audit>]`."
