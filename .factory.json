@@ -55,7 +55,7 @@
       },
       "code-review": {
         "adapter": "claude",
-        "model": "sonnet",
+        "model": "opus",
         "effort": "high",
         "maxTurns": 25
       },
