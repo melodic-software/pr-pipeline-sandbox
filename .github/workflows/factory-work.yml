@@ -2,7 +2,7 @@ name: Factory Work
 
 on:
   issues:
-    types: [labeled, field_added]
+    types: [field_added]
   workflow_dispatch:
     inputs:
       issue-number:
@@ -28,8 +28,7 @@ jobs:
       vars.FACTORY_LANES_REPO_ENABLED == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
       ((github.event.sender.type == 'User' || format('{0}', github.event.sender.id) == vars.AUTOMATION_LANES_APP_SENDER_ID) &&
-      ((github.event.action == 'labeled' && github.event.label.name == 'agent-ready') ||
-      (github.event.action == 'field_added' && github.event.issue_field.id == 48484079 && github.event.issue_field_value.option.id == 84879220))))
+      github.event.action == 'field_added' && github.event.issue_field.id == 48484079 && github.event.issue_field_value.option.id == 84879220))
     permissions:
       contents: write
       issues: write
