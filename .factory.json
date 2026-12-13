@@ -49,7 +49,6 @@
       "work": {
         "adapter": "claude",
         "model": "opus",
-        "effort": "high",
         "maxTurns": 60,
         "prePushSimplify": true
       },
