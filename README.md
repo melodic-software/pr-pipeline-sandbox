@@ -1,6 +1,12 @@
 # pr-pipeline-sandbox
 
-This public repository holds no product code: it is a test bed for `melodic-software`'s autonomous software factory pipelines. Its thin `.github/workflows/*.yml` callers and [`.factory.json`](.factory.json) exercise `melodic-software/ci-workflows` reusable `factory-*.yml` facades end to end (`factory-checks`, `factory-intake`, `factory-dossier`, `factory-work`, `factory-pr-pipeline`, and `factory-sweep`).
+This public repository holds no product code: it is a test bed for
+`melodic-software`'s autonomous repository automation workflows. Its thin
+`.github/workflows/*.yml` callers and [`automation.json`](automation.json)
+exercise `melodic-software/ci-workflows` reusable capability workflows end to
+end (`run-checks`, `intake-triage`, `on-command-label`, `work-resolve-issue`,
+`pr-review`, `on-work-admission`, `on-code-simplification`, and
+`on-telemetry-analysis`).
 
 ## Forcing CI red
 

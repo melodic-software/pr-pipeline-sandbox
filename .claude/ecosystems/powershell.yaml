@@ -7,4 +7,4 @@ check-cmd: null
 fix-cmd: null
 code-fix-cmd: null
 gates: []
-notes: "Null by design: CI validates this repository via melodic-software/ci-workflows factory-checks."
+notes: "Null by design: CI validates this repository via melodic-software/ci-workflows run-checks."
