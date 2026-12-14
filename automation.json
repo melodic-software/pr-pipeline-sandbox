@@ -1,0 +1,163 @@
+{
+  "$schema": "https://raw.githubusercontent.com/melodic-software/ci-workflows/main/schemas/v1/automation.schema.json",
+  "schemaVersion": 1,
+  "compute": {
+    "agentRunner": "ubuntu-24.04",
+    "controlRunner": "ubuntu-slim",
+    "tokenBrokerRunner": "ubuntu-slim"
+  },
+  "secrets": {
+    "provider": "oidc-token-broker"
+  },
+  "workTracking": {
+    "provider": "github-issues",
+    "statusField": "Work status"
+  },
+  "checks": {
+    "languages": ["shell", "markdown", "yaml"],
+    "ratchets": {
+      "maxInlineRunLines": 10,
+      "maxParams": 5,
+      "bidiUnicode": "error",
+      "contextBudgetsKb": {
+        "AGENTS.md": 1,
+        "prompts": 3,
+        "spokes": 5
+      }
+    }
+  },
+  "stages": {
+    "checks": { "enabled": true },
+    "triage": { "enabled": true },
+    "exploration": { "enabled": true },
+    "research": { "enabled": true },
+    "implementation": { "enabled": true },
+    "code-review": { "enabled": true },
+    "security-review": { "enabled": true },
+    "merge-risk": {
+      "enabled": true,
+      "mode": "tiered",
+      "escalateOn": ["security-path", "billing"]
+    },
+    "specVerify": {
+      "enabled": false,
+      "mode": "off"
+    },
+    "pull-request-unblocking": { "enabled": false },
+    "pull-request-merging": { "enabled": false },
+    "simplification": { "enabled": true }
+  },
+  "execution": {
+    "defaultHarness": "claude-code",
+    "policy": {
+      "blockedCapabilityTiers": ["fast"]
+    },
+    "stages": {
+      "work-triage": {
+        "profile": { "workType": "triage", "capabilityTier": "balanced" },
+        "effort": "medium",
+        "maxTurns": 20
+      },
+      "exploration": {
+        "profile": { "workType": "exploration", "capabilityTier": "balanced" },
+        "effort": "medium",
+        "maxTurns": 25
+      },
+      "research": {
+        "profile": { "workType": "research", "capabilityTier": "balanced" },
+        "effort": "medium",
+        "maxTurns": 25
+      },
+      "work-implementation": {
+        "profile": { "workType": "coding", "capabilityTier": "frontier" },
+        "maxTurns": 60,
+        "prePushSimplify": true
+      },
+      "code-review": {
+        "profile": { "workType": "review", "capabilityTier": "frontier" },
+        "effort": "high",
+        "maxTurns": 25
+      },
+      "security-review": {
+        "profile": { "workType": "security", "capabilityTier": "frontier" },
+        "effort": "high",
+        "maxTurns": 25
+      },
+      "code-simplification": {
+        "profile": { "workType": "simplification", "capabilityTier": "balanced" },
+        "effort": "medium",
+        "maxTurns": 40
+      }
+    }
+  },
+  "capabilities": {
+    "run-checks": {
+      "enabled": true,
+      "allowedEffects": ["read-only"]
+    },
+    "triage-work-item": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "label", "issue-write"]
+    },
+    "admit-work-items": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "label", "issue-write"]
+    },
+    "investigation": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "label", "issue-write", "branch-push"]
+    },
+    "implement-work-item": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "label", "issue-write", "branch-push", "pull-request-write"]
+    },
+    "review-pull-request": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "label", "issue-write", "pull-request-write"]
+    },
+    "unblock-pull-request": {
+      "enabled": false,
+      "allowedEffects": ["read-only", "comment", "label", "branch-push", "pull-request-write"]
+    },
+    "merge-pull-request": {
+      "enabled": false,
+      "allowedEffects": ["read-only", "merge-queue"]
+    },
+    "simplify-code": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "branch-push", "pull-request-write"]
+    },
+    "analyze-telemetry": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "issue-write"]
+    }
+  },
+  "workAdmission": {
+    "enabled": true,
+    "lowWater": 10,
+    "highWater": 25,
+    "bypassTags": ["main-red", "upstream-changelog"]
+  },
+  "investigation": {
+    "enabled": true,
+    "branchPrefix": "dossier/issue-"
+  },
+  "implementation": {
+    "inlineRefine": {
+      "enabled": true
+    }
+  },
+  "simplification": {
+    "cadence": {
+      "kind": "merge-count",
+      "threshold": 15
+    },
+    "trigger": "post-merge-count",
+    "everyMerges": 15
+  },
+  "telemetry": {
+    "otel": true,
+    "stepSummary": true,
+    "sink": "jsonl-artifact"
+  }
+}

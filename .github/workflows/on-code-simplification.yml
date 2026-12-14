@@ -1,0 +1,52 @@
+name: On Code Simplification
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Optional repository-relative path scope to simplify.
+        required: false
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: on-code-simplification
+  cancel-in-progress: false
+
+jobs:
+  verify-trigger:
+    name: Verify Trigger
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.AUTOMATION_LANES_ENABLED == 'true' &&
+      (vars.AUTOMATION_LANES_REPO_ENABLED == '' || vars.AUTOMATION_LANES_REPO_ENABLED == 'true')
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+    uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
+    with:
+      runner: ubuntu-slim
+      config-path: automation.json
+  simplify-code:
+    name: Simplify Code
+    needs: verify-trigger
+    if: ${{ needs.verify-trigger.outputs.proceed == 'true' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: melodic-software/ci-workflows/.github/workflows/simplify-code.yml@main
+    with:
+      agent-runner: ubuntu-24.04
+      control-runner: ubuntu-slim
+      scope: ${{ inputs.scope }}
+      role: automations
+      config-path: automation.json
+      broker-url: ${{ vars.LANES_BROKER_URL }}
+      broker-audience: ${{ vars.LANES_BROKER_AUDIENCE }}
+      traceparent: ${{ needs.verify-trigger.outputs.traceparent }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.AUTOMATIONS_CLAUDE_CODE_OAUTH_TOKEN }}
+      FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}

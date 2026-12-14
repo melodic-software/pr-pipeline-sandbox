@@ -10,40 +10,44 @@ on:
     types: [checks_requested]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: >-
-    ${{ (github.event.pull_request.head.repo.full_name == github.repository &&
-    (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) ||
-    (github.event.action == 'edited' && !github.event.changes.base)))
-    && format('ci-contract-{0}-{1}', github.event.pull_request.number, github.run_id)
-    || format('{0}-{1}', github.workflow, github.event.pull_request.number || github.run_id) }}
+  group: "${{ (github.event.pull_request.head.repo.full_name == github.repository && (contains(fromJSON('[\"labeled\",\"unlabeled\"]'), github.event.action) || (github.event.action == 'edited' && !github.event.changes.base))) && format('ci-contract-{0}-{1}', github.event.pull_request.number, github.run_id) || format('{0}-{1}', github.workflow, github.event.pull_request.number || github.run_id) }}"
   cancel-in-progress: true
 
 jobs:
   check-force-red:
     name: Check Force Red
     if: ${{ !(github.event.pull_request.head.repo.full_name == github.repository && (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || (github.event.action == 'edited' && !github.event.changes.base))) }}
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - name: Check out repository
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Fail when .ci-force-red exists
         run: test ! -e .ci-force-red || { echo "::error file=.ci-force-red::.ci-force-red is present; CI Status is forced red."; exit 1; }
-  factory-checks:
-    name: Factory Checks
+      - name: Validate automation configuration schema
+        uses: melodic-software/ci-workflows/.github/actions/check-jsonschema@main
+        with:
+          files: automation.json
+          schemafile: https://raw.githubusercontent.com/melodic-software/ci-workflows/main/schemas/v1/automation.schema.json
+  run-checks:
+    name: Run Checks
     if: ${{ !(github.event.pull_request.head.repo.full_name == github.repository && (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || (github.event.action == 'edited' && !github.event.changes.base))) }}
     permissions:
       contents: read
       pull-requests: read
-    uses: melodic-software/ci-workflows/.github/workflows/factory-checks.yml@main
+    uses: melodic-software/ci-workflows/.github/workflows/run-checks.yml@main
     with:
       runner: ubuntu-24.04
       editorconfig: false
+      comment-lint: true
+      policy-ratchets: true
       check-jsonschema: true
       check-jsonschema-files: .github/dependabot.yml
       check-jsonschema-builtin-schema: vendor.dependabot
@@ -70,7 +74,7 @@ jobs:
   ci-status:
     name: CI Status
     if: ${{ always() }}
-    needs: [check-force-red, factory-checks, pr-audit-workflows]
+    needs: [check-force-red, run-checks, pr-audit-workflows]
     runs-on: ubuntu-slim
     timeout-minutes: 12
     permissions:
@@ -88,9 +92,7 @@ jobs:
           treat-skipped-as: pass
           yield-wait-seconds: '420'
           step-name: Aggregate lane results
-          results: ${{ needs.check-force-red.result }} ${{ needs.factory-checks.result }} ${{ needs.pr-audit-workflows.result }}
-      - name: Fail on the contract or draft policy
+          results: ${{ needs.check-force-red.result }} ${{ needs.run-checks.result }} ${{ needs.pr-audit-workflows.result }}
+      - name: Fail on contract or draft policy
         if: ${{ !cancelled() && (steps.report.outputs.contract != 'success' || steps.report.outputs.draft != 'success') }}
-        run: |
-          echo "::error::ci-status: the pull-request contract or the draft policy failed."
-          exit 1
+        run: 'echo "::error::ci-status: the pull-request contract or the draft policy failed." && exit 1'

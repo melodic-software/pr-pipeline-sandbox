@@ -1,0 +1,93 @@
+name: On Command Label
+
+on:
+  issues: { types: [labeled, closed] }
+  workflow_run: # zizmor: ignore[dangerous-triggers] verify-trigger and resolve-triage-investigation-handoff validate trusted default-branch run before dispatch
+    workflows: [Intake Triage]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      issue-number:
+        description: Positive integer issue number owning the investigation branch.
+        required: true
+        type: string
+      command-label:
+        description: Command trigger (needs-exploration, needs-research, or prune).
+        required: false
+        type: choice
+        options: [needs-exploration, needs-research, prune]
+        default: needs-exploration
+
+permissions: {}
+cache-mode: none
+concurrency:
+  group: on-command-label-${{ inputs.issue-number || github.event.issue.number || github.event.workflow_run.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  verify-trigger:
+    name: Verify Trigger
+    if: ${{ vars.AUTOMATION_LANES_ENABLED == 'true' && (vars.AUTOMATION_LANES_REPO_ENABLED == '' || vars.AUTOMATION_LANES_REPO_ENABLED == 'true') && (github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'issues' && (github.event.action == 'closed' || (github.event.action == 'labeled' && contains(fromJSON('["needs-exploration","needs-research"]'), github.event.label.name))))) }}
+    permissions: { actions: read, contents: read, issues: read }
+    uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
+    with:
+      runner: ubuntu-slim
+      app-label: needs-exploration,needs-research
+      trusted-workflow-run-path: .github/workflows/intake-triage.yml
+      trusted-workflow-run-job: Intake Triage
+      config-path: automation.json
+  resolve-handoff:
+    name: Resolve Handoff
+    needs: verify-trigger
+    if: ${{ needs.verify-trigger.outputs.proceed == 'true' && github.event_name == 'workflow_run' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions: { actions: read, contents: read }
+    outputs:
+      should-invoke: ${{ steps.handoff.outputs.should-invoke }}
+      issue-number: ${{ steps.handoff.outputs.issue-number }}
+      command-label: ${{ steps.handoff.outputs.command-label }}
+      traceparent: ${{ steps.handoff.outputs.traceparent }}
+    steps:
+      - name: Resolve triage investigation handoff
+        id: handoff
+        uses: melodic-software/ci-workflows/.github/actions/resolve-triage-investigation-handoff@main
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          run-conclusion: ${{ github.event.workflow_run.conclusion }}
+  explore:
+    name: Explore
+    needs: [verify-trigger, resolve-handoff]
+    if: ${{ !cancelled() && needs.verify-trigger.result == 'success' && needs.verify-trigger.outputs.proceed == 'true' && ((github.event_name == 'workflow_run' && needs.resolve-handoff.result == 'success' && needs.resolve-handoff.outputs.should-invoke == 'true' && needs.resolve-handoff.outputs.command-label == 'needs-exploration') || (github.event_name != 'workflow_run' && contains(fromJSON('["needs-exploration","prune"]'), inputs.command-label || (github.event.action == 'closed' && 'prune' || github.event.label.name)))) }}
+    permissions: { contents: read, id-token: write, issues: write }
+    uses: melodic-software/ci-workflows/.github/workflows/explore.yml@main
+    with:
+      agent-runner: ubuntu-24.04
+      control-runner: ubuntu-slim
+      issue-number: ${{ github.event_name == 'workflow_run' && needs.resolve-handoff.outputs.issue-number || inputs.issue-number || format('{0}', github.event.issue.number) }}
+      command-label: ${{ github.event_name == 'workflow_run' && needs.resolve-handoff.outputs.command-label || inputs.command-label || (github.event.action == 'closed' && 'prune' || github.event.label.name) }}
+      config-path: automation.json
+      broker-url: ${{ vars.LANES_BROKER_URL }}
+      broker-audience: ${{ vars.LANES_BROKER_AUDIENCE }}
+      traceparent: ${{ needs.resolve-handoff.outputs.traceparent || needs.verify-trigger.outputs.traceparent }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.AUTOMATIONS_CLAUDE_CODE_OAUTH_TOKEN }}
+      FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}
+  research:
+    name: Research
+    needs: [verify-trigger, resolve-handoff]
+    if: ${{ !cancelled() && needs.verify-trigger.result == 'success' && needs.verify-trigger.outputs.proceed == 'true' && ((github.event_name == 'workflow_run' && needs.resolve-handoff.result == 'success' && needs.resolve-handoff.outputs.should-invoke == 'true' && needs.resolve-handoff.outputs.command-label == 'needs-research') || (github.event_name != 'workflow_run' && (inputs.command-label || github.event.label.name) == 'needs-research')) }}
+    permissions: { contents: read, id-token: write, issues: write }
+    uses: melodic-software/ci-workflows/.github/workflows/research.yml@main
+    with:
+      agent-runner: ubuntu-24.04
+      control-runner: ubuntu-slim
+      issue-number: ${{ github.event_name == 'workflow_run' && needs.resolve-handoff.outputs.issue-number || inputs.issue-number || format('{0}', github.event.issue.number) }}
+      config-path: automation.json
+      broker-url: ${{ vars.LANES_BROKER_URL }}
+      broker-audience: ${{ vars.LANES_BROKER_AUDIENCE }}
+      traceparent: ${{ needs.resolve-handoff.outputs.traceparent || needs.verify-trigger.outputs.traceparent }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.AUTOMATIONS_CLAUDE_CODE_OAUTH_TOKEN }}
+      FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}

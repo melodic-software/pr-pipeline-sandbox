@@ -6,7 +6,7 @@
       "id": "thin-workflow-callers",
       "globs": [".github/workflows/*.yml", ".github/workflows/*.yaml"],
       "maxLines": 100,
-      "reason": "Thin factory workflow callers delegate execution to melodic-software/ci-workflows reusable workflows."
+      "reason": "Thin automation workflow callers delegate execution to melodic-software/ci-workflows reusable workflows."
     }
   ]
 }
