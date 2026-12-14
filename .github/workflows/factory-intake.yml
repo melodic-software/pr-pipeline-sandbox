@@ -38,7 +38,7 @@ jobs:
       runner: ubuntu-24.04
       issue-number: ${{ inputs.issue-number || format('{0}', github.event.issue.number) }}
       role: issue-lane
-      allowed-labels: bug,enhancement,documentation,needs-human,needs-owner-decision,needs-spec,needs-reporter-info
+      allowed-labels: needs-human,needs-owner-decision
       lane-transcript-public-key: ${{ vars.LANE_TRANSCRIPT_PUBLIC_KEY }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.ISSUE_LANE_CLAUDE_CODE_OAUTH_TOKEN }}
