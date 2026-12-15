@@ -22,7 +22,7 @@ jobs:
       id-token: write
       issues: write
       pull-requests: write
-    uses: melodic-software/ci-workflows/.github/workflows/review-pull-request.yml@main
+    uses: melodic-software/ci-workflows/.github/workflows/review-pull-request.yml@bf0c1fad31457b4e2af3f4de03f445b75d43bd4b
     with:
       agent-runner: ubuntu-24.04
       control-runner: ubuntu-slim

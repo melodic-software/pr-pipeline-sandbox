@@ -1,0 +1,3 @@
+https://example.com:443/health?probe=1
+http://localhost:8080/status
+https://registry.example.com:5000/v2/image@sha256:abc/manifest
