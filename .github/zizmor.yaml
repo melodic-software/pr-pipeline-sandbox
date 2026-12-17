@@ -1,0 +1,4 @@
+rules:
+  dangerous-triggers:
+    ignore:
+      - on-command-label.yml:5
