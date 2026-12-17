@@ -21,14 +21,9 @@ jobs:
   verify-trigger:
     name: Verify Trigger
     if: >-
-      !cancelled() &&
-      vars.AUTOMATION_LANES_ENABLED == 'true' &&
-      (vars.AUTOMATION_LANES_REPO_ENABLED == '' || vars.AUTOMATION_LANES_REPO_ENABLED == 'true') &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'issues' &&
-      contains(fromJSON('["opened","reopened"]'), github.event.action) &&
+      contains(',true:,true:true,', format(',{0}:{1},', vars.AUTOMATION_LANES_ENABLED, vars.AUTOMATION_LANES_REPO_ENABLED)) &&
       !contains(github.event.issue.labels.*.name, 'needs-human') &&
-      !contains(github.event.issue.labels.*.name, 'needs-owner-decision')))
+      !contains(github.event.issue.labels.*.name, 'needs-owner-decision')
     permissions:
       actions: read
       contents: read
@@ -36,7 +31,6 @@ jobs:
     uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
     with:
       runner: ubuntu-slim
-      config-path: automation.json
   intake-triage:
     name: Intake Triage
     needs: verify-trigger
@@ -50,11 +44,7 @@ jobs:
       agent-runner: ubuntu-24.04
       control-runner: ubuntu-slim
       issue-number: ${{ inputs.issue-number || format('{0}', github.event.issue.number) }}
-      role: issue-lane
-      config-path: automation.json
-      broker-url: ${{ vars.LANES_BROKER_URL }}
-      broker-audience: ${{ vars.LANES_BROKER_AUDIENCE }}
-      traceparent: ${{ needs.verify-trigger.outputs.traceparent }}
+      options-json: ${{ format('{{"role":"issue-lane","config-path":"automation.json","broker-url":{0},"broker-audience":{1},"traceparent":{2}}}', toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE), toJSON(needs.verify-trigger.outputs.traceparent)) }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.ISSUE_LANE_CLAUDE_CODE_OAUTH_TOKEN }}
       FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}

@@ -15,7 +15,16 @@
   },
   "checks": {
     "languages": ["shell", "markdown", "yaml"],
+    "runChecks": {
+      "editorconfig": false,
+      "commentLint": true,
+      "policyRatchets": true,
+      "checkJsonschema": true,
+      "checkJsonschemaFiles": ".github/dependabot.yml",
+      "checkJsonschemaBuiltinSchema": "vendor.dependabot"
+    },
     "ratchets": {
+      "mode": "auto",
       "maxInlineRunLines": 10,
       "maxParams": 5,
       "bidiUnicode": "error",

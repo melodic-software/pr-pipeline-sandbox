@@ -28,10 +28,7 @@ jobs:
       control-runner: ubuntu-slim
       pr-number: ${{ format('{0}', github.event.pull_request.number) }}
       head-sha: ${{ github.event.pull_request.head.sha }}
-      role: reviews
-      config-path: automation.json
-      broker-url: ${{ vars.LANES_BROKER_URL }}
-      broker-audience: ${{ vars.LANES_BROKER_AUDIENCE }}
+      options-json: ${{ format('{{"role":"reviews","config-path":"automation.json","broker-url":{0},"broker-audience":{1}}}', toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE)) }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.REVIEWS_CLAUDE_CODE_OAUTH_TOKEN }}
       FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}

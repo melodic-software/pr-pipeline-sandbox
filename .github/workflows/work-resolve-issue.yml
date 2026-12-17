@@ -22,11 +22,10 @@ jobs:
   verify-trigger:
     name: Verify Trigger
     if: >-
-      vars.AUTOMATION_LANES_ENABLED == 'true' &&
-      (vars.AUTOMATION_LANES_REPO_ENABLED == '' || vars.AUTOMATION_LANES_REPO_ENABLED == 'true') &&
+      contains(',true:,true:true,', format(',{0}:{1},', vars.AUTOMATION_LANES_ENABLED, vars.AUTOMATION_LANES_REPO_ENABLED)) &&
       (github.event_name == 'workflow_dispatch' ||
       ((github.event.sender.type == 'User' || format('{0}', github.event.sender.id) == vars.AUTOMATION_LANES_APP_SENDER_ID) &&
-      github.event.action == 'field_added' && github.event.issue_field.id == 48484079 && github.event.issue_field_value.option.id == 84879220))
+      format('{0}:{1}:{2}', github.event.action, github.event.issue_field.id, github.event.issue_field_value.option.id) == 'field_added:48484079:84879220'))
     permissions:
       actions: read
       contents: read
@@ -34,9 +33,7 @@ jobs:
     uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
     with:
       runner: ubuntu-slim
-      app-field-name: Work status
-      app-field-option-name: agent-ready
-      config-path: automation.json
+      options-json: '{"app-field-name":"Work status","app-field-option-name":"agent-ready"}'
   work-resolve-issue:
     name: Work Resolve Issue
     needs: verify-trigger
@@ -49,11 +46,7 @@ jobs:
       agent-runner: ubuntu-24.04
       control-runner: ubuntu-slim
       issue-number: ${{ inputs.issue-number || (github.event_name == 'issues' && format('{0}', github.event.issue.number) || '') }}
-      role: automations
-      config-path: automation.json
-      broker-url: ${{ vars.LANES_BROKER_URL }}
-      broker-audience: ${{ vars.LANES_BROKER_AUDIENCE }}
-      traceparent: ${{ needs.verify-trigger.outputs.traceparent }}
+      options-json: ${{ format('{{"role":"automations","config-path":"automation.json","broker-url":{0},"broker-audience":{1},"traceparent":{2}}}', toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE), toJSON(needs.verify-trigger.outputs.traceparent)) }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.AUTOMATIONS_CLAUDE_CODE_OAUTH_TOKEN }}
       FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}
