@@ -24,10 +24,19 @@
       "checkJsonschemaBuiltinSchema": "vendor.dependabot"
     },
     "ratchets": {
-      "mode": "auto",
-      "maxInlineRunLines": 10,
+      "mode": "enforcing",
+      "maxInlineRunLines": 3,
+      "maxInlineScriptLines": 3,
       "maxParams": 5,
       "bidiUnicode": "error",
+      "noDeepParentTraversal": "error",
+      "cantFailTests": "error",
+      "banEnvScripts": "error",
+      "maxIfOperators": 4,
+      "maxWorkflowInputs": 7,
+      "maxActionInputs": 7,
+      "zeroWorkflowComments": "error",
+      "maxWorkflowLines": 500,
       "contextBudgetsKb": {
         "AGENTS.md": 1,
         "prompts": 3,
