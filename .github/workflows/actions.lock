@@ -7,12 +7,13 @@ workflows:
     '.github/workflows/on-code-simplification.yml': []
     '.github/workflows/on-command-label.yml':
         - 'melodic-software/ci-workflows@main'
+    '.github/workflows/on-pull-request-review.yml':
+        - 'melodic-software/ci-workflows@main'
     '.github/workflows/on-telemetry-analysis.yml': []
     '.github/workflows/on-work-admission.yml': []
     '.github/workflows/pr-require-checks.yml':
         - 'actions/checkout@v7'
         - 'melodic-software/ci-workflows@main'
-    '.github/workflows/pr-review.yml': []
     '.github/workflows/work-resolve-issue.yml': []
 dependencies:
     'actions/checkout@v7':

@@ -49,16 +49,107 @@ jobs:
       filters: |
         actionlint:
           .github/**
+        ast-grep:
+          **/*.js
+          **/*.mjs
+          **/*.ts
+          .github/**
+        biome:
+          **/*.js
+          **/*.mjs
+          **/*.ts
+          .github/**
         check-jsonschema:
           .github/dependabot.yml
+          automation.json
+        comment-hygiene:
+          **/*
+        comment-lint:
+          .github/**
+          plugins/**
+          sandbox/**
+          **/*.sh
+          **/*.bash
+          **/*.js
+          **/*.mjs
+          **/*.py
+        dotnet-format:
+          **/*.cs
+          **/*.csproj
+        editorconfig:
+          **/*
+        eol-renormalize:
+          **/*
+        exec-bit:
+          **/*.sh
+          **/*.bash
+        gitleaks:
+          **/*
+        golangci:
+          **/*.go
+        hadolint:
+          **/Dockerfile*
+        knip:
+          package.json
+          package-lock.json
+          knip.json
+        lychee-offline:
+          **/*.md
+          .github/**/*.md
+        machine-specific-paths:
+          **/*
         markdown:
           **/*.md
+          .github/**/*.md
+        max-file-lines:
+          **/*
+        osv-scanner:
+          package-lock.json
+          .github/**
+        policy-ratchets:
+          **/*
+        psscriptanalyzer:
+          **/*.ps1
+          **/*.psm1
+          **/*.psd1
+        pyright:
+          **/*.py
+        ruff:
+          **/*.py
         shellcheck:
           **/*.sh
           **/*.bash
+          .shellcheckrc
+          .github/**
+        shfmt:
+          **/*.sh
+          **/*.bash
+          .github/**
+        tombi:
+          **/*.toml
+        tsc:
+          **/*.ts
+          **/*.tsx
+        ty:
+          **/*.py
+        typos:
+          **/*
+        vulture:
+          **/*.py
+        workflows:
+          .github/**
+        yamlfmt:
+          **/*.yml
+          **/*.yaml
+          .github/**
+        yamllint:
+          **/*.yml
+          **/*.yaml
+          .github/**
   pr-audit-workflows:
     name: PR Audit Workflows
-    if: ${{ !(github.event.pull_request.head.repo.full_name == github.repository && contains(',labeled:false,unlabeled:false,edited:false,', format(',{0}:{1},', github.event.action, github.event.changes.base != null))) }}
+    needs: run-checks
+    if: ${{ !cancelled() && needs.run-checks.result != 'skipped' && !contains(needs.run-checks.outputs.results, '"workflows":"false"') }}
     permissions:
       contents: read
     uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@main
