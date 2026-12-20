@@ -51,14 +51,22 @@ jobs:
           .github/**
         check-jsonschema:
           .github/dependabot.yml
+          automation.json
         markdown:
           **/*.md
         shellcheck:
           **/*.sh
-          **/*.bash
+        shfmt:
+          **/*.sh
+        workflows:
+          .github/**
+        yamllint:
+          **/*.yml
+          **/*.yaml
   pr-audit-workflows:
     name: PR Audit Workflows
-    if: ${{ !(github.event.pull_request.head.repo.full_name == github.repository && contains(',labeled:false,unlabeled:false,edited:false,', format(',{0}:{1},', github.event.action, github.event.changes.base != null))) }}
+    needs: run-checks
+    if: ${{ !cancelled() && needs.run-checks.result != 'skipped' && !contains(needs.run-checks.outputs.results, '"workflows":"false"') }}
     permissions:
       contents: read
     uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@main

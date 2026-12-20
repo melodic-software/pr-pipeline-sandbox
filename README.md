@@ -5,7 +5,7 @@ This public repository holds no product code: it is a test bed for
 `.github/workflows/*.yml` callers and [`automation.json`](automation.json)
 exercise `melodic-software/ci-workflows` reusable capability workflows end to
 end (`run-checks`, `intake-triage`, `on-command-label`, `work-resolve-issue`,
-`pr-review`, `on-work-admission`, `on-code-simplification`, and
+`on-pull-request-review`, `on-work-admission`, `on-code-simplification`, and
 `on-telemetry-analysis`).
 
 ## Forcing CI red

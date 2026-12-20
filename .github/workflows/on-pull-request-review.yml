@@ -1,0 +1,91 @@
+name: On Pull Request Review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, ready_for_review, reopened, unlabeled]
+  workflow_dispatch:
+    inputs:
+      pr-number:
+        description: Positive integer pull request number to review.
+        required: true
+        type: string
+      stage:
+        description: Review stage selector (all, code-review, security-review, spec-verify).
+        required: false
+        type: choice
+        options: [all, code-review, security-review, spec-verify]
+        default: all
+
+permissions: {}
+
+jobs:
+  verify-trigger:
+    name: Verify Trigger
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      && github.ref == 'refs/heads/main'
+      && vars.AUTOMATION_LANES_ENABLED == 'true'
+      && (vars.AUTOMATION_LANES_REPO_ENABLED == '' || vars.AUTOMATION_LANES_REPO_ENABLED == 'true')
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+    cache-mode: none
+    uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
+    with:
+      runner: ubuntu-slim
+
+  resolve-trigger:
+    name: Resolve Review Trigger
+    needs: [verify-trigger]
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      && needs.verify-trigger.outputs.proceed == 'true'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    cache-mode: none
+    permissions:
+      pull-requests: read
+    outputs:
+      proceed: ${{ steps.resolve.outputs.proceed }}
+      pr-number: ${{ steps.resolve.outputs.pr-number }}
+      head-sha: ${{ steps.resolve.outputs.head-sha }}
+    steps:
+      - name: Evaluate review trigger and resolve head SHA
+        id: resolve
+        uses: melodic-software/ci-workflows/.github/actions/resolve-pr-review-trigger@main
+        with:
+          event-name: ${{ github.event_name }}
+          verify-proceed: ${{ needs.verify-trigger.outputs.proceed }}
+          pr-number: ${{ inputs['pr-number'] }}
+          token: ${{ github.token }}
+
+  review-pull-request:
+    name: Review Pull Request
+    needs: [verify-trigger, resolve-trigger]
+    concurrency:
+      group: ${{ github.workflow }}-${{ needs.resolve-trigger.outputs.pr-number || github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    if: >-
+      ${{ !cancelled()
+      && (needs.resolve-trigger.outputs.proceed == 'true'
+        || (format('{0}:{1}:{2}:{3}:{4}:{5}', github.event_name, vars.AUTOMATION_LANES_ENABLED, contains(',,true,', format(',{0},', vars.AUTOMATION_LANES_REPO_ENABLED)), github.event.pull_request.head.repo.full_name == github.repository, github.event.pull_request.draft, contains(github.event.pull_request.labels.*.name, 'do-not-merge')) == 'pull_request:true:true:true:false:false'
+          && format('{0}:{1}', github.event.action, github.event.label.name == 'do-not-merge') != 'unlabeled:false'
+          && !contains(',dependabot[bot],melodic-release[bot],', format(',{0},', github.event.sender.login)))) }}
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    cache-mode: none
+    uses: melodic-software/ci-workflows/.github/workflows/review-pull-request.yml@main
+    with:
+      agent-runner: ubuntu-24.04
+      control-runner: ubuntu-slim
+      pr-number: ${{ needs.resolve-trigger.outputs.pr-number || format('{0}', github.event.pull_request.number) }}
+      head-sha: ${{ needs.resolve-trigger.outputs.head-sha || github.event.pull_request.head.sha }}
+      options-json: ${{ format('{{"stage":{0},"role":"reviews","config-path":"automation.json","broker-url":{1},"broker-audience":{2}}}', toJSON(inputs.stage || 'all'), toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE)) }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.REVIEWS_CLAUDE_CODE_OAUTH_TOKEN }}
+      FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}
