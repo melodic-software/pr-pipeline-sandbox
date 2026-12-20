@@ -4,6 +4,7 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/intake-triage.yml': []
+    '.github/workflows/maintenance-scan-codeql.yml': []
     '.github/workflows/on-code-simplification.yml': []
     '.github/workflows/on-command-label.yml':
         - 'melodic-software/ci-workflows@main'
