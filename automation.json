@@ -15,8 +15,11 @@
   },
   "checks": {
     "languages": ["shell", "markdown", "yaml"],
+    "staticAnalysis": {
+      "mode": "enforcing"
+    },
     "runChecks": {
-      "editorconfig": false,
+      "editorconfig": true,
       "commentLint": true,
       "policyRatchets": true,
       "checkJsonschema": true,
@@ -127,7 +130,14 @@
     },
     "implement-work-item": {
       "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "issue-write", "branch-push", "pull-request-write"]
+      "allowedEffects": [
+        "read-only",
+        "comment",
+        "label",
+        "issue-write",
+        "branch-push",
+        "pull-request-write"
+      ]
     },
     "review-pull-request": {
       "enabled": true,
