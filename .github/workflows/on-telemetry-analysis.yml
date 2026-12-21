@@ -10,6 +10,7 @@ on:
         default: '14'
 
 permissions: {}
+cache-mode: none
 
 concurrency:
   group: on-telemetry-analysis
