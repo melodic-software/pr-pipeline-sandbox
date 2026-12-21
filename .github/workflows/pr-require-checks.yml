@@ -50,14 +50,21 @@ jobs:
         check-jsonschema:
           .github/dependabot.yml
           automation.json
+        lychee-offline:
+          **/*.md
         markdown:
           **/*.md
         shellcheck:
           **/*.sh
+          **/.shellcheckrc
         shfmt:
           **/*.sh
+          **/.editorconfig
         workflows:
           .github/**
+        yamlfmt:
+          **/*.yml
+          **/*.yaml
         yamllint:
           **/*.yml
           **/*.yaml
