@@ -31,7 +31,7 @@ jobs:
       - name: Fail when .ci-force-red exists
         run: test ! -e .ci-force-red || { echo "::error file=.ci-force-red::.ci-force-red is present; CI Status is forced red."; exit 1; }
       - name: Validate automation configuration schema
-        uses: melodic-software/ci-workflows/.github/actions/check-jsonschema@93d262b52d6a6b0815cf328f294c13a4b8b7ec2e
+        uses: melodic-software/ci-workflows/.github/actions/check-jsonschema@feat/mq-wave1a
         with:
           files: automation.json
           schemafile: https://raw.githubusercontent.com/melodic-software/ci-workflows/main/schemas/v1/automation.schema.json
@@ -90,7 +90,7 @@ jobs:
     steps:
       - name: Aggregate lane results
         id: report
-        uses: melodic-software/ci-workflows/.github/actions/pr-require-checks/report-ci-status@93d262b52d6a6b0815cf328f294c13a4b8b7ec2e
+        uses: melodic-software/ci-workflows/.github/actions/pr-require-checks/report-ci-status@feat/mq-wave1a
         with:
           results: ${{ needs.check-force-red.result }} ${{ needs.run-checks.result }} ${{ needs.pr-audit-workflows.result }}
           options-json: '{"treat-skipped-as":"pass"}'
