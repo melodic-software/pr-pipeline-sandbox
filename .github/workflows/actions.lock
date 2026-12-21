@@ -16,7 +16,7 @@ workflows:
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/pr-require-checks.yml':
         - 'actions/checkout@v7'
-        - 'melodic-software/ci-workflows@main'
+        - 'melodic-software/ci-workflows@feat/mq-wave1a'
     '.github/workflows/work-resolve-issue.yml': []
 dependencies:
     'actions/checkout@v7':
@@ -29,6 +29,13 @@ dependencies:
         commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         owner_id: 115962839
         repo_id: 846733598
+    'melodic-software/ci-workflows@feat/mq-wave1a':
+        ref: 'feat/mq-wave1a'
+        commit: 'sha1-93d262b52d6a6b0815cf328f294c13a4b8b7ec2e'
+        owner_id: 58273638
+        repo_id: 1277198087
+        uses:
+            - 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'
     'melodic-software/ci-workflows@main':
         ref: 'main'
         commit: 'sha1-fbdb275687db11ce705c96740561b9576eba555a'
