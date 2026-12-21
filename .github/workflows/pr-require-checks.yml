@@ -31,7 +31,7 @@ jobs:
       - name: Fail when .ci-force-red exists
         run: test ! -e .ci-force-red || { echo "::error file=.ci-force-red::.ci-force-red is present; CI Status is forced red."; exit 1; }
       - name: Validate automation configuration schema
-        uses: melodic-software/ci-workflows/.github/actions/check-jsonschema@main
+        uses: melodic-software/ci-workflows/.github/actions/check-jsonschema@93d262b52d6a6b0815cf328f294c13a4b8b7ec2e
         with:
           files: automation.json
           schemafile: https://raw.githubusercontent.com/melodic-software/ci-workflows/main/schemas/v1/automation.schema.json
@@ -40,7 +40,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: melodic-software/ci-workflows/.github/workflows/run-checks.yml@main
+    uses: melodic-software/ci-workflows/.github/workflows/run-checks.yml@93d262b52d6a6b0815cf328f294c13a4b8b7ec2e
     with:
       runner: ubuntu-24.04
       options-json: '{"managed-files-guard":true}'
@@ -74,7 +74,7 @@ jobs:
     if: ${{ !cancelled() && needs.run-checks.result != 'skipped' && !contains(needs.run-checks.outputs.results, '"workflows":"false"') }}
     permissions:
       contents: read
-    uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@main
+    uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@93d262b52d6a6b0815cf328f294c13a4b8b7ec2e
     with:
       runner: ubuntu-24.04
       paths: .github/workflows
@@ -90,7 +90,7 @@ jobs:
     steps:
       - name: Aggregate lane results
         id: report
-        uses: melodic-software/ci-workflows/.github/actions/pr-require-checks/report-ci-status@main
+        uses: melodic-software/ci-workflows/.github/actions/pr-require-checks/report-ci-status@93d262b52d6a6b0815cf328f294c13a4b8b7ec2e
         with:
           results: ${{ needs.check-force-red.result }} ${{ needs.run-checks.result }} ${{ needs.pr-audit-workflows.result }}
           options-json: '{"treat-skipped-as":"pass"}'
