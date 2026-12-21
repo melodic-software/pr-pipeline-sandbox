@@ -13,7 +13,7 @@ workflows:
     '.github/workflows/on-telemetry-analysis.yml': []
     '.github/workflows/on-work-admission.yml': []
     '.github/workflows/pr-check-contract.yml':
-        - 'melodic-software/ci-workflows@main'
+        - 'melodic-software/ci-workflows@feat/headgreen-contract-checks'
     '.github/workflows/pr-require-checks.yml':
         - 'actions/checkout@v7'
         - 'melodic-software/ci-workflows@main'
@@ -29,6 +29,11 @@ dependencies:
         commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         owner_id: 115962839
         repo_id: 846733598
+    'melodic-software/ci-workflows@feat/headgreen-contract-checks':
+        ref: 'feat/headgreen-contract-checks'
+        commit: 'sha1-5f198bddbfbfd40276346688fbcc0fd4cdf434c3'
+        owner_id: 58273638
+        repo_id: 1277198087
     'melodic-software/ci-workflows@main':
         ref: 'main'
         commit: 'sha1-fbdb275687db11ce705c96740561b9576eba555a'
