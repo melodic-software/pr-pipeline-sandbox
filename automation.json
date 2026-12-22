@@ -15,6 +15,14 @@
   },
   "checks": {
     "languages": ["shell", "markdown", "yaml"],
+    "codeql": {
+      "languages": ["actions"]
+    },
+    "prContract": {
+      "draft": "allow",
+      "exemptAuthors": ["dependabot[bot]"],
+      "enforceHoldLabel": true
+    },
     "staticAnalysis": {
       "mode": "enforcing"
     },
