@@ -22,10 +22,11 @@ jobs:
   verify-trigger:
     name: Verify Trigger
     if: >-
-      contains(',true:,true:true,', format(',{0}:{1},', vars.AUTOMATION_LANES_ENABLED, vars.AUTOMATION_LANES_REPO_ENABLED)) &&
+      vars.AUTOMATION_LANES_ENABLED == 'true' &&
+      vars.AUTOMATION_LANES_REPO_ENABLED == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
-      ((github.event.sender.type == 'User' || format('{0}', github.event.sender.id) == vars.AUTOMATION_LANES_APP_SENDER_ID) &&
-      format('{0}:{1}:{2}', github.event.action, github.event.issue_field.id, github.event.issue_field_value.option.id) == 'field_added:48484079:84879220'))
+        (github.event.issue_field.name == 'Work status' &&
+          github.event.issue_field_value.option.name == 'agent-ready'))
     permissions:
       actions: read
       contents: read

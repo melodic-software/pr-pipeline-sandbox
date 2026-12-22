@@ -28,7 +28,9 @@ concurrency:
 jobs:
   verify-trigger:
     name: Verify Trigger
-    if: ${{ contains(',true:,true:true,', format(',{0}:{1},', vars.AUTOMATION_LANES_ENABLED, vars.AUTOMATION_LANES_REPO_ENABLED)) && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' || contains(',closed:,labeled:needs-exploration,labeled:needs-research,', format(',{0}:{1},', github.event.action, github.event.label.name))) }}
+    if: >-
+      vars.AUTOMATION_LANES_ENABLED == 'true' && vars.AUTOMATION_LANES_REPO_ENABLED == 'true' &&
+      (github.event_name != 'issues' || github.event.action == 'closed' || contains(',needs-exploration,needs-research,', format(',{0},', github.event.label.name)))
     permissions: { actions: read, contents: read, issues: read }
     uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
     with:

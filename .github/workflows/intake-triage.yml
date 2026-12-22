@@ -21,7 +21,8 @@ jobs:
   verify-trigger:
     name: Verify Trigger
     if: >-
-      contains(',true:,true:true,', format(',{0}:{1},', vars.AUTOMATION_LANES_ENABLED, vars.AUTOMATION_LANES_REPO_ENABLED)) &&
+      vars.AUTOMATION_LANES_ENABLED == 'true' &&
+      vars.AUTOMATION_LANES_REPO_ENABLED == 'true' &&
       !contains(github.event.issue.labels.*.name, 'needs-human') &&
       !contains(github.event.issue.labels.*.name, 'needs-owner-decision')
     permissions:
