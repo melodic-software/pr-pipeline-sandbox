@@ -83,38 +83,30 @@
     "stages": {
       "work-triage": {
         "profile": { "workType": "triage", "capabilityTier": "balanced" },
-        "effort": "medium",
-        "maxTurns": 20
+        "effort": "medium"
       },
       "exploration": {
         "profile": { "workType": "exploration", "capabilityTier": "balanced" },
-        "effort": "medium",
-        "maxTurns": 25
+        "effort": "medium"
       },
       "research": {
         "profile": { "workType": "research", "capabilityTier": "balanced" },
-        "effort": "medium",
-        "maxTurns": 25
+        "effort": "medium"
       },
       "work-implementation": {
-        "profile": { "workType": "coding", "capabilityTier": "frontier" },
-        "maxTurns": 60,
-        "prePushSimplify": true
+        "profile": { "workType": "coding", "capabilityTier": "frontier" }
       },
       "code-review": {
         "profile": { "workType": "review", "capabilityTier": "frontier" },
-        "effort": "high",
-        "maxTurns": 25
+        "effort": "high"
       },
       "security-review": {
         "profile": { "workType": "security", "capabilityTier": "frontier" },
-        "effort": "high",
-        "maxTurns": 25
+        "effort": "high"
       },
       "code-simplification": {
         "profile": { "workType": "simplification", "capabilityTier": "balanced" },
-        "effort": "medium",
-        "maxTurns": 40
+        "effort": "medium"
       }
     }
   },
@@ -179,11 +171,6 @@
   "investigation": {
     "enabled": true,
     "branchPrefix": "dossier/issue-"
-  },
-  "implementation": {
-    "inlineRefine": {
-      "enabled": true
-    }
   },
   "simplification": {
     "cadence": {
