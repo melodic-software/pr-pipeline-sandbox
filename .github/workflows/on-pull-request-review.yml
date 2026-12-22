@@ -26,7 +26,7 @@ jobs:
       github.event_name == 'workflow_dispatch'
       && github.ref == 'refs/heads/main'
       && vars.AUTOMATION_LANES_ENABLED == 'true'
-      && (vars.AUTOMATION_LANES_REPO_ENABLED == '' || vars.AUTOMATION_LANES_REPO_ENABLED == 'true')
+      && vars.AUTOMATION_LANES_REPO_ENABLED == 'true'
     permissions:
       actions: read
       contents: read
@@ -40,8 +40,11 @@ jobs:
     name: Resolve Review Trigger
     needs: [verify-trigger]
     if: >-
-      github.event_name == 'workflow_dispatch'
-      && needs.verify-trigger.outputs.proceed == 'true'
+      ${{ !cancelled()
+      && vars.AUTOMATION_LANES_ENABLED == 'true'
+      && vars.AUTOMATION_LANES_REPO_ENABLED == 'true'
+      && (github.event_name == 'pull_request'
+        || needs.verify-trigger.outputs.proceed == 'true') }}
     runs-on: ubuntu-slim
     timeout-minutes: 5
     cache-mode: none
@@ -67,12 +70,7 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-${{ needs.resolve-trigger.outputs.pr-number || github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
-    if: >-
-      ${{ !cancelled()
-      && (needs.resolve-trigger.outputs.proceed == 'true'
-        || (format('{0}:{1}:{2}:{3}:{4}:{5}', github.event_name, vars.AUTOMATION_LANES_ENABLED, contains(',,true,', format(',{0},', vars.AUTOMATION_LANES_REPO_ENABLED)), github.event.pull_request.head.repo.full_name == github.repository, github.event.pull_request.draft, contains(github.event.pull_request.labels.*.name, 'do-not-merge')) == 'pull_request:true:true:true:false:false'
-          && format('{0}:{1}', github.event.action, github.event.label.name == 'do-not-merge') != 'unlabeled:false'
-          && !contains(',dependabot[bot],melodic-release[bot],', format(',{0},', github.event.sender.login)))) }}
+    if: ${{ !cancelled() && needs.resolve-trigger.outputs.proceed == 'true' }}
     permissions:
       contents: read
       id-token: write
@@ -83,8 +81,8 @@ jobs:
     with:
       agent-runner: ubuntu-24.04
       control-runner: ubuntu-slim
-      pr-number: ${{ needs.resolve-trigger.outputs.pr-number || format('{0}', github.event.pull_request.number) }}
-      head-sha: ${{ needs.resolve-trigger.outputs.head-sha || github.event.pull_request.head.sha }}
+      pr-number: ${{ needs.resolve-trigger.outputs.pr-number }}
+      head-sha: ${{ needs.resolve-trigger.outputs.head-sha }}
       options-json: ${{ format('{{"stage":{0},"role":"reviews","config-path":"automation.json","broker-url":{1},"broker-audience":{2}}}', toJSON(inputs.stage || 'all'), toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE)) }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.REVIEWS_CLAUDE_CODE_OAUTH_TOKEN }}
