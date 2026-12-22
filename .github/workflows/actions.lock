@@ -12,6 +12,7 @@ workflows:
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/on-telemetry-analysis.yml': []
     '.github/workflows/on-work-admission.yml': []
+    '.github/workflows/pr-automerge-dependabot-hosted.yml': []
     '.github/workflows/pr-check-contract.yml':
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/pr-require-checks.yml':
@@ -31,7 +32,7 @@ dependencies:
         repo_id: 846733598
     'melodic-software/ci-workflows@main':
         ref: 'main'
-        commit: 'sha1-fbdb275687db11ce705c96740561b9576eba555a'
+        commit: 'sha1-42bb9006378682d10b652311f0594dec7ebba2a1'
         owner_id: 58273638
         repo_id: 1277198087
         uses:
