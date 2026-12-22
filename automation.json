@@ -56,10 +56,10 @@
   },
   "stages": {
     "checks": { "enabled": true },
-    "triage": { "enabled": true },
+    "work-triage": { "enabled": true },
     "exploration": { "enabled": true },
     "research": { "enabled": true },
-    "implementation": { "enabled": true },
+    "work-implementation": { "enabled": true },
     "code-review": { "enabled": true },
     "security-review": { "enabled": true },
     "merge-risk": {
@@ -67,13 +67,13 @@
       "mode": "tiered",
       "escalateOn": ["security-path", "billing"]
     },
-    "specVerify": {
+    "spec-verify": {
       "enabled": false,
       "mode": "off"
     },
     "pull-request-unblocking": { "enabled": false },
     "pull-request-merging": { "enabled": true },
-    "simplification": { "enabled": true }
+    "code-simplification": { "enabled": true }
   },
   "execution": {
     "defaultHarness": "claude-code",
