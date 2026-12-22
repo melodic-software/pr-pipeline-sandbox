@@ -10,6 +10,7 @@ workflows:
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/on-pull-request-review.yml':
         - 'melodic-software/ci-workflows@main'
+    '.github/workflows/on-pull-request-unblock.yml': []
     '.github/workflows/on-telemetry-analysis.yml': []
     '.github/workflows/on-work-admission.yml': []
     '.github/workflows/pr-automerge-dependabot-hosted.yml': []
@@ -32,7 +33,7 @@ dependencies:
         repo_id: 846733598
     'melodic-software/ci-workflows@main':
         ref: 'main'
-        commit: 'sha1-dff85d014f136a1e50f46a2991c39eb0f86a0c99'
+        commit: 'sha1-1f1b23203da49f1fe8e115b3fb82a7a72da1156e'
         owner_id: 58273638
         repo_id: 1277198087
         uses:
