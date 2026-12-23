@@ -6,7 +6,7 @@ This public repository holds no product code: it is a test bed for
 exercise `melodic-software/ci-workflows` reusable capability workflows end to
 end (`run-checks`, `intake-triage`, `on-command-label`, `work-resolve-issue`,
 `on-pull-request-review`, `on-work-admission`, `on-code-simplification`, and
-`on-telemetry-analysis`).
+`on-telemetry-schedule`).
 
 ## Forcing CI red
 

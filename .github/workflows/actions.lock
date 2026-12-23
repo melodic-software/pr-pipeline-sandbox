@@ -12,7 +12,6 @@ workflows:
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/on-pull-request-unblock.yml': []
     '.github/workflows/on-red-main-recovery.yml': []
-    '.github/workflows/on-telemetry-analysis.yml': []
     '.github/workflows/on-telemetry-schedule.yml': []
     '.github/workflows/on-work-admission.yml': []
     '.github/workflows/pr-automerge-dependabot.yml': []
