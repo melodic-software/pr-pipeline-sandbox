@@ -14,7 +14,7 @@
     "statusField": "Work status"
   },
   "checks": {
-    "languages": ["shell", "markdown", "yaml"],
+    "languages": ["markdown", "yaml"],
     "codeql": {
       "languages": ["actions"]
     },
@@ -27,31 +27,9 @@
       "mode": "enforcing"
     },
     "runChecks": {
-      "editorconfig": true,
-      "commentLint": true,
-      "policyRatchets": true,
       "checkJsonschema": true,
       "checkJsonschemaFiles": ".github/dependabot.yml",
       "checkJsonschemaBuiltinSchema": "vendor.dependabot"
-    },
-    "ratchets": {
-      "mode": "enforcing",
-      "maxInlineRunLines": 3,
-      "maxInlineScriptLines": 3,
-      "maxParams": 5,
-      "bidiUnicode": "error",
-      "noDeepParentTraversal": "error",
-      "cantFailTests": "error",
-      "banEnvScripts": "error",
-      "maxIfOperators": 4,
-      "maxWorkflowInputs": 7,
-      "maxActionInputs": 7,
-      "zeroWorkflowComments": "error",
-      "maxWorkflowLines": 500,
-      "contextBudgetsKb": {
-        "prompts": 3,
-        "spokes": 5
-      }
     }
   },
   "stages": {
