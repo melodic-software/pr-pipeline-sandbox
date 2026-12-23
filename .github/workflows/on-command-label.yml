@@ -34,13 +34,12 @@ jobs:
     permissions: { actions: read, contents: read, issues: read }
     uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
     with:
-      runner: ubuntu-slim
       options-json: '{"app-label":"needs-exploration,needs-research","trusted-workflow-run-path":".github/workflows/intake-triage.yml","trusted-workflow-run-job":"Intake Triage"}'
   resolve-handoff:
     name: Resolve Handoff
     needs: verify-trigger
     if: ${{ needs.verify-trigger.outputs.proceed == 'true' }}
-    runs-on: ubuntu-slim
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions: { actions: read, contents: read }
     outputs:
@@ -75,8 +74,6 @@ jobs:
     permissions: { contents: read, id-token: write, issues: write }
     uses: melodic-software/ci-workflows/.github/workflows/explore.yml@main
     with:
-      agent-runner: ubuntu-24.04
-      control-runner: ubuntu-slim
       issue-number: ${{ needs.resolve-handoff.outputs.issue-number }}
       options-json: ${{ format('{{"command-label":{0},"config-path":"automation.json","broker-url":{1},"broker-audience":{2},"traceparent":{3}}}', toJSON(needs.resolve-handoff.outputs.command-label), toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE), toJSON(needs.resolve-handoff.outputs.traceparent)) }}
     secrets:
@@ -89,8 +86,6 @@ jobs:
     permissions: { contents: read, id-token: write, issues: write }
     uses: melodic-software/ci-workflows/.github/workflows/research.yml@main
     with:
-      agent-runner: ubuntu-24.04
-      control-runner: ubuntu-slim
       issue-number: ${{ needs.resolve-handoff.outputs.issue-number }}
       options-json: ${{ format('{{"config-path":"automation.json","broker-url":{0},"broker-audience":{1},"traceparent":{2}}}', toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE), toJSON(needs.resolve-handoff.outputs.traceparent)) }}
     secrets:

@@ -28,8 +28,6 @@ jobs:
       contents: read
       issues: read
     uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
-    with:
-      runner: ubuntu-slim
   admit-work-items:
     name: Admit Work Items
     needs: verify-trigger
@@ -40,6 +38,5 @@ jobs:
       issues: write
     uses: melodic-software/ci-workflows/.github/workflows/admit-work-items.yml@main
     with:
-      runner: ubuntu-slim
       issue-number: ${{ inputs.issue-number }}
       options-json: ${{ format('{{"config-path":"automation.json","broker-url":{0},"broker-audience":{1},"traceparent":{2}}}', toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE), toJSON(needs.verify-trigger.outputs.traceparent)) }}

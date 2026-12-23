@@ -28,8 +28,6 @@ jobs:
       contents: read
       issues: read
     uses: melodic-software/ci-workflows/.github/workflows/verify-trigger.yml@main
-    with:
-      runner: ubuntu-slim
   simplify-code:
     name: Simplify Code
     needs: verify-trigger
@@ -39,8 +37,6 @@ jobs:
       id-token: write
     uses: melodic-software/ci-workflows/.github/workflows/simplify-code.yml@main
     with:
-      agent-runner: ubuntu-24.04
-      control-runner: ubuntu-slim
       options-json: ${{ format('{{"scope":{0},"role":"automations","config-path":"automation.json","broker-url":{1},"broker-audience":{2},"traceparent":{3}}}', toJSON(inputs.scope), toJSON(vars.LANES_BROKER_URL), toJSON(vars.LANES_BROKER_AUDIENCE), toJSON(needs.verify-trigger.outputs.traceparent)) }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.AUTOMATIONS_CLAUDE_CODE_OAUTH_TOKEN }}
