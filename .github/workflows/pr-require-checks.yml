@@ -19,7 +19,7 @@ concurrency:
 jobs:
   check-force-red:
     name: Check Force Red
-    runs-on: ubuntu-slim
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-24.04' }}
     timeout-minutes: 5
     cache-mode: none
     permissions:
@@ -38,7 +38,6 @@ jobs:
       pull-requests: read
     uses: melodic-software/ci-workflows/.github/workflows/run-checks.yml@main
     with:
-      runner: ubuntu-24.04
       options-json: '{"managed-files-guard":true}'
       filters: |
         workflows:
@@ -52,14 +51,13 @@ jobs:
       contents: read
     uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@main
     with:
-      runner: ubuntu-24.04
       paths: .github
       fail-on-severity: low
   ci-status:
     name: CI Status
     if: ${{ always() }}
     needs: [check-force-red, run-checks, pr-audit-workflows]
-    runs-on: ubuntu-slim
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-24.04' }}
     timeout-minutes: 12
     cache-mode: none
     permissions:
