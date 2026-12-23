@@ -6,6 +6,8 @@ on:
     types: [opened, synchronize, reopened]
   merge_group:
     types: [checks_requested]
+  schedule:
+    - cron: '53 7 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -55,15 +57,11 @@ jobs:
           **/*.md
         shellcheck:
           **/*.sh
-          **/.shellcheckrc
         shfmt:
           **/*.sh
           **/.editorconfig
         workflows:
           .github/**
-        yamlfmt:
-          **/*.yml
-          **/*.yaml
         yamllint:
           **/*.yml
           **/*.yaml
@@ -77,7 +75,7 @@ jobs:
     uses: melodic-software/ci-workflows/.github/workflows/pr-audit-workflows.yml@main
     with:
       runner: ubuntu-24.04
-      paths: .github/workflows
+      paths: .
       fail-on-severity: low
   ci-status:
     name: CI Status
