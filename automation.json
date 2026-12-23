@@ -70,14 +70,14 @@
         "effort": "medium"
       },
       "research": {
-        "profile": { "workType": "research", "capabilityTier": "balanced" },
+        "profile": { "workType": "research" },
         "effort": "medium"
       },
       "work-implementation": {
         "profile": { "workType": "coding" }
       },
       "code-review": {
-        "profile": { "workType": "review", "capabilityTier": "frontier" },
+        "profile": { "workType": "review" },
         "effort": "high"
       },
       "security-review": {
