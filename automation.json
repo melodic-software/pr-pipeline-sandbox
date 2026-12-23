@@ -60,16 +60,13 @@
   },
   "execution": {
     "defaultHarness": "claude-code",
-    "policy": {
-      "blockedCapabilityTiers": ["fast"]
-    },
     "stages": {
       "work-triage": {
-        "profile": { "workType": "triage", "capabilityTier": "balanced" },
+        "profile": { "workType": "triage" },
         "effort": "medium"
       },
       "exploration": {
-        "profile": { "workType": "exploration", "capabilityTier": "balanced" },
+        "profile": { "workType": "exploration" },
         "effort": "medium"
       },
       "research": {
@@ -77,18 +74,18 @@
         "effort": "medium"
       },
       "work-implementation": {
-        "profile": { "workType": "coding", "capabilityTier": "frontier" }
+        "profile": { "workType": "coding" }
       },
       "code-review": {
         "profile": { "workType": "review", "capabilityTier": "frontier" },
         "effort": "high"
       },
       "security-review": {
-        "profile": { "workType": "security", "capabilityTier": "frontier" },
+        "profile": { "workType": "security" },
         "effort": "high"
       },
       "code-simplification": {
-        "profile": { "workType": "simplification", "capabilityTier": "balanced" },
+        "profile": { "workType": "simplification" },
         "effort": "medium"
       }
     }
