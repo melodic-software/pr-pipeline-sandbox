@@ -1,0 +1,9 @@
+name: planted violations
+on: pull_request_target
+jobs:
+  planted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: write-all
+    steps:
+      - run: 'true'

@@ -22,7 +22,8 @@
       "mode": "enforcing"
     },
     "runChecks": {
-      "commentLintMaxFindings": 0
+      "commentLintMaxFindings": 0,
+      "typoz": true
     }
   },
   "stages": {

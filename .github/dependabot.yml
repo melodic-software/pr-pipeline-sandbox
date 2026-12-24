@@ -4,7 +4,7 @@ updates:
     directory: /
     labels: ["dependencies"]
     schedule:
-      interval: weekly
+      interval: fortnightly
     commit-message:
       prefix: build
     cooldown:
