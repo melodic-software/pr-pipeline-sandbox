@@ -39,7 +39,6 @@ jobs:
     uses: melodic-software/ci-workflows/.github/workflows/run-checks.yml@main
     with:
       options-json: '{"managed-files-guard":true}'
-      run-zizmor: true
   ci-status:
     name: CI Status
     if: ${{ always() }}
