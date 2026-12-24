@@ -144,8 +144,7 @@
   "workAdmission": {
     "enabled": true,
     "lowWater": 10,
-    "highWater": 25,
-    "bypassTags": ["red-main", "upstream-changelog"]
+    "highWater": 25
   },
   "investigation": {
     "enabled": true,
