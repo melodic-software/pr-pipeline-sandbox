@@ -8,8 +8,7 @@ workflows:
     '.github/workflows/on-code-simplification.yml': []
     '.github/workflows/on-command-label.yml':
         - 'melodic-software/ci-workflows@main'
-    '.github/workflows/on-pull-request-review.yml':
-        - 'melodic-software/ci-workflows@main'
+    '.github/workflows/on-pull-request-review.yml': []
     '.github/workflows/on-pull-request-unblock.yml': []
     '.github/workflows/on-red-main-recovery.yml': []
     '.github/workflows/on-telemetry-schedule.yml': []
@@ -29,6 +28,6 @@ dependencies:
         repo_id: 197814629
     'melodic-software/ci-workflows@main':
         ref: 'main'
-        commit: 'sha1-0d60c6359fd1dd45e83a13ca0af8094e24708f9d'
+        commit: 'sha1-6e2275d2ce55a6330c5221a3c76096f2d5a9719c'
         owner_id: 58273638
         repo_id: 1277198087
