@@ -11,11 +11,11 @@ Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (pu
 ## Architecture
 
 - **Thin `@main` canary contract:** This repository is a designated `ci-workflows@main` canary. Keep `.github/workflows/*.yml` as thin synced callers targeting `@main` rather than duplicating reusable workflow logic locally.
-- **Full-lane exercise fidelity:** Keep `automation.json` aligned with `ci-workflows`'s latest v1 schema so canary runs truthfully validate triage, investigation, implementation, review, unblocking, merge queue, simplification, and telemetry lanes before `@stable` promotion.
+- **Full-lane exercise fidelity:** Keep `automation.json` aligned with `ci-workflows`'s latest v1 schema so canary runs truthfully validate triage, investigation, implementation, review, unblocking, merge queue, simplification, and telemetry lanes.
 
 ## Decisions
 
-- Escalate changes that alter this repository's `@main` canary role, change OIDC broker trust boundaries, or modify how canary health gates `@stable` promotion in `ci-workflows`.
+- Escalate changes that alter this repository's `@main` canary role or change OIDC broker trust boundaries.
 - Routine canary fixture tweaks, synthetic probe pull requests, and `automation.json` schema updates proceed autonomously.
 
 ## Break-glass

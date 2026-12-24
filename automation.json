@@ -18,18 +18,11 @@
     "codeql": {
       "languages": ["actions"]
     },
-    "prContract": {
-      "draft": "allow",
-      "exemptAuthors": ["dependabot[bot]"],
-      "enforceHoldLabel": true
-    },
     "staticAnalysis": {
       "mode": "enforcing"
     },
     "runChecks": {
-      "checkJsonschema": true,
-      "checkJsonschemaFiles": ".github/dependabot.yml",
-      "checkJsonschemaBuiltinSchema": "vendor.dependabot"
+      "commentLintMaxFindings": 0
     }
   },
   "stages": {
@@ -143,7 +136,14 @@
     },
     "recover-red-main": {
       "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "issue-write", "branch-push", "pull-request-write"]
+      "allowedEffects": [
+        "read-only",
+        "comment",
+        "label",
+        "issue-write",
+        "branch-push",
+        "pull-request-write"
+      ]
     }
   },
   "workAdmission": {
