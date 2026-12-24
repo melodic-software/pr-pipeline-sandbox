@@ -39,13 +39,10 @@ jobs:
     uses: melodic-software/ci-workflows/.github/workflows/run-checks.yml@main
     with:
       options-json: '{"managed-files-guard":true}'
-      filters: |
-        workflows:
-          .github/**
   pr-audit-workflows:
     name: PR Audit Workflows
     needs: run-checks
-    if: ${{ !cancelled() && needs.run-checks.result != 'skipped' && !contains(needs.run-checks.outputs.results, '"workflows":"false"') }}
+    if: ${{ !cancelled() && needs.run-checks.result != 'skipped' && !contains(needs.run-checks.outputs.results, '"zizmor":"false"') }}
     cache-mode: none
     permissions:
       contents: read
@@ -67,4 +64,4 @@ jobs:
           options-json: |
             {"needs-status": ${{ toJSON(needs) }},
             "scope-job": "run-checks",
-            "scope-map": {"pr-audit-workflows": "workflows"}}
+            "scope-map": {"pr-audit-workflows": "zizmor"}}
