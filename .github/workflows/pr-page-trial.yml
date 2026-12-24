@@ -1,0 +1,53 @@
+name: PR Page Trial
+
+on:
+  pull_request:
+    branches: [main]
+    paths: [sandbox/pr-page-trial/**]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  publish-page:
+    name: Publish Page
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    cache-mode: none
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make the page
+        run: |
+          mkdir -p out
+          node sandbox/pr-page-trial/make-page.mjs 50000 out/index.html
+          cp out/index.html triangle-page.html
+      - name: Publish it on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          jq -n --rawfile body out/index.html --arg sha "$HEAD_SHA" '{type: "embedded_html", body: $body, commit_oid: $sha}' >request.json
+          gh api --method PUT "repos/$REPOSITORY/pulls/$NUMBER/artifacts/built-by-workflow" --input request.json --jq '{number, name, type, commit_oid, creator: .creator.login}'
+      - name: Upload it as a zip
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: triangle-site
+          path: out
+          retention-days: 1
+      - name: Upload it as one file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: triangle-page.html
+          archive: false
+          retention-days: 1
