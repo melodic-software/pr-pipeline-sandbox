@@ -93,7 +93,11 @@
     },
     "investigation": {
       "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "issue-write", "branch-push"]
+      "allowedEffects": ["read-only", "comment", "label", "issue-write"]
+    },
+    "ad-hoc-agent": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "branch-push", "pull-request-write"]
     },
     "implement-work-item": {
       "enabled": true,
@@ -143,12 +147,11 @@
   },
   "workAdmission": {
     "enabled": true,
-    "lowWater": 10,
-    "highWater": 25
+    "lowWater": 1,
+    "highWater": 3
   },
   "investigation": {
-    "enabled": true,
-    "branchPrefix": "dossier/issue-"
+    "enabled": true
   },
   "simplification": {
     "cadence": {
