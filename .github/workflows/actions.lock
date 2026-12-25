@@ -3,22 +3,17 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/intake-triage.yml': []
     '.github/workflows/maintenance-scan-codeql.yml': []
     '.github/workflows/on-code-simplification.yml': []
-    '.github/workflows/on-command-label.yml':
-        - 'melodic-software/ci-workflows@main'
     '.github/workflows/on-pull-request-review.yml': []
     '.github/workflows/on-pull-request-unblock.yml': []
     '.github/workflows/on-red-main-recovery.yml': []
     '.github/workflows/on-telemetry-schedule.yml': []
-    '.github/workflows/on-work-admission.yml': []
     '.github/workflows/pr-check-contract.yml':
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/pr-require-checks.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'melodic-software/ci-workflows@main'
-    '.github/workflows/work-resolve-issue.yml': []
 dependencies:
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
         ref: 'v7.0.1'
