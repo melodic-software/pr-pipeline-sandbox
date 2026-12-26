@@ -7,6 +7,7 @@ workflows:
     '.github/workflows/on-ad-hoc-agent.yml': []
     '.github/workflows/on-code-simplification.yml': []
     '.github/workflows/on-command-label.yml': []
+    '.github/workflows/on-gardening-schedule.yml': []
     '.github/workflows/on-issue-triage.yml': []
     '.github/workflows/on-pull-request-merge.yml': []
     '.github/workflows/on-pull-request-review.yml': []
@@ -28,6 +29,6 @@ dependencies:
         repo_id: 197814629
     'melodic-software/ci-workflows@main':
         ref: 'main'
-        commit: 'sha1-8605def4dcaaa98fd3f8b8f9e56ae9df6e34e0b5'
+        commit: 'sha1-b1a16a33084e83e751df382a8bfbfd13d8116c69'
         owner_id: 58273638
         repo_id: 1277198087
