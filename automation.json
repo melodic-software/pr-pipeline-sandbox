@@ -153,6 +153,10 @@
   "investigation": {
     "enabled": true
   },
+  "discovery": {
+    "crossRepoRead": true,
+    "strictCleanRoom": false
+  },
   "simplification": {
     "cadence": {
       "kind": "merge-count",
