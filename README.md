@@ -11,3 +11,7 @@ end (`run-checks`, `intake-triage`, `on-command-label`, `work-resolve-issue`,
 ## Forcing CI red
 
 A `.ci-force-red` file at the repository root of a pull request branch makes `CI Status` fail; delete it to make the check pass again. The check runs on both `pull_request` and `merge_group` events.
+
+## Canary Verification
+
+- 2026-12-26: verified 4-state ad-hoc PR mode (`mode: pr`) with `hold=true`.
