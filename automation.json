@@ -26,6 +26,7 @@
     "exploration": { "enabled": true },
     "research": { "enabled": true },
     "work-implementation": { "enabled": true },
+    "ad-hoc": { "enabled": true },
     "code-review": { "enabled": true },
     "security-review": { "enabled": true },
     "merge-risk": {
@@ -97,7 +98,7 @@
     },
     "ad-hoc-agent": {
       "enabled": true,
-      "allowedEffects": ["read-only", "comment", "branch-push", "pull-request-write"]
+      "allowedEffects": ["read-only", "comment", "label", "branch-push", "pull-request-write"]
     },
     "implement-work-item": {
       "enabled": true,
