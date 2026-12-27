@@ -4,10 +4,24 @@ This public repository holds no product code: it is a test bed for
 `melodic-software`'s autonomous repository automation workflows. Its thin
 `.github/workflows/*.yml` callers and [`automation.json`](automation.json)
 exercise `melodic-software/ci-workflows` reusable capability workflows end to
-end (`run-checks`, `intake-triage`, `on-command-label`, `work-resolve-issue`,
-`on-pull-request-review`, `on-work-admission`, `on-code-simplification`, and
-`on-telemetry-schedule`).
+end (`run-checks`, `on-issue-triage`, `on-command-label`, `on-work-admission`,
+`on-work-implement`, `on-pull-request-review`, `on-pull-request-unblock`,
+`on-pull-request-merge`, `on-ad-hoc-agent`, `on-code-simplification`,
+`on-gardening-schedule`, `on-red-main-recovery`, and `on-telemetry-schedule`).
 
 ## Forcing CI red
 
 A `.ci-force-red` file at the repository root of a pull request branch makes `CI Status` fail; delete it to make the check pass again. The check runs on both `pull_request` and `merge_group` events.
+
+## Probe hygiene
+
+Files under `sandbox/` are synthetic canary fixtures used to exercise workflow
+drills (merge conflicts, stacked PRs, and bulk-diff handling). Keep `main`
+lean:
+
+- **Bulk probes (`sandbox/bulk/`):** Do not leave generated bulk-file sets
+  tracked on `main` after a drill completes; prune them in the drill's closeout
+  PR or a follow-up cleanup PR.
+- **Cleanup cadence:** Review and prune retired drill directories under
+  `sandbox/` during scheduled gardening runs (`on-gardening-schedule.yml`) or
+  whenever a canary drill closes out.
