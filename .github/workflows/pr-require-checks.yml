@@ -68,7 +68,7 @@ jobs:
       options-json: '{"managed-files-guard":true}'
   ci-status:
     name: CI Status
-    if: ${{ !cancelled() }}
+    if: ${{ always() }}
     needs: [detect-earlier-pass, check-force-red, run-checks]
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 3
