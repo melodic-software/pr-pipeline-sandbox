@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dungeons &amp; Flagons — Shared Preview &amp; Collaboration Demo</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hdr">
+        <div>
+          <span class="tag">Invited Reviewers Only · melodic-previews-shared</span>
+          <h1>Dungeons &amp; Flagons — Tavern Brawl Screen Drafts</h1>
+        </div>
+        <fieldset class="tabs" aria-label="Screen draft variant">
+          <button data-v="tavern" aria-pressed="true" type="button">Draft A: Tavern Warm</button>
+          <button data-v="slate" aria-pressed="false" type="button">Draft B: Slate Tactical</button>
+          <button data-v="emerald" aria-pressed="false" type="button">
+            Draft C: Emerald Minimal
+          </button>
+        </fieldset>
+      </header>
+      <section class="panel">
+        <h2 id="draft-title">Draft A — Warm Candlelight Menu</h2>
+        <p id="draft-desc">
+          Live invite-only preview on Cloudflare Workers Static Assets ($0). Works on phone and
+          desktop for 30 days. Tap Feedback (bottom-right) or press U to draw on screen and drop
+          pins.
+        </p>
+        <div class="actions">
+          <button class="act" type="button">Resume Match</button>
+          <button class="act" type="button">Lobby &amp; Invite Link (3 online)</button>
+          <button class="act" type="button">Controls &amp; Graphics Preset</button>
+          <button class="act" type="button">Audio &amp; Accessibility</button>
+        </div>
+        <div class="meta" id="clicks">Try clicking a draft tab or menu button above (0 clicks)</div>
+      </section>
+    </main>
+    <intake-overlay
+      transport="cloudflare"
+      endpoint="https://melodic-intake.melodic-software.workers.dev/v1/intake"
+      data-repository="melodic-software/pr-pipeline-sandbox"
+    ></intake-overlay>
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./intake-overlay.js"></script>
+  </body>
+</html>
