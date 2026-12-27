@@ -4,10 +4,6 @@
   "secrets": {
     "provider": "oidc-token-broker"
   },
-  "workTracking": {
-    "provider": "github-issues",
-    "statusField": "Work status"
-  },
   "checks": {
     "languages": ["markdown", "yaml"],
     "codeql": {
@@ -24,58 +20,22 @@
     "checks": {
       "enabled": true
     },
-    "work-triage": {
-      "enabled": true
-    },
-    "exploration": {
-      "enabled": true
-    },
-    "research": {
-      "enabled": true
-    },
     "work-admission": {
       "enabled": true
     },
-    "work-implementation": {
-      "enabled": true
-    },
-    "ad-hoc": {
-      "enabled": true
-    },
-    "code-review": {
-      "enabled": true
-    },
-    "security-review": {
-      "enabled": true
-    },
     "merge-risk": {
-      "enabled": true,
-      "mode": "tiered",
-      "escalateOn": ["security-path", "billing"],
       "semanticClassifier": {
-        "enabled": true,
-        "mode": "advisory"
+        "enabled": true
       }
     },
     "spec-verify": {
-      "enabled": false,
       "mode": "off"
     },
-    "pull-request-unblocking": {
-      "enabled": true
-    },
     "pull-request-merging": {
-      "enabled": true
-    },
-    "code-simplification": {
-      "enabled": true
-    },
-    "telemetry-analysis": {
       "enabled": true
     }
   },
   "execution": {
-    "defaultHarness": "claude-code",
     "stages": {
       "work-triage": {
         "profile": {
@@ -86,8 +46,7 @@
       "exploration": {
         "profile": {
           "workType": "exploration"
-        },
-        "effort": "medium"
+        }
       },
       "research": {
         "profile": {
@@ -109,14 +68,12 @@
       "security-review": {
         "profile": {
           "workType": "security"
-        },
-        "effort": "high"
+        }
       },
       "code-simplification": {
         "profile": {
           "workType": "simplification"
-        },
-        "effort": "medium"
+        }
       }
     }
   },
@@ -190,32 +147,13 @@
       ]
     }
   },
-  "workAdmission": {
-    "enabled": true,
-    "lowWater": 1,
-    "highWater": 3
-  },
-  "investigation": {
-    "enabled": true
-  },
   "discovery": {
-    "crossRepoRead": true,
-    "strictCleanRoom": false
+    "crossRepoRead": true
   },
   "simplification": {
     "cadence": {
-      "kind": "merge-count",
       "threshold": 15
     },
-    "trigger": "post-merge-count",
     "everyMerges": 15
-  },
-  "telemetry": {
-    "otel": true,
-    "stepSummary": true,
-    "sink": "jsonl-artifact"
-  },
-  "policyCascade": {
-    "enabled": true
   }
 }
