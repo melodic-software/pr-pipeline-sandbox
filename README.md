@@ -3,11 +3,11 @@
 This public repository holds no product code: it is a test bed for
 `melodic-software`'s autonomous repository automation workflows. Its thin
 `.github/workflows/*.yml` callers and [`automation.json`](automation.json)
-exercise `melodic-software/ci-workflows` reusable capability workflows end to
-end (`run-checks`, `on-issue-triage`, `on-command-label`, `on-work-admission`,
-`on-work-implement`, `on-pull-request-review`, `on-pull-request-unblock`,
-`on-pull-request-merge`, `on-ad-hoc-agent`, `on-code-simplification`,
-`on-gardening-schedule`, `on-red-main-recovery`, and `on-telemetry-schedule`).
+exercise `melodic-software/ci-workflows` reusable workflows end to end: checks,
+issue triage, investigation, work admission and implementation, pull request
+review, unblocking, and merging, ad hoc and scheduled gardening agents,
+red-`main` recovery, telemetry, preview deploys, and CodeQL scans.
+[`.github/workflows/`](.github/workflows/) is the list of live callers.
 
 ## Forcing CI red
 
