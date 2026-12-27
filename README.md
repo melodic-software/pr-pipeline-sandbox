@@ -22,6 +22,7 @@ lean:
 - **Bulk probes (`sandbox/bulk/`):** Do not leave generated bulk-file sets
   tracked on `main` after a drill completes; prune them in the drill's closeout
   PR or a follow-up cleanup PR.
-- **Cleanup cadence:** Review and prune retired drill directories under
-  `sandbox/` during scheduled gardening runs (`on-gardening-schedule.yml`) or
-  whenever a canary drill closes out.
+- **Cleanup cadence:** Prune retired drill directories under `sandbox/` in the
+  drill's closeout PR (or a manual cleanup PR); scheduled gardening runs
+  (`on-gardening-schedule.yml`) run in `readonly` mode and do not mutate
+  `sandbox/` unless manually dispatched with `mode: draft-pr`.
