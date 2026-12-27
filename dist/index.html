@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dynamic Prototype PoC — Tavern Brawl Screen Drafts</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hdr">
+        <div>
+          <span class="tag">Dynamic Repo-Owned Look &amp; Feel</span>
+          <h1>Dungeons &amp; Flagons — Pause &amp; Lobby Drafts</h1>
+        </div>
+        <fieldset class="tabs" aria-label="Draft variant">
+          <button data-v="tavern" aria-pressed="true" type="button">Draft A: Tavern Warm</button>
+          <button data-v="slate" aria-pressed="false" type="button">Draft B: Slate Tactical</button>
+          <button data-v="emerald" aria-pressed="false" type="button">
+            Draft C: Emerald Minimal
+          </button>
+        </fieldset>
+      </header>
+      <section class="panel">
+        <h2 id="draft-title">Draft A — Warm Candlelight Menu</h2>
+        <p id="draft-desc">
+          Proof that each prototype brings 100% its own styling inside Automation Console's
+          sandboxed iframe.
+        </p>
+        <div class="actions">
+          <button class="act" type="button">Resume Match</button>
+          <button class="act" type="button">Lobby &amp; Invite Link (3 online)</button>
+          <button class="act" type="button">Controls &amp; Graphics</button>
+          <button class="act" type="button">Send Feedback (U)</button>
+        </div>
+        <div class="meta" id="clicks">Interactive inside iframe: 0 clicks</div>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
