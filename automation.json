@@ -69,11 +69,6 @@
         "profile": {
           "workType": "security"
         }
-      },
-      "code-simplification": {
-        "profile": {
-          "workType": "simplification"
-        }
       }
     }
   },
@@ -90,7 +85,11 @@
       "enabled": true,
       "allowedEffects": ["read-only", "label", "issue-write"]
     },
-    "investigation": {
+    "explore": {
+      "enabled": true,
+      "allowedEffects": ["read-only", "comment", "label", "issue-write"]
+    },
+    "research": {
       "enabled": true,
       "allowedEffects": ["read-only", "comment", "label", "issue-write"]
     },
@@ -127,10 +126,6 @@
         }
       }
     },
-    "simplify-code": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "branch-push", "pull-request-write"]
-    },
     "analyze-telemetry": {
       "enabled": true,
       "allowedEffects": ["read-only", "comment", "issue-write"]
@@ -149,11 +144,5 @@
   },
   "discovery": {
     "crossRepoRead": true
-  },
-  "simplification": {
-    "cadence": {
-      "threshold": 15
-    },
-    "everyMerges": 15
   }
 }
