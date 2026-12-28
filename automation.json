@@ -31,9 +31,6 @@
     },
     "spec-verify": {
       "mode": "off"
-    },
-    "pull-request-merging": {
-      "enabled": true
     }
   },
   "execution": {
@@ -83,15 +80,6 @@
     "implement-work-item": { "enabled": true },
     "review-pull-request": { "enabled": true },
     "unblock-pull-request": { "enabled": true },
-    "merge-pull-request": {
-      "enabled": true,
-      "activities": {
-        "merge": {
-          "enabled": true,
-          "effect": "merge-queue"
-        }
-      }
-    },
     "analyze-telemetry": { "enabled": true },
     "recover-red-main": { "enabled": true }
   },
