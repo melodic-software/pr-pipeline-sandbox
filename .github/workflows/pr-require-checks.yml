@@ -40,8 +40,8 @@ jobs:
         uses: melodic-software/ci-workflows/.github/actions/detect-earlier-pass@main
         with:
           skippable-jobs: Detect Earlier Pass
-  check-force-red:
-    name: Check Force Red
+  check-sandbox:
+    name: Check Sandbox
     needs: detect-earlier-pass
     if: ${{ !cancelled() && !github.event.pull_request.draft && needs.detect-earlier-pass.outputs.reused != 'true' }}
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
@@ -56,6 +56,12 @@ jobs:
           persist-credentials: false
       - name: Fail when .ci-force-red exists
         run: test ! -e .ci-force-red || { echo "::error file=.ci-force-red::.ci-force-red is present; CI Status is forced red."; exit 1; }
+      - name: Set up Node
+        uses: melodic-software/ci-workflows/.github/actions/setup-pinned-node@main
+        with:
+          allow-preinstalled: 'true'
+      - name: Run canary tests
+        run: npm test
   run-checks:
     name: Run Checks
     needs: detect-earlier-pass
@@ -69,7 +75,7 @@ jobs:
   ci-status:
     name: CI Status
     if: ${{ always() }}
-    needs: [detect-earlier-pass, check-force-red, run-checks]
+    needs: [detect-earlier-pass, check-sandbox, run-checks]
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 3
     cache-mode: none

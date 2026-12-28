@@ -5,7 +5,7 @@
     "provider": "oidc-token-broker"
   },
   "checks": {
-    "languages": ["markdown", "yaml"],
+    "languages": ["javascript", "markdown", "yaml"],
     "prePrCommand": "bash scripts/pre-pr-check.sh",
     "codeql": {
       "languages": ["actions"]

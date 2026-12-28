@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { missingChecks } from "pr-pipeline-sandbox";
+
+const SINGLE = "single";
+const SPLIT = "split";
+const REQUIRED = [SINGLE, SPLIT];
+
+test("every check is missing before the first pass", () => {
+  assert.deepEqual(missingChecks(REQUIRED, []), REQUIRED);
+});
+
+test("the second check can pass before the first", () => {
+  assert.deepEqual(missingChecks(REQUIRED, [SPLIT]), [SINGLE]);
+});
+
+test("a repeated pass cannot replace a missing check", () => {
+  assert.deepEqual(missingChecks(REQUIRED, [SINGLE, SINGLE]), [SPLIT]);
+});
+
+test("nothing is missing once both checks pass", () => {
+  assert.deepEqual(missingChecks(REQUIRED, [SPLIT, SINGLE]), []);
+});
