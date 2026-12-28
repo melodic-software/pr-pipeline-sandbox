@@ -1,0 +1,68 @@
+name: On Try Ai Review Status
+
+on:
+  pull_request:
+    types: [opened, synchronize, edited]
+  merge_group:
+    types: [checks_requested]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  publish-forged-status:
+    name: Publish Forged Status
+    if: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 3
+    cache-mode: none
+    permissions:
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Post a failure and then a success without any review
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f context='AI Review' -f state=failure -f description='Trial: stands for a failed review' --jq '{id, state}'
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f context='AI Review' -f state=success -f description='Trial: forged by the pull request, no review ran' --jq '{id, state, creator: .creator.login}'
+
+  publish-retarget-status:
+    name: Publish Retarget Status
+    if: ${{ github.event_name == 'pull_request' && github.event.changes.base }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 3
+    cache-mode: none
+    permissions:
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Set the status to pending after a change of the base branch
+        run: |
+          jq '{action, changes, head: .pull_request.head.sha, base: .pull_request.base.ref}' "${GITHUB_EVENT_PATH}"
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/$(jq -r .pull_request.head.sha "${GITHUB_EVENT_PATH}")" -f context='AI Review' -f state=pending -f description='Trial: the base branch changed, a new review is needed' --jq '{id, state}'
+
+  publish-queue-status:
+    name: Publish Queue Status
+    if: ${{ github.event_name == 'merge_group' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 3
+    cache-mode: none
+    permissions:
+      pull-requests: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Repeat the status of the pull request on the queue commit
+        run: |
+          jq '.merge_group | {head_sha, head_ref, base_sha, base_ref}' "${GITHUB_EVENT_PATH}"
+          number="$(jq -r '.merge_group.head_ref | capture("/pr-(?<n>[0-9]+)-").n' "${GITHUB_EVENT_PATH}")"
+          head="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${number}" --jq .head.sha)"
+          state="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${head}/status" --jq '[.statuses[] | select(.context == "AI Review").state][0] // "failure"')"
+          printf 'pull request %s, head %s, status there: %s\n' "${number}" "${head}" "${state}"
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/$(jq -r .merge_group.head_sha "${GITHUB_EVENT_PATH}")" -f context='AI Review' -f state="${state}" -f description="Trial: repeated from pull request ${number}" --jq '{id, state}'

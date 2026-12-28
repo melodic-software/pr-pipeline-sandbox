@@ -76,6 +76,9 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Refuse the merge queue during the trial
+        if: ${{ github.event_name == 'merge_group' }}
+        run: echo '::error::This trial branch must never merge.'; exit 1
       - name: Aggregate lane results
         id: report
         uses: melodic-software/ci-workflows/.github/actions/pr-require-checks/report-ci-status@main
