@@ -73,52 +73,17 @@
     }
   },
   "capabilities": {
-    "run-checks": {
-      "enabled": true,
-      "allowedEffects": ["read-only"]
-    },
-    "triage-work-item": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "issue-write"]
-    },
-    "admit-work-items": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "label", "issue-write"]
-    },
-    "explore": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "issue-write"]
-    },
-    "research": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "issue-write"]
-    },
-    "ad-hoc-agent": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "branch-push", "pull-request-write"]
-    },
-    "implement-work-item": {
-      "enabled": true,
-      "allowedEffects": [
-        "read-only",
-        "comment",
-        "label",
-        "issue-write",
-        "branch-push",
-        "pull-request-write"
-      ]
-    },
-    "review-pull-request": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "issue-write", "pull-request-write"]
-    },
-    "unblock-pull-request": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "label", "branch-push", "pull-request-write"]
-    },
+    "run-checks": { "enabled": true },
+    "triage-work-item": { "enabled": true },
+    "admit-work-items": { "enabled": true },
+    "explore": { "enabled": true },
+    "research": { "enabled": true },
+    "ad-hoc-agent": { "enabled": true },
+    "implement-work-item": { "enabled": true },
+    "review-pull-request": { "enabled": true },
+    "unblock-pull-request": { "enabled": true },
     "merge-pull-request": {
       "enabled": true,
-      "allowedEffects": ["read-only", "merge-queue"],
       "activities": {
         "merge": {
           "enabled": true,
@@ -126,21 +91,8 @@
         }
       }
     },
-    "analyze-telemetry": {
-      "enabled": true,
-      "allowedEffects": ["read-only", "comment", "issue-write"]
-    },
-    "recover-red-main": {
-      "enabled": true,
-      "allowedEffects": [
-        "read-only",
-        "comment",
-        "label",
-        "issue-write",
-        "branch-push",
-        "pull-request-write"
-      ]
-    }
+    "analyze-telemetry": { "enabled": true },
+    "recover-red-main": { "enabled": true }
   },
   "discovery": {
     "crossRepoRead": true
