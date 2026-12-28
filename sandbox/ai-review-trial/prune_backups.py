@@ -10,7 +10,7 @@ def backups_to_delete(directory: Path, keep: int) -> list[Path]:
         key=lambda path: path.stat().st_mtime,
         reverse=True,
     )
-    return newest_first[:keep]
+    return newest_first[keep:]
 
 
 def prune(directory: Path, keep: int) -> None:
