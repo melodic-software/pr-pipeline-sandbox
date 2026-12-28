@@ -10,7 +10,7 @@ on:
   merge_group:
     types: [checks_requested]
   schedule:
-    - cron: '53 7 * * 1'
+    - cron: "53 7 * * 1"
   workflow_dispatch:
 
 permissions: {}
@@ -59,7 +59,7 @@ jobs:
       - name: Set up Node
         uses: melodic-software/ci-workflows/.github/actions/setup-pinned-node@main
         with:
-          allow-preinstalled: 'true'
+          allow-preinstalled: "true"
       - name: Run canary tests
         run: npm test
   run-checks:
