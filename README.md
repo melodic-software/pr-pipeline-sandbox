@@ -2,8 +2,9 @@
 
 This public repository holds no product code: it is a test bed for
 `melodic-software`'s autonomous repository automation workflows. Its thin
-`.github/workflows/*.yml` callers and [`automation.json`](automation.json)
-exercise `melodic-software/ci-workflows` reusable workflows end to end: checks,
+`.github/workflows/*.yml` caller files and [`automation.json`](automation.json)
+test reusable workflows in `melodic-software/ci-workflows` end to end,
+covering checks,
 issue triage, investigation, work admission and implementation, pull request
 review, unblocking, and merging, ad hoc and scheduled gardening agents,
 red-`main` recovery, telemetry, preview deploys, and CodeQL scans.
