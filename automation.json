@@ -6,6 +6,7 @@
   },
   "checks": {
     "languages": ["markdown", "yaml"],
+    "prePrCommand": "bash scripts/pre-pr-check.sh",
     "codeql": {
       "languages": ["actions"]
     },
