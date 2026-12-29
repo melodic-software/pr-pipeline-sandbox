@@ -23,7 +23,6 @@ jobs:
   ci:
     name: CI
     if: ${{ vars.CI_DISABLED != 'true' }}
-    cache-mode: none
     permissions:
       actions: read
       contents: read
