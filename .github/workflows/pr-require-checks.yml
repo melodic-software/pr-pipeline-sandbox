@@ -22,7 +22,7 @@ concurrency:
 jobs:
   ci:
     name: CI
-    if: ${{ vars.CI_DISABLED != 'true' }}
+    if: ${{ vars.WORKFLOWS_DISABLED != 'true' }}
     permissions:
       actions: read
       contents: read
