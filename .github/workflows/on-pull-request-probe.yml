@@ -1,0 +1,40 @@
+name: On Pull Request Probe
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  run-direct:
+    name: Run Direct
+    permissions:
+      contents: read
+      id-token: write
+    cache-mode: none
+    uses: melodic-software/ci-workflows/.github/workflows/merge-pull-request.yml@v1
+    with:
+      pr-number: ${{ github.event.pull_request.number }}
+      head-sha: ${{ github.event.pull_request.head.sha }}
+      pipeline-outcome: hold
+      options-json: ${{ format('{{"merge-enabled":"false","is-draft":"true","broker-url":{0},"broker-audience":{1}}}', toJSON(vars.LANES_BROKER_URL || ''), toJSON(vars.LANES_BROKER_AUDIENCE || '')) }}
+
+  run-wrapper:
+    name: Run Wrapper
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    cache-mode: none
+    uses: $/.github/workflows/explore.yml
+    secrets:
+      REVIEWS_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.REVIEWS_CLAUDE_CODE_OAUTH_TOKEN }}
+      FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}

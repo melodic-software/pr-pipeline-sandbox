@@ -1,0 +1,24 @@
+name: _Print Claims
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  report-claims:
+    name: Print
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    cache-mode: none
+    permissions:
+      id-token: write
+    steps:
+      - name: Print the workflow claims without the token
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=probe" |
+            jq -r '.value | split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson
+              | {workflow_ref, workflow_sha, job_workflow_ref, job_workflow_sha, ref, event_name}'

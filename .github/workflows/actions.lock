@@ -6,12 +6,16 @@ workflows:
     '.github/workflows/_ci.yml':
         - 'actions/checkout@v7'
         - 'melodic-software/ci-workflows@main'
+    '.github/workflows/_print-claims.yml': []
+    '.github/workflows/explore.yml':
+        - 'melodic-software/ci-workflows@main'
     '.github/workflows/maintenance-scan-codeql.yml': []
     '.github/workflows/on-ad-hoc-agent.yml': []
     '.github/workflows/on-command-label.yml': []
     '.github/workflows/on-gardening-schedule.yml': []
     '.github/workflows/on-issue-triage.yml': []
     '.github/workflows/on-preview-deploy.yml': []
+    '.github/workflows/on-pull-request-probe.yml': []
     '.github/workflows/on-pull-request-review.yml': []
     '.github/workflows/on-pull-request-unblock.yml': []
     '.github/workflows/on-red-main-recovery.yml': []

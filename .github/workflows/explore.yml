@@ -1,0 +1,82 @@
+name: Explore
+
+on:
+  workflow_call:
+    secrets:
+      REVIEWS_CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+      FALLBACK_CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  run-wrapped:
+    name: Run Wrapped
+    permissions:
+      contents: read
+      id-token: write
+    cache-mode: none
+    uses: melodic-software/ci-workflows/.github/workflows/merge-pull-request.yml@v1
+    with:
+      pr-number: ${{ github.event.pull_request.number }}
+      head-sha: ${{ github.event.pull_request.head.sha }}
+      pipeline-outcome: hold
+      options-json: ${{ format('{{"merge-enabled":"false","is-draft":"true","broker-url":{0},"broker-audience":{1}}}', toJSON(vars.LANES_BROKER_URL || ''), toJSON(vars.LANES_BROKER_AUDIENCE || '')) }}
+
+  resolve-review-trigger:
+    name: Resolve Review Trigger
+    permissions:
+      actions: read
+      pull-requests: read
+    cache-mode: none
+    uses: melodic-software/ci-workflows/.github/workflows/pr-review-resolve-trigger.yml@v1
+
+  review-pull-request:
+    name: Review Pull Request
+    needs: [resolve-review-trigger]
+    if: ${{ !cancelled() }}
+    concurrency:
+      group: ${{ github.workflow }}-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    cache-mode: none
+    uses: melodic-software/ci-workflows/.github/workflows/review-pull-request.yml@v1
+    with:
+      pr-number: ${{ github.event.pull_request.number }}
+      head-sha: ${{ github.event.pull_request.head.sha }}
+      options-json: ${{ format('{{"stage":"spec-verify","role":"reviews","config-path":"automation.json","broker-url":{0},"broker-audience":{1}}}', toJSON(vars.LANES_BROKER_URL || ''), toJSON(vars.LANES_BROKER_AUDIENCE || '')) }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.REVIEWS_CLAUDE_CODE_OAUTH_TOKEN }}
+      FALLBACK_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.FALLBACK_CLAUDE_CODE_OAUTH_TOKEN }}
+
+  request-token:
+    name: Request Token
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    cache-mode: none
+    permissions:
+      id-token: write
+    steps:
+      - name: Request a token from a job of the wrapper
+        uses: melodic-software/ci-workflows/.github/actions/request-lane-token@main
+        with:
+          broker-url: ${{ vars.LANES_BROKER_URL }}
+          broker-audience: ${{ vars.LANES_BROKER_AUDIENCE }}
+          lane: merge-pull-request
+          activity: merge
+
+  report-claims:
+    name: Print Claims
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') }}
+    permissions:
+      id-token: write
+    cache-mode: none
+    uses: $/.github/workflows/_print-claims.yml
