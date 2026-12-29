@@ -89,5 +89,8 @@
   },
   "discovery": {
     "crossRepoRead": true
+  },
+  "conventions": {
+    "standardsRepository": "melodic-software/standards"
   }
 }
