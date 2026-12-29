@@ -22,14 +22,14 @@ concurrency:
 jobs:
   ci:
     name: CI
-    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') && !github.event.pull_request.draft }}
     permissions:
       actions: read
       contents: read
       pull-requests: read
     uses: $/.github/workflows/_ci.yml
   ci-status:
-    name: ${{ github.event.pull_request.draft && 'CI Status (draft)' || 'CI Status' }}
+    name: CI Status
     needs: ci
     if: ${{ always() && needs.ci.result != 'skipped' }}
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
@@ -42,10 +42,8 @@ jobs:
         id: report
         uses: melodic-software/ci-workflows/.github/actions/pr-require-checks/report-ci-status@main
         with:
-          draft: allow
           options-json: |
             {
               "needs-status": ${{ needs.ci.outputs.jobs || toJSON(needs) }},
-              "earlier-pass-job": "detect-earlier-pass",
-              "treat-skipped-as": "${{ github.event.pull_request.draft && 'pass' || 'fail' }}"
+              "earlier-pass-job": "detect-earlier-pass"
             }
