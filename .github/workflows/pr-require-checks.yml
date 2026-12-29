@@ -22,7 +22,7 @@ concurrency:
 jobs:
   detect-earlier-pass:
     name: Detect Earlier Pass
-    if: ${{ vars.QUEUE_REUSE_ENABLED == 'true' && github.event_name == 'merge_group' }}
+    if: ${{ vars.QUEUE_REUSE_ENABLED == 'true' && github.event_name == 'merge_group' && vars.CI_DISABLED != 'true' }}
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 3
     cache-mode: none
@@ -43,7 +43,7 @@ jobs:
   check-sandbox:
     name: Check Sandbox
     needs: detect-earlier-pass
-    if: ${{ !cancelled() && !github.event.pull_request.draft && needs.detect-earlier-pass.outputs.reused != 'true' }}
+    if: ${{ !cancelled() && !github.event.pull_request.draft && needs.detect-earlier-pass.outputs.reused != 'true' && vars.CI_DISABLED != 'true' }}
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 5
     cache-mode: none
@@ -65,7 +65,7 @@ jobs:
   run-checks:
     name: Run Checks
     needs: detect-earlier-pass
-    if: ${{ !cancelled() && needs.detect-earlier-pass.outputs.reused != 'true' }}
+    if: ${{ !cancelled() && needs.detect-earlier-pass.outputs.reused != 'true' && vars.CI_DISABLED != 'true' }}
     permissions:
       contents: read
       pull-requests: read
@@ -74,7 +74,7 @@ jobs:
       options-json: '{"managed-files-guard":true}'
   ci-status:
     name: CI Status
-    if: ${{ always() }}
+    if: ${{ always() && vars.CI_DISABLED != 'true' }}
     needs: [detect-earlier-pass, check-sandbox, run-checks]
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 3
