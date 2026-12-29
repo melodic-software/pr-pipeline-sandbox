@@ -24,6 +24,10 @@
     "work-admission": {
       "enabled": true
     },
+    "pull-request-unblocking": {
+      "enabled": true,
+      "activeAuthorCooldownMinutes": 0
+    },
     "merge-risk": {
       "semanticClassifier": {
         "enabled": true
