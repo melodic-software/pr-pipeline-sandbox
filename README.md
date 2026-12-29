@@ -28,3 +28,5 @@ lean:
   drill's closeout PR (or a manual cleanup PR); scheduled gardening runs
   (`on-gardening-schedule.yml`) run in `readonly` mode and do not mutate
   `sandbox/` unless manually dispatched with `mode: draft-pr`.
+
+This line only tests how draft runs behave.
