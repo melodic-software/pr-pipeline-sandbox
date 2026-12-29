@@ -13,7 +13,7 @@ merges what passes.
 
 ## Forcing CI red
 
-A `.ci-force-red` file at the repository root of a pull request branch makes `CI Status` fail; delete it to make the check pass again. The check runs on both `pull_request` and `merge_group` events, but not on a draft: a draft reports as `CI Status (draft)` and does not run it.
+A `.ci-force-red` file at the repository root of a pull request branch makes `CI Status` fail; delete it to make the check pass again. The check runs on both `pull_request` and `merge_group` events, but not on a draft, where CI is skipped.
 
 ## Probe hygiene
 
