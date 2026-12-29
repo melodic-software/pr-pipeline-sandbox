@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "vars": [
+    {
+      "name": "CI_DISABLED",
+      "description": "Kill switch for the CI jobs of PR Require Checks. \"true\" skips them; unset or any other value runs them."
+    }
+  ]
+}
