@@ -15,7 +15,7 @@ Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (pu
 
 ## Decisions
 
-- Escalate changes that alter this repository's `@main` canary role or change OIDC broker trust boundaries.
+- Changes of this repository's `@main` canary role proceed without a person. Escalate changes of the OIDC broker trust boundaries.
 - Routine canary fixture tweaks, synthetic probe pull requests, and `automation.json` schema updates proceed autonomously.
 
 ## Break-glass
