@@ -33,7 +33,7 @@ jobs:
   check-sandbox:
     name: Check Sandbox
     needs: detect-earlier-pass
-    if: ${{ !cancelled() && needs.detect-earlier-pass.outputs.reused != 'true' }}
+    if: ${{ !cancelled() && needs.detect-earlier-pass.outputs.reused != 'true' && (vars.PR_TESTS_DISABLED != 'true' || github.event_name != 'pull_request') }}
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 5
     cache-mode: none
