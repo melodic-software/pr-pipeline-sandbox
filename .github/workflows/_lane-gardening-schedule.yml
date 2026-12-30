@@ -3,7 +3,7 @@ on:
   workflow_call:
 permissions: {}
 concurrency:
-  group: on-gardening-schedule
+  group: trial-on-gardening-schedule
   cancel-in-progress: false
   queue: max
 jobs:

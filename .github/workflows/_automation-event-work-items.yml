@@ -53,7 +53,7 @@ jobs:
       github.event.repository.default_branch) && (github.event.repository.private != true ||
       vars.CI_BUDGET_ACTIVE_TIER == 'tier-0-ghec')
     concurrency:
-      group: on-work-admission-admission
+      group: trial-on-work-admission-admission
       cancel-in-progress: false
     cache-mode: none
     permissions:

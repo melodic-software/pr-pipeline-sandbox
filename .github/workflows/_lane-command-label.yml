@@ -32,8 +32,8 @@ jobs:
       needs.verify-trigger.outputs.proceed == 'true' && (github.event.inputs['command-label'] ||
       github.event.label.name) == 'needs-exploration'
     concurrency:
-      group: on-command-label-${{ github.event.inputs['issue-number'] || github.event.issue.number ||
-        github.run_id }}-explore
+      group: trial-on-command-label-${{ github.event.inputs['issue-number'] || github.event.issue.number
+        || github.run_id }}-explore
       cancel-in-progress: false
     cache-mode: none
     permissions:
@@ -57,8 +57,8 @@ jobs:
       needs.verify-trigger.outputs.proceed == 'true' && (github.event.inputs['command-label'] ||
       github.event.label.name) == 'needs-research'
     concurrency:
-      group: on-command-label-${{ github.event.inputs['issue-number'] || github.event.issue.number ||
-        github.run_id }}-research
+      group: trial-on-command-label-${{ github.event.inputs['issue-number'] || github.event.issue.number
+        || github.run_id }}-research
       cancel-in-progress: false
     cache-mode: none
     permissions:

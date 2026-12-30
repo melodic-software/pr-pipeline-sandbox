@@ -3,7 +3,7 @@ on:
   workflow_call:
 permissions: {}
 concurrency:
-  group: on-issue-triage-${{ github.event.inputs['issue-number'] || github.event.issue.number ||
+  group: trial-on-issue-triage-${{ github.event.inputs['issue-number'] || github.event.issue.number ||
     github.run_id }}
   cancel-in-progress: false
 jobs:

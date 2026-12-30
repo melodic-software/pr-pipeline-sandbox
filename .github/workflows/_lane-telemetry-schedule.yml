@@ -32,7 +32,7 @@ jobs:
       ${{ !cancelled() && vars.AUTOMATION_LANES_ENABLED == 'true' &&
       vars.AUTOMATION_LANES_REPO_ENABLED == 'true' }}
     concurrency:
-      group: on-telemetry-schedule-refused-${{ (github.event_name == 'workflow_dispatch') !=
+      group: trial-on-telemetry-schedule-refused-${{ (github.event_name == 'workflow_dispatch') !=
         (needs.verify-trigger.outputs.proceed == 'true') }}
       cancel-in-progress: false
     cache-mode: none

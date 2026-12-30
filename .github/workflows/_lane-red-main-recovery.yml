@@ -33,7 +33,7 @@ jobs:
       vars.AUTOMATION_LANES_REPO_ENABLED == 'true' && (github.event_name != 'workflow_run' ||
       github.event.workflow_run.conclusion != 'success') }}
     concurrency:
-      group: on-red-main-recovery-${{ github.event.workflow_run.event != 'schedule' &&
+      group: trial-on-red-main-recovery-${{ github.event.workflow_run.event != 'schedule' &&
         github.event.workflow_run.event || 'push' }}-refused-${{ (github.event_name ==
         'workflow_dispatch') != (needs.verify-trigger.outputs.proceed == 'true') }}
       cancel-in-progress: false
