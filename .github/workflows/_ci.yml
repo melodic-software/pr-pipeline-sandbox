@@ -52,6 +52,18 @@ jobs:
           allow-preinstalled: "true"
       - name: Run canary tests
         run: npm test
+  check-owner-approval:
+    name: Owner Approval
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    cache-mode: none
+    environment:
+      name: owner-approval-trial
+      deployment: false
+    steps:
+      - name: Report the approval
+        run: echo "A person approved this pull request."
   run-checks:
     name: Run Checks
     needs: detect-earlier-pass
