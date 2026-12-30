@@ -27,6 +27,5 @@ lean:
   tracked on `main` after a drill completes; prune them in the drill's closeout
   PR or a follow-up cleanup PR.
 - **Cleanup cadence:** Prune retired drill directories under `sandbox/` in the
-  drill's closeout PR (or a manual cleanup PR); scheduled gardening runs
-  (`on-gardening-schedule.yml`) run in `readonly` mode and do not mutate
-  `sandbox/` unless manually dispatched with `mode: draft-pr`.
+  drill's closeout PR (or a manual cleanup PR); no
+  scheduled automation cleans up `sandbox/`.
