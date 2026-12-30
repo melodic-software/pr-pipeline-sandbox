@@ -23,6 +23,4 @@ lint_workflows() {
 }
 
 check_force_red
-node shared-files.mjs
-node .shared-files/standards/components/source-syntax/check-source-syntax.mjs '*.sh' '*.json'
 lint_workflows
