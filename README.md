@@ -10,6 +10,8 @@ recovery, telemetry, preview deploys, and CodeQL scans. The hourly
 [merge job in `standards`](https://github.com/melodic-software/standards/blob/main/.github/workflows/pr-automerge-dependabot-fleet.yml)
 merges what passes.
 [`.github/workflows/`](.github/workflows/) is the list of live callers.
+A pull request that needs a decision waits for an approval in the environment
+`merge-approval`.
 
 ## Forcing CI red
 
