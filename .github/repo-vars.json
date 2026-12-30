@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "vars": [
+    {
+      "name": "PR_TESTS_DISABLED"
+    }
+  ]
+}
