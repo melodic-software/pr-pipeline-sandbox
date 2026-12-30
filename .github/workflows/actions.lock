@@ -11,6 +11,7 @@ workflows:
     '.github/workflows/on-command-label.yml': []
     '.github/workflows/on-gardening-schedule.yml': []
     '.github/workflows/on-issue-triage.yml': []
+    '.github/workflows/on-planted-issue.yml': []
     '.github/workflows/on-pull-request-review.yml': []
     '.github/workflows/on-pull-request-unblock.yml': []
     '.github/workflows/on-red-main-recovery.yml': []
