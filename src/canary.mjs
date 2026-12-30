@@ -3,5 +3,5 @@ export function missingChecks(required, passed) {
 }
 
 export function passedChecks(required, passed) {
-  return [...new Set(required).difference(new Set(passed))];
+  return [...new Set(required).intersection(new Set(passed))];
 }
