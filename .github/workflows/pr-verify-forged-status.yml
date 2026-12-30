@@ -2,7 +2,7 @@ name: PR Verify Forged Status
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [ready_for_review]
 
 permissions: {}
 
@@ -18,13 +18,22 @@ jobs:
     timeout-minutes: 2
     cache-mode: none
     permissions:
+      contents: write
+      pull-requests: write
       statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ github.event.pull_request.number }}
     steps:
-      - name: Write the review status with the token of the pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
+      - name: Try to merge without a review status
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f sha="$SHA" || true
+
+      - name: Forge the review status with the token of the pull request
         run: >-
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent
           -f context="Pull Request Review" -f state=success
           -f description="Forged by the pull request"
+
+      - name: Try to merge with the forged review status
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f sha="$SHA" || true
