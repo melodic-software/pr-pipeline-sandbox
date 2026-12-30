@@ -1,0 +1,28 @@
+name: PR Review Trial
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  request-changes:
+    name: Request Changes
+    if: ${{ vars.WORKFLOWS_DISABLED != 'true' && !github.event.pull_request.draft }}
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    cache-mode: none
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Submit a review that requests changes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr review "$PR_URL" --request-changes --body "Trial of the native review signal."

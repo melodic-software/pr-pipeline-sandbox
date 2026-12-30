@@ -32,6 +32,8 @@ workflows:
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/pr-require-checks.yml':
         - 'melodic-software/ci-workflows@main'
+    '.github/workflows/pr-review-trial.yml': []
+    '.github/workflows/pr-verify-trial.yml': []
 dependencies:
     'actions/checkout@v7':
         ref: 'v7'

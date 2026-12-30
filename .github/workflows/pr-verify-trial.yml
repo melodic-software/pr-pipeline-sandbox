@@ -1,0 +1,22 @@
+name: PR Verify Trial
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Verify
+    if: ${{ vars.WORKFLOWS_DISABLED != 'true' }}
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    cache-mode: none
+    permissions: {}
+    steps:
+      - name: Show the review state
+        shell: bash
+        env:
+          REVIEW_STATE: ${{ github.event.review.state }}
+        run: echo "$REVIEW_STATE"
