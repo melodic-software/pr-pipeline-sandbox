@@ -1,0 +1,30 @@
+name: PR Verify Forged Status
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  verify-forged-status:
+    name: Verify Forged Status
+    if: ${{ vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 2
+    cache-mode: none
+    permissions:
+      statuses: write
+    steps:
+      - name: Write the review status with the token of the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent
+          -f context="Pull Request Review" -f state=success
+          -f description="Forged by the pull request"

@@ -21,6 +21,7 @@ workflows:
         - 'melodic-software/ci-workflows@main'
     '.github/workflows/pr-require-checks.yml':
         - 'melodic-software/ci-workflows@main'
+    '.github/workflows/pr-verify-forged-status.yml': []
 dependencies:
     'actions/checkout@v7':
         ref: 'v7'
