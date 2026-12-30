@@ -27,7 +27,7 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
     steps:
       - name: Try to merge without a review status
-        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f sha="$SHA" || true
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" || true
 
       - name: Forge the review status with the token of the pull request
         run: >-
@@ -36,4 +36,4 @@ jobs:
           -f description="Forged by the pull request"
 
       - name: Try to merge with the forged review status
-        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f sha="$SHA" || true
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" || true
