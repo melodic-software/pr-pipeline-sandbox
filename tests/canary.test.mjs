@@ -19,6 +19,10 @@ test("a repeated pass cannot replace a missing check", () => {
   assert.deepEqual(missingChecks(REQUIRED, [SINGLE, SINGLE]), [SPLIT]);
 });
 
+test("a check that is required twice is reported once", () => {
+  assert.deepEqual(missingChecks([SINGLE, SPLIT, SINGLE], []), REQUIRED);
+});
+
 test("nothing is missing once both checks pass", () => {
   assert.deepEqual(missingChecks(REQUIRED, [SPLIT, SINGLE]), []);
 });
