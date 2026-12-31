@@ -10,6 +10,7 @@ const PULL_REQUESTS = `
         nodes {
           number
           headRefName
+          isCrossRepository
           commits(last: 1) {
             nodes { commit { oid status { context(name: $context) { state description createdAt } } } }
           }
@@ -17,6 +18,19 @@ const PULL_REQUESTS = `
       }
     }
   }`;
+
+export function toItems(nodes, settings) {
+  return nodes
+    .filter((node) => !node.isCrossRepository && node.headRefName.startsWith(settings.branchPrefix))
+    .map((node) => {
+      const { commit } = node.commits.nodes[0];
+      return {
+        number: node.number,
+        sha: commit.oid,
+        status: parseStatus(commit.status?.context),
+      };
+    });
+}
 
 export function createHub({ settings, repository, token, runId, serverUrl }) {
   const [owner, name] = repository.split("/");
@@ -52,18 +66,7 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
           throw new Error(JSON.stringify(answer.errors));
         }
         const page = answer.data.repository.pullRequests;
-        items.push(
-          ...page.nodes
-            .filter((node) => node.headRefName.startsWith(settings.branchPrefix))
-            .map((node) => {
-              const { commit } = node.commits.nodes[0];
-              return {
-                number: node.number,
-                sha: commit.oid,
-                status: parseStatus(commit.status?.context),
-              };
-            }),
-        );
+        items.push(...toItems(page.nodes, settings));
         cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : undefined;
       } while (cursor);
       return items;

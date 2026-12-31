@@ -58,7 +58,7 @@ function planStarts({ waiting, running, limit, provenAt, now, settings }) {
 }
 
 function nextCheckAt({ waiting, running, start, limit, now, settings }) {
-  if (start.length === 0 && waiting.length > 0 && limit.until > now) {
+  if (start.length === 0 && waiting.length > 0 && limit?.until > now) {
     return limit.until;
   }
   const since = [...running.map((item) => item.status.since), ...start.map(() => now)];

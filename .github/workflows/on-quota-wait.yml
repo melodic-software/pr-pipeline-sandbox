@@ -22,7 +22,7 @@ permissions: {}
 jobs:
   wait-for-timer:
     name: Wait For Timer
-    if: ${{ inputs.timer != '' }}
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || (github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]')) && inputs.timer != '' }}
     runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 3
     cache-mode: none
@@ -40,7 +40,9 @@ jobs:
   reconcile-reviews:
     name: Reconcile Reviews
     needs: wait-for-timer
-    if: ${{ !cancelled() && (needs.wait-for-timer.result == 'success' || needs.wait-for-timer.result == 'skipped') }}
+    if: >-
+      ${{ !cancelled() && (vars.WORKFLOWS_DISABLED != 'true' || (github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]'))
+      && (needs.wait-for-timer.result == 'success' || needs.wait-for-timer.result == 'skipped') }}
     runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 5
     cache-mode: none

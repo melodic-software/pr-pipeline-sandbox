@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { chooseTimer, limitAfterRefusal, newestLimit } from "../prototypes/quota-wait/decide.mjs";
+import {
+  chooseTimer,
+  limitAfterRefusal,
+  newestLimit,
+  reconcile,
+} from "../prototypes/quota-wait/decide.mjs";
+import { toItems } from "../prototypes/quota-wait/github.mjs";
 import { runReconcile, runReview } from "../prototypes/quota-wait/run.mjs";
 import { readSettings, settings } from "../prototypes/quota-wait/settings.mjs";
 import { formatStatus, parseStatus } from "../prototypes/quota-wait/status.mjs";
@@ -256,6 +262,35 @@ test("a replaced login releases everything with the next commit", async () => {
     Array(3).fill("reviewed"),
   );
   assert.equal(world.alarm(), undefined);
+});
+
+test("a dead review waits for its turn while other reviews run", () => {
+  const running = (number, minutesAgo) => ({
+    number,
+    sha: `sha${number}`,
+    status: { kind: "running", since: START - minutesAgo * MINUTE },
+  });
+  const plan = reconcile({
+    items: [running(1, 45), running(2, 10), running(3, 5)],
+    now: START,
+    settings,
+  });
+  assert.deepEqual(plan.start, []);
+  assert.equal(plan.setAlarm.until, START + 20 * MINUTE);
+});
+
+test("a pull request from a fork is left out", () => {
+  const node = (number, isCrossRepository) => ({
+    number,
+    headRefName: `${settings.branchPrefix}x`,
+    isCrossRepository,
+    commits: { nodes: [{ commit: { oid: "same", status: null } }] },
+  });
+  const items = toItems([node(1, false), node(2, true)], settings);
+  assert.deepEqual(
+    items.map((item) => item.number),
+    [1],
+  );
 });
 
 test("the alarm goes when nothing waits any more", async () => {

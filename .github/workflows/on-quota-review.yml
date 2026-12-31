@@ -21,7 +21,7 @@ jobs:
   review-pull-request:
     name: Review Pull Request
     if: >-
-      ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch')
+      ${{ (vars.WORKFLOWS_DISABLED != 'true' || (github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]'))
       && (github.event_name == 'workflow_dispatch'
       || (startsWith(github.head_ref, 'quota-wait/') && github.event.pull_request.head.repo.full_name == github.repository)) }}
     runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
