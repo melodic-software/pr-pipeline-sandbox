@@ -54,6 +54,9 @@ jobs:
         run: npm test
   run-checks:
     name: Run Checks
+    strategy:
+      matrix:
+        group: [""]
     needs: detect-earlier-pass
     if: ${{ !cancelled() && needs.detect-earlier-pass.outputs.reused != 'true' }}
     permissions:
