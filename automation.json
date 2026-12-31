@@ -28,7 +28,7 @@
       "enabled": true,
       "activeAuthorCooldownMinutes": 0
     },
-    "merge": {
+    "pull-request-merging": {
       "enabled": true
     },
     "merge-risk": {
