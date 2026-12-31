@@ -28,6 +28,9 @@
       "enabled": true,
       "activeAuthorCooldownMinutes": 0
     },
+    "pull-request-merging": {
+      "enabled": true
+    },
     "merge-risk": {
       "semanticClassifier": {
         "enabled": true
