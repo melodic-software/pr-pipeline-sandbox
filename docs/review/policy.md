@@ -20,5 +20,5 @@ Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (pu
 
 ## Break-glass
 
-- Red-`main` recovery reverts (such as removing an accidentally merged `.ci-force-red` file) labeled `break-glass` may bypass non-security ceremony once `CI Status` turns green.
+- Red-`main` recovery reverts (such as removing an accidentally merged `.ci-force-red` file) labeled `break-glass` may bypass non-security ceremony at once, before any check has ended.
 - Break-glass never relaxes trusted-trigger verification, fork isolation, or `docs/review/policy.md` self-edit review.
