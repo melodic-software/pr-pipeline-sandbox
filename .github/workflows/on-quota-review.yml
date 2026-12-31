@@ -14,7 +14,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs['pull-request'] }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -27,6 +27,9 @@ jobs:
     runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 5
     cache-mode: none
+    concurrency:
+      group: quota-review-${{ github.event.pull_request.number || inputs['pull-request'] }}
+      cancel-in-progress: true
     permissions:
       actions: write
       contents: read
