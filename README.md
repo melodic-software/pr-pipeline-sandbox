@@ -29,3 +29,8 @@ lean:
 - **Cleanup cadence:** Prune retired drill directories under `sandbox/` in the
   drill's closeout PR (or a manual cleanup PR); no
   scheduled automation cleans up `sandbox/`.
+
+## Reading a review run
+
+The graph of a review run shows each called workflow as one box.
+**Show all jobs** opens the box, and the list on the left names every job.
