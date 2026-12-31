@@ -6,6 +6,8 @@ workflows:
     '.github/workflows/_ci.yml':
         - 'actions/checkout@v7'
         - 'melodic-software/ci-workflows@main'
+    '.github/workflows/experiment-parallel-steps.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
     '.github/workflows/maintenance-scan-codeql.yml': []
     '.github/workflows/on-ad-hoc-agent.yml': []
     '.github/workflows/on-command-label.yml': []
@@ -22,6 +24,11 @@ workflows:
     '.github/workflows/pr-require-checks.yml':
         - 'melodic-software/ci-workflows@main'
 dependencies:
+    'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
+        ref: 'v7.0.1'
+        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
+        owner_id: 44036562
+        repo_id: 197814629
     'actions/checkout@v7':
         ref: 'v7'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
