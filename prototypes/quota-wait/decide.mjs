@@ -1,4 +1,7 @@
-const wholeSecond = (ms) => Math.floor(ms / 1000) * 1000;
+const SECOND = 1000;
+const secondBefore = (ms) => Math.floor(ms / SECOND) * SECOND;
+const secondAfter = (ms) => Math.ceil(ms / SECOND) * SECOND;
+const entryOrLast = (values, index) => values[Math.min(index, values.length - 1)];
 
 export function newestLimit(statuses) {
   return statuses
@@ -8,17 +11,17 @@ export function newestLimit(statuses) {
 }
 
 export function limitAfterRefusal({ resetsAt, limit, now, settings }) {
-  const refusedAt = wholeSecond(now);
+  const refusedAt = secondBefore(now);
   const stillWaiting = limit !== undefined && limit.until > now;
   const refusals = stillWaiting ? limit.refusals : (limit?.refusals ?? 0) + 1;
   if (resetsAt !== undefined && resetsAt > now) {
-    return { until: wholeSecond(resetsAt) + settings.afterResetMs, refusals, refusedAt };
+    return { until: secondAfter(resetsAt) + settings.afterResetMs, refusals, refusedAt };
   }
   if (stillWaiting) {
     return { until: limit.until, refusals, refusedAt };
   }
-  const waits = settings.unknownResetWaitMs;
-  return { until: refusedAt + waits[Math.min(refusals, waits.length) - 1], refusals, refusedAt };
+  const wait = entryOrLast(settings.unknownResetWaitMs, refusals - 1);
+  return { until: refusedAt + wait, refusals, refusedAt };
 }
 
 export function mayCommitStartReview({ limit, now, settings }) {
@@ -33,6 +36,15 @@ export function chooseTimer({ until, now, settings }) {
   return timers.find((timer) => timer.ms <= until - now) ?? timers.at(-1);
 }
 
+export function nextLook({ since, now, settings }) {
+  const waitOf = (look) => entryOrLast(settings.recheckMs, look);
+  let look = 0;
+  for (let lookAt = since + waitOf(0); lookAt <= now; lookAt += waitOf(look)) {
+    look += 1;
+  }
+  return Math.min(now + waitOf(look), since + settings.recheckMaxMs);
+}
+
 function personMustKnow({ limit, settings }) {
   return (
     limit.refusals === settings.tellPerson.refusalsInARow ||
@@ -43,27 +55,38 @@ function personMustKnow({ limit, settings }) {
 const sameLimit = (a, b) =>
   a.until === b.until && a.refusals === b.refusals && a.refusedAt === b.refusedAt;
 
-function planStarts({ waiting, running, limit, provenAt, now, settings }) {
-  const proven = limit === undefined || (provenAt !== undefined && provenAt > limit.refusedAt);
+function planStarts({ waiting, running, limit, resultTimes, testNow, now, settings }) {
+  const proven = limit === undefined || resultTimes.some((time) => time > limit.refusedAt);
   if (proven) {
     const free = Math.max(0, settings.reviewsAtOnce - running.length);
-    return waiting.slice(0, free).map((item) => ({ item }));
+    const mayStart = waiting.filter(
+      (item) => item.status.kind === "waiting" || running.length === 0,
+    );
+    return mayStart.slice(0, free).map((item) => ({ item }));
   }
-  const mayTest = limit.until <= now && running.length === 0;
+  const mayTest = running.length === 0 && (testNow || limit.until <= now);
   return mayTest ? waiting.slice(0, 1).map((item) => ({ item, limit })) : [];
 }
 
 function nextCheckAt({ waiting, running, start, limit, now, settings }) {
-  if (start.length === 0 && waiting.length > 0 && limit?.until > now) {
-    return limit.until;
+  const startTimes = [...running.map((item) => item.status.since), ...start.map(() => now)];
+  if (startTimes.length > 0) {
+    return Math.min(...startTimes.map((since) => nextLook({ since, now, settings })));
   }
-  const since = [...running.map((item) => item.status.since), ...start.map(() => now)];
-  return since.length > 0 ? Math.min(...since) + settings.reviewTimeoutMs : undefined;
+  return waiting.length > 0 ? limit.until : undefined;
 }
 
-export function reconcile({ items, alarmUntil, wokenUntil, provenAt, now, settings }) {
+export function reconcile({
+  items,
+  closedResultTimes,
+  alarmUntil,
+  wokenUntil,
+  testNow,
+  now,
+  settings,
+}) {
   const isRunning = (item) =>
-    item.status.kind === "running" && now - item.status.since < settings.reviewTimeoutMs;
+    item.status.kind === "running" && now - item.status.since < settings.recheckMaxMs;
   const running = items.filter(isRunning);
   const waiting = items
     .filter(
@@ -73,9 +96,14 @@ export function reconcile({ items, alarmUntil, wokenUntil, provenAt, now, settin
     .toSorted((a, b) => a.number - b.number);
   const limit = newestLimit(items.map((item) => item.status));
 
-  const start = planStarts({ waiting, running, limit, provenAt, now, settings });
+  const resultTimes = [
+    ...closedResultTimes,
+    ...items.filter((item) => item.status.kind === "reviewed").map((item) => item.status.since),
+  ];
+
+  const start = planStarts({ waiting, running, limit, resultTimes, testNow, now, settings });
   const until = nextCheckAt({ waiting, running, start, limit, now, settings });
-  const quotaWait = until !== undefined && until === limit?.until;
+  const quotaWait = until !== undefined && running.length + start.length === 0;
   const alarmFits = quotaWait ? alarmUntil === until : alarmUntil <= until;
   const setAlarm =
     until === undefined || alarmFits

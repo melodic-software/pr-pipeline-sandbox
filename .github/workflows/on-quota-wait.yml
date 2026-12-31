@@ -4,16 +4,16 @@ run-name: Quota wait ${{ inputs.until && format('until {0}', inputs.until) || 'c
 on:
   workflow_dispatch:
     inputs:
+      test-now:
+        description: Start one test review before the reset, for example after a login was replaced.
+        type: boolean
+        default: false
       timer:
         description: Environment whose wait timer is the alarm. Empty checks now.
         type: string
         default: ""
       until:
         description: Time the alarm is for, in UTC.
-        type: string
-        default: ""
-      proven-at:
-        description: Time at which a review got a result, in UTC.
         type: string
         default: ""
 
@@ -49,6 +49,7 @@ jobs:
     concurrency:
       group: quota-wait-reconcile
       cancel-in-progress: false
+      queue: max
     permissions:
       actions: write
       contents: read
@@ -59,9 +60,16 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Start what may start
+      - name: Decide and set the timer
+        id: reconcile
         env:
           GH_TOKEN: ${{ github.token }}
-          PROVEN_AT: ${{ inputs['proven-at'] }}
+          TEST_NOW: ${{ inputs['test-now'] }}
           WOKEN_UNTIL: ${{ inputs.until }}
         run: node prototypes/quota-wait/cli.mjs reconcile
+      - name: Start the reviews
+        if: ${{ steps.reconcile.outputs['pull-requests'] != '[]' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUESTS: ${{ steps.reconcile.outputs['pull-requests'] }}
+        run: node prototypes/quota-wait/cli.mjs start

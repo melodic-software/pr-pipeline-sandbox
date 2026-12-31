@@ -2,12 +2,13 @@
   "statusContext": "Quota Wait Prototype",
   "branchPrefix": "quota-wait/",
   "timerEnvironmentPrefix": "quota-wait-",
-  "timerMinutes": [1440, 240, 60, 15],
-  "minutesAfterReset": 1,
+  "timerMinutes": [1440, 240, 60, 15, 5, 1],
+  "minutesAfterReset": 0,
   "unknownResetWaitMinutes": [60, 120, 240, 480],
   "minutesBetweenCommitAttempts": 60,
   "reviewsAtOnce": 2,
-  "reviewTimeoutMinutes": 30,
+  "recheckMinutes": [1, 2, 5],
+  "recheckMaxMinutes": 60,
   "tellPerson": {
     "refusalsInARow": 3,
     "waitMinutes": 1440

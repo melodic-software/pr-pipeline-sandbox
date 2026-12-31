@@ -1,6 +1,8 @@
+import { appendFileSync } from "node:fs";
+
 import { createHub } from "./github.mjs";
 import { reviewers } from "./reviewers.mjs";
-import { runReconcile, runReview } from "./run.mjs";
+import { runReconcile, runReview, runStarts } from "./run.mjs";
 import { settings } from "./settings.mjs";
 
 const { env } = process;
@@ -27,13 +29,22 @@ const commands = {
       byCommit: env.GITHUB_EVENT_NAME === "pull_request",
       previousSha: env.PREVIOUS_SHA,
     }),
-  reconcile: () =>
-    runReconcile({
+  reconcile: async () => {
+    const plan = await runReconcile({
       hub,
       settings,
-      provenAt: optional(env.PROVEN_AT, Date.parse),
       wokenUntil: optional(env.WOKEN_UNTIL, Date.parse),
-    }),
+      testNow: env.TEST_NOW === "true",
+    });
+    const numbers = plan.start.map(({ item }) => item.number);
+    appendFileSync(env.GITHUB_OUTPUT, `pull-requests=${JSON.stringify(numbers)}\n`);
+    return plan;
+  },
+  start: async () => {
+    const numbers = JSON.parse(env.PULL_REQUESTS);
+    await runStarts({ hub, numbers });
+    return { started: numbers };
+  },
 };
 
 process.stdout.write(`${JSON.stringify(await commands[process.argv[2]](), undefined, 2)}\n`);

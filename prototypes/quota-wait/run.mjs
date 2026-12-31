@@ -1,12 +1,17 @@
 import { limitAfterRefusal, mayCommitStartReview, newestLimit, reconcile } from "./decide.mjs";
 
-export async function runReconcile({ hub, settings, provenAt, wokenUntil }) {
-  const [items, alarm] = await Promise.all([hub.readPullRequests(), hub.readAlarm()]);
+export async function runReconcile({ hub, settings, wokenUntil, testNow }) {
+  const [items, closedResultTimes, alarm] = await Promise.all([
+    hub.readPullRequests(),
+    hub.readClosedResultTimes(),
+    hub.readAlarm(),
+  ]);
   const plan = reconcile({
     items,
+    closedResultTimes,
     alarmUntil: alarm?.until,
     wokenUntil,
-    provenAt,
+    testNow,
     now: hub.now(),
     settings,
   });
@@ -15,7 +20,6 @@ export async function runReconcile({ hub, settings, provenAt, wokenUntil }) {
   }
   for (const { item, limit } of plan.start) {
     await hub.setStatus(item.sha, { kind: "running", limit });
-    await hub.startReview(item.number);
   }
   if (plan.setAlarm) {
     await hub.setAlarm(plan.setAlarm);
@@ -27,6 +31,12 @@ export async function runReconcile({ hub, settings, provenAt, wokenUntil }) {
     await hub.tellPerson(plan.setAlarm.until);
   }
   return plan;
+}
+
+export async function runStarts({ hub, numbers }) {
+  for (const number of numbers) {
+    await hub.startReview(number);
+  }
 }
 
 async function limitForCommit({ hub, items, previousSha }) {
@@ -55,7 +65,6 @@ export async function runReview({ hub, reviewer, settings, number, byCommit, pre
     ? await startByCommit({ hub, settings, items, item, previousSha })
     : { limit: item.status.limit, waits: false };
   if (waits) {
-    await hub.startReconcile({});
     return "waits";
   }
 
@@ -64,18 +73,13 @@ export async function runReview({ hub, reviewer, settings, number, byCommit, pre
     answer = await reviewer.review(item);
   } catch (error) {
     await hub.setStatus(item.sha, { kind: "failed" });
-    await hub.startReconcile({});
     throw error;
   }
   if (answer.refused) {
     const next = limitAfterRefusal({ resetsAt: answer.resetsAt, limit, now: hub.now(), settings });
     await hub.setStatus(item.sha, { kind: "waiting", limit: next });
-    await hub.startReconcile({});
     return "refused";
   }
   await hub.setStatus(item.sha, { kind: "reviewed" });
-  if (limit !== undefined || (await hub.readAlarm()) !== undefined) {
-    await hub.startReconcile({ provenAt: hub.now() });
-  }
   return "reviewed";
 }

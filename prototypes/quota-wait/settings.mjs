@@ -2,20 +2,21 @@ import { readFileSync } from "node:fs";
 
 const MINUTE = 60_000;
 
-function requirePositive(name, values) {
-  if (values.length === 0 || !values.every((value) => Number.isInteger(value) && value > 0)) {
-    throw new Error(`settings.json: ${name} needs whole numbers above 0`);
+function requireWhole(name, values, least = 1) {
+  if (values.length === 0 || !values.every((value) => Number.isInteger(value) && value >= least)) {
+    throw new Error(`settings.json: ${name} needs whole numbers of at least ${least}`);
   }
 }
 
 export function readSettings(raw) {
-  requirePositive("timerMinutes", raw.timerMinutes);
-  requirePositive("unknownResetWaitMinutes", raw.unknownResetWaitMinutes);
-  requirePositive("the limits", [
-    raw.minutesAfterReset,
+  requireWhole("timerMinutes", raw.timerMinutes);
+  requireWhole("unknownResetWaitMinutes", raw.unknownResetWaitMinutes);
+  requireWhole("recheckMinutes", raw.recheckMinutes);
+  requireWhole("minutesAfterReset", [raw.minutesAfterReset], 0);
+  requireWhole("the limits", [
     raw.minutesBetweenCommitAttempts,
     raw.reviewsAtOnce,
-    raw.reviewTimeoutMinutes,
+    raw.recheckMaxMinutes,
     raw.tellPerson.refusalsInARow,
     raw.tellPerson.waitMinutes,
   ]);
@@ -34,7 +35,8 @@ export function readSettings(raw) {
     afterResetMs: raw.minutesAfterReset * MINUTE,
     unknownResetWaitMs: raw.unknownResetWaitMinutes.map((minutes) => minutes * MINUTE),
     betweenCommitAttemptsMs: raw.minutesBetweenCommitAttempts * MINUTE,
-    reviewTimeoutMs: raw.reviewTimeoutMinutes * MINUTE,
+    recheckMs: raw.recheckMinutes.map((minutes) => minutes * MINUTE),
+    recheckMaxMs: raw.recheckMaxMinutes * MINUTE,
     tellPersonWaitMs: raw.tellPerson.waitMinutes * MINUTE,
   };
 }

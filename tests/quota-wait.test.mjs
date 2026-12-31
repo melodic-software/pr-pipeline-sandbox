@@ -6,15 +6,17 @@ import {
   chooseTimer,
   limitAfterRefusal,
   newestLimit,
+  nextLook,
   reconcile,
 } from "../prototypes/quota-wait/decide.mjs";
-import { toItems } from "../prototypes/quota-wait/github.mjs";
-import { runReconcile, runReview } from "../prototypes/quota-wait/run.mjs";
+import { toItems, toResultTimes } from "../prototypes/quota-wait/github.mjs";
+import { runReconcile, runReview, runStarts } from "../prototypes/quota-wait/run.mjs";
 import { readSettings, settings } from "../prototypes/quota-wait/settings.mjs";
 import { formatStatus, parseStatus } from "../prototypes/quota-wait/status.mjs";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const TIMER_DELAY = 5000;
 const START = Date.parse("2026-12-06T15:00:00Z");
 
 function randomFrom(seed) {
@@ -27,14 +29,17 @@ function randomFrom(seed) {
 
 class Crash extends Error {}
 
-function createWorld({ quota, announce, timers = settings }) {
+function createWorld({ quota, announce, changed = settings, hourly = true, reviewMinutes = 0 }) {
   let now = START;
   let shaCount = 0;
   let queue = [];
   const world = {
     attempts: [],
-    alarms: 0,
-    machineRuns: 0,
+    started: [],
+    startedTooEarly: [],
+    startedTwice: [],
+    alarms: [],
+    looks: [],
     crashes: 0,
     mostRunning: 0,
     told: [],
@@ -42,7 +47,13 @@ function createWorld({ quota, announce, timers = settings }) {
   };
   const pulls = new Map();
   const statuses = new Map();
+  const closedResultTimes = [];
+  const inProgress = new Set();
   let alarm;
+
+  const refusesUntil = () => world.quota.find(([from, to]) => now >= from && now < to)?.[1];
+  const currentLimit = () =>
+    newestLimit([...pulls.values()].map((sha) => parseStatus(statuses.get(sha))));
 
   const at = (time, run) => queue.push({ time, run });
 
@@ -50,6 +61,7 @@ function createWorld({ quota, announce, timers = settings }) {
     now: () => now,
     readPullRequests: async () =>
       [...pulls].map(([number, sha]) => ({ number, sha, status: parseStatus(statuses.get(sha)) })),
+    readClosedResultTimes: async () => closedResultTimes,
     readStatus: async (sha) => parseStatus(statuses.get(sha)),
     readAlarm: async () => alarm,
     setStatus: async (sha, status) =>
@@ -60,14 +72,25 @@ function createWorld({ quota, announce, timers = settings }) {
         world.mostRunning,
         kinds.filter((kind) => kind === "running").length,
       );
-      at(now, () => review({ number }));
+      world.started.push({ at: now, number });
+      if (refusesUntil() !== undefined && now < currentLimit()?.until) {
+        world.startedTooEarly.push({ at: now, number });
+      }
+      const sha = pulls.get(number);
+      if (inProgress.has(sha)) {
+        world.startedTwice.push({ at: now, number });
+      }
+      inProgress.add(sha);
+      at(now + reviewMinutes * MINUTE, async () => {
+        inProgress.delete(sha);
+        await review({ number });
+      });
     },
-    startReconcile: async ({ provenAt }) => at(now, () => check({ provenAt })),
     setAlarm: async ({ until, timer }) => {
       const mine = { until };
       alarm = mine;
-      world.alarms += 1;
-      at(now + timer.ms, async () => {
+      world.alarms.push({ at: now, until, minutes: timer.minutes });
+      at(now + timer.ms + TIMER_DELAY, async () => {
         if (alarm === mine) {
           alarm = undefined;
           await check({ wokenUntil: until });
@@ -81,8 +104,18 @@ function createWorld({ quota, announce, timers = settings }) {
   };
 
   async function check(options) {
-    world.machineRuns += 1;
-    await runReconcile({ hub, settings: timers, ...options });
+    world.looks.push(now);
+    const plan = await runReconcile({ hub, settings: changed, ...options });
+    await runStarts({ hub, numbers: plan.start.map(({ item }) => item.number) });
+    return plan;
+  }
+
+  async function checkEveryHour() {
+    at(now + HOUR, checkEveryHour);
+    await check();
+  }
+  if (hourly) {
+    at(START + 7 * MINUTE, checkEveryHour);
   }
 
   async function review(options) {
@@ -92,28 +125,26 @@ function createWorld({ quota, announce, timers = settings }) {
           world.crashes -= 1;
           throw new Crash();
         }
-        const open = world.quota.find(([from, to]) => now >= from && now < to);
+        const resetsAt = refusesUntil();
         world.attempts.push({
           at: now,
           number: item.number,
-          refused: Boolean(open),
+          refused: resetsAt !== undefined,
           byCommit: options.byCommit === true,
-          limit: newestLimit([...pulls.values()].map((sha) => parseStatus(statuses.get(sha)))),
+          limit: currentLimit(),
         });
-        return open
-          ? { refused: true, resetsAt: announce ? open[1] : undefined }
+        return resetsAt
+          ? { refused: true, resetsAt: announce ? resetsAt : undefined }
           : { refused: false };
       },
     };
-    const died = {
-      ...hub,
-      setStatus: ignoreAfterCrash(hub.setStatus),
-      startReconcile: ignoreAfterCrash(hub.startReconcile),
-    };
     let crashed = false;
-    function ignoreAfterCrash(run) {
-      return async (...parameters) => (crashed ? undefined : run(...parameters));
-    }
+    const reviewHub = {
+      now: hub.now,
+      readPullRequests: hub.readPullRequests,
+      readStatus: hub.readStatus,
+      setStatus: async (...parameters) => (crashed ? undefined : hub.setStatus(...parameters)),
+    };
     const watched = {
       review: (item) =>
         reviewer.review(item).catch((error) => {
@@ -121,7 +152,7 @@ function createWorld({ quota, announce, timers = settings }) {
           throw error;
         }),
     };
-    await runReview({ hub: died, reviewer: watched, settings: timers, ...options }).catch(
+    await runReview({ hub: reviewHub, reviewer: watched, settings: changed, ...options }).catch(
       (error) => {
         if (!(error instanceof Crash)) {
           throw error;
@@ -143,7 +174,13 @@ function createWorld({ quota, announce, timers = settings }) {
       pulls.set(number, `sha${shaCount}`);
       return review({ number, byCommit: true, previousSha });
     },
-    close: (number) => pulls.delete(number),
+    close(number) {
+      const status = parseStatus(statuses.get(pulls.get(number)));
+      if (status.kind === "reviewed") {
+        closedResultTimes.push(status.since);
+      }
+      pulls.delete(number);
+    },
     check,
     async runUntil(end) {
       for (;;) {
@@ -178,8 +215,8 @@ test("a status keeps everything that it says", () => {
 test("the longest timer that fits is taken, and the shortest for the rest", () => {
   const minutesFor = (ms) => chooseTimer({ until: START + ms, now: START, settings }).minutes;
   assert.deepEqual(
-    [113, 5, 1.5, 0.1].map((hours) => minutesFor(hours * HOUR)),
-    [1440, 240, 60, 15],
+    [113 * 60, 300, 90, 20, 6, 2, 0.5].map((minutes) => minutesFor(minutes * MINUTE)),
+    [1440, 240, 60, 15, 5, 1, 1],
   );
 });
 
@@ -199,18 +236,127 @@ test("a reset time in the past counts as unknown", () => {
   assert.equal(limit.until, START + HOUR);
 });
 
-test("without a limit no alarm and no check runs", async () => {
+test("the time of a limit is never before the reset", () => {
+  for (const past of [0, 1, 999]) {
+    const resetsAt = START + HOUR + past;
+    const { until } = limitAfterRefusal({ resetsAt, now: START, settings });
+    assert.ok(until >= resetsAt && until - resetsAt < 1000);
+  }
+});
+
+test("the settings accept a test at the reset itself, and no other zero", () => {
+  const raw = JSON.parse(readFileSync("prototypes/quota-wait/settings.json", "utf8"));
+  assert.equal(readSettings({ ...raw, minutesAfterReset: 0 }).afterResetMs, 0);
+  for (const wrong of [
+    { minutesAfterReset: -1 },
+    { timerMinutes: [0] },
+    { recheckMinutes: [] },
+    { recheckMinutes: [0] },
+    { recheckMaxMinutes: 0 },
+  ]) {
+    assert.throws(() => readSettings({ ...raw, ...wrong }), /settings\.json/u);
+  }
+});
+
+test("without a limit a review sets no alarm", async () => {
   const world = createWorld({ quota: [], announce: true });
   await world.push(1);
   await world.push(2);
   await world.runUntil(START + 24 * HOUR);
   assert.equal(world.attempts.length, 2);
-  assert.equal(world.alarms + world.machineRuns, 0);
+  assert.deepEqual([world.started, world.alarms], [[], []]);
+});
+
+test("a refused review writes its status and leaves the rest to a check", async () => {
+  const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true, hourly: false });
+  await world.push(1);
+  await world.runUntil(START + 24 * HOUR);
+  assert.equal(world.statusOf(1).kind, "waiting");
+  assert.deepEqual([world.attempts.length, world.looks, world.alarms], [1, [], []]);
+});
+
+test("a check before the reset sets one timer, and the same check again changes nothing", async () => {
+  const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true, hourly: false });
+  await world.push(1);
+  await world.push(2);
+  await world.check();
+  assert.deepEqual(world.alarms, [{ at: START, until: START + 5 * HOUR, minutes: 240 }]);
+  const again = await world.check();
+  assert.deepEqual(again, {
+    start: [],
+    update: [],
+    setAlarm: undefined,
+    cancelAlarm: false,
+    tellPerson: false,
+  });
+  assert.equal(world.alarms.length, 1);
+});
+
+test("a check after the reset starts one review in the same run", async () => {
+  const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true, hourly: false });
+  await world.push(2);
+  await world.push(1);
+  await world.runUntil(START + 5 * HOUR);
+  assert.deepEqual(world.alarms, []);
+  await world.check();
+  assert.deepEqual(world.started, [{ at: START + 5 * HOUR, number: 1 }]);
+});
+
+test("two checks one after the other start no review twice", async () => {
+  const world = createWorld({
+    quota: [[START, START + 5 * HOUR]],
+    announce: true,
+    hourly: false,
+    reviewMinutes: 3,
+  });
+  await world.push(1);
+  await world.push(2);
+  await world.runUntil(START + 5 * HOUR);
+  await world.check();
+  await world.check({ testNow: true });
+  assert.deepEqual(
+    world.started.map(({ number }) => number),
+    [1],
+  );
+  assert.equal(world.alarms.length, 1);
+});
+
+test("the waits between the looks grow 1, 2, 5, 5 and end at the maximum", () => {
+  const looks = [START];
+  while (looks.at(-1) < START + settings.recheckMaxMs) {
+    looks.push(nextLook({ since: START, now: looks.at(-1), settings }));
+  }
+  const waits = looks.slice(1).map((look, index) => (look - looks[index]) / MINUTE);
+  assert.deepEqual(waits.slice(0, 5), [1, 2, 5, 5, 5]);
+  assert.equal(waits.at(-1), 2);
+  assert.equal(looks.at(-1), START + HOUR);
+});
+
+test("a late timer does not make the later looks more frequent", async () => {
+  const world = createWorld({
+    quota: [[START, START + HOUR]],
+    announce: true,
+    hourly: false,
+    reviewMinutes: 50,
+  });
+  await world.push(1);
+  await world.runUntil(START + HOUR);
+  await world.check();
+  await world.runUntil(START + HOUR + 49 * MINUTE);
+  assert.equal(world.statusOf(1).kind, "running");
+  assert.deepEqual(
+    world.alarms.slice(0, 6).map(({ minutes }) => minutes),
+    [1, 1, 1, 5, 5, 5],
+  );
+  await world.runUntil(START + 3 * HOUR);
+  assert.equal(world.statusOf(1).kind, "reviewed");
+  assert.equal(world.alarm(), undefined);
+  assert.equal(world.started.length, 1);
 });
 
 test("the outage of December 6: one test after the reset, then the rest", async () => {
   const reset = Date.parse("2026-12-11T08:00:00Z");
-  const world = createWorld({ quota: [[START, reset]], announce: true });
+  const world = createWorld({ quota: [[START, reset]], announce: true, reviewMinutes: 3 });
   for (const number of [1, 2, 3, 4, 5]) {
     await world.push(number);
     await world.runUntil(START + number * MINUTE);
@@ -219,14 +365,16 @@ test("the outage of December 6: one test after the reset, then the rest", async 
   await world.runUntil(reset);
   assert.equal(world.attempts.length, before);
   assert.equal(world.statusOf(3).kind, "waiting");
+  assert.ok(world.alarms.length <= 20, `${world.alarms.length} timers`);
   await world.runUntil(reset + HOUR);
-  const after = world.attempts.slice(before);
   assert.deepEqual(
-    after.map((attempt) => attempt.number),
+    world.started.map(({ number }) => number),
     [1, 2, 3, 4, 5],
   );
-  assert.ok(after[0].at - reset <= 20 * MINUTE);
-  assert.ok(world.machineRuns <= 25, `${world.machineRuns} checks`);
+  const times = world.started.map(({ at }) => at);
+  assert.ok(times[0] - reset <= 2 * MINUTE);
+  assert.ok(times[0] < times[1] && times[1] === times[2]);
+  assert.ok(times[2] < times[3] && times[3] === times[4]);
   assert.equal(world.alarm(), undefined);
   assert.equal(world.told.length, 1);
   assert.equal(world.mostRunning, settings.reviewsAtOnce);
@@ -238,21 +386,50 @@ test("a new refusal after the reset stops the others and moves the time", async 
   await world.push(2);
   world.quota.push([START + 5 * HOUR, START + 10 * HOUR]);
   await world.runUntil(START + 9 * HOUR);
-  assert.equal(world.attempts.length, 2);
-  assert.equal(world.statusOf(2).limit.until, START + 10 * HOUR + MINUTE);
+  assert.equal(world.started.length, 1);
+  assert.equal(world.statusOf(2).limit.until, START + 10 * HOUR);
   await world.runUntil(START + 11 * HOUR);
   assert.equal(world.statusOf(1).kind, "reviewed");
   assert.equal(world.statusOf(2).kind, "reviewed");
 });
 
-test("a replaced login releases everything with the next commit", async () => {
+test("a new refusal stops a release that has begun", async () => {
+  const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true });
+  for (const number of [1, 2, 3, 4, 5]) {
+    await world.push(number);
+  }
+  await world.runUntil(START + 5 * HOUR - MINUTE);
+  world.quota.push([START + 5 * HOUR + 70_000, START + 10 * HOUR]);
+  await world.runUntil(START + 10 * HOUR - MINUTE);
+  assert.deepEqual(
+    world.started.map(({ number }) => number),
+    [1, 2, 3],
+  );
+  for (const number of [2, 3, 4, 5]) {
+    assert.equal(world.statusOf(number).limit.until, START + 10 * HOUR);
+  }
+});
+
+test("without a named time the tests come after 1, 2, 4 and 8 hours", async () => {
+  const world = createWorld({ quota: [[START, START + 20 * HOUR]], announce: false });
+  await world.push(1);
+  await world.push(2);
+  await world.runUntil(START + 20 * HOUR);
+  const times = [START, ...world.started.map(({ at }) => at)];
+  assert.deepEqual(
+    times.slice(1).map((time, index) => Math.round((time - times[index]) / HOUR)),
+    [1, 2, 4, 8],
+  );
+});
+
+test("a replaced login releases everything after the next commit", async () => {
   const world = createWorld({ quota: [[START, START + 100 * HOUR]], announce: true });
   await world.push(1);
   await world.push(2);
   await world.runUntil(START + 2 * HOUR);
   world.quota.length = 0;
   await world.push(3);
-  await world.runUntil(START + 3 * HOUR);
+  await world.runUntil(START + 4 * HOUR);
   assert.deepEqual(
     [1, 2, 3].map((number) => world.statusOf(number).kind),
     Array(3).fill("reviewed"),
@@ -260,19 +437,69 @@ test("a replaced login releases everything with the next commit", async () => {
   assert.equal(world.alarm(), undefined);
 });
 
-test("a dead review waits for its turn while other reviews run", () => {
+test("a result counts after its pull request is closed", async () => {
+  const world = createWorld({ quota: [[START, START + 100 * HOUR]], announce: true });
+  await world.push(1);
+  await world.runUntil(START + 2 * HOUR);
+  world.quota.length = 0;
+  await world.push(2);
+  world.close(2);
+  await world.runUntil(START + 4 * HOUR);
+  assert.equal(world.statusOf(1).kind, "reviewed");
+});
+
+test("a result from before the last refusal releases nothing", async () => {
+  const world = createWorld({ quota: [[START + MINUTE, START + 5 * HOUR]], announce: true });
+  await world.push(1);
+  await world.runUntil(START + MINUTE);
+  await world.push(2);
+  await world.runUntil(START + 5 * HOUR);
+  assert.deepEqual(world.started, []);
+});
+
+test("test-now starts one review before the reset, and only when asked", async () => {
+  const world = createWorld({
+    quota: [[START, START + 100 * HOUR]],
+    announce: true,
+    hourly: false,
+    reviewMinutes: 3,
+  });
+  for (const number of [1, 2, 3]) {
+    await world.push(number);
+  }
+  await world.runUntil(START + 2 * HOUR);
+  await world.check();
+  assert.deepEqual(world.started, []);
+  await world.check({ testNow: true });
+  assert.deepEqual(world.started, [{ at: START + 2 * HOUR, number: 1 }]);
+  await world.runUntil(START + 3 * HOUR);
+  assert.equal(world.started.length, 1);
+  assert.equal(world.alarm().until, START + 100 * HOUR);
+
+  world.quota.length = 0;
+  await world.check({ testNow: true });
+  await world.runUntil(START + 4 * HOUR);
+  assert.deepEqual(
+    [1, 2, 3].map((number) => world.statusOf(number).kind),
+    Array(3).fill("reviewed"),
+  );
+});
+
+test("a dead review starts again only when no other review runs", () => {
   const running = (number, minutesAgo) => ({
     number,
     sha: `sha${number}`,
     status: { kind: "running", since: START - minutesAgo * MINUTE },
   });
-  const plan = reconcile({
-    items: [running(1, 45), running(2, 10), running(3, 5)],
-    now: START,
-    settings,
-  });
-  assert.deepEqual(plan.start, []);
-  assert.equal(plan.setAlarm.until, START + 20 * MINUTE);
+  const planFor = (items) => reconcile({ items, closedResultTimes: [], now: START, settings });
+  const beside = planFor([running(1, 65), running(2, 10)]);
+  assert.deepEqual(beside.start, []);
+  assert.equal(beside.setAlarm.until, START + 5 * MINUTE);
+  const alone = planFor([running(1, 65)]);
+  assert.deepEqual(
+    alone.start.map(({ item }) => item.number),
+    [1],
+  );
 });
 
 test("a pull request from a fork is left out", () => {
@@ -289,6 +516,38 @@ test("a pull request from a fork is left out", () => {
   );
 });
 
+test("only a result of an own closed pull request counts", () => {
+  const node = (state, minutes, rest) => ({
+    headRefName: `${settings.branchPrefix}x`,
+    isCrossRepository: false,
+    commits: {
+      nodes: [
+        {
+          commit: {
+            status: state && {
+              context: {
+                state,
+                description: "of an older version",
+                createdAt: new Date(START + minutes * MINUTE).toISOString(),
+              },
+            },
+          },
+        },
+      ],
+    },
+    ...rest,
+  });
+  const nodes = [
+    node("SUCCESS", 1),
+    node("SUCCESS", 2, { isCrossRepository: true }),
+    node("SUCCESS", 3, { headRefName: "other" }),
+    node("PENDING", 4),
+    node("ERROR", 5),
+    node(null, 6),
+  ];
+  assert.deepEqual(toResultTimes(nodes, settings), [START + MINUTE]);
+});
+
 test("the alarm goes when nothing waits any more", async () => {
   const world = createWorld({ quota: [[START, START + 100 * HOUR]], announce: true });
   await world.push(1);
@@ -296,17 +555,18 @@ test("the alarm goes when nothing waits any more", async () => {
   assert.notEqual(world.alarm(), undefined);
   world.quota.length = 0;
   await world.push(1);
-  await world.runUntil(START + 3 * HOUR);
+  await world.runUntil(START + 4 * HOUR);
   assert.equal(world.alarm(), undefined);
 });
 
-test("a test review that dies is started again after its timeout", async () => {
+test("a test review that dies is started again after the maximum", async () => {
   const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true });
   await world.push(1);
   await world.push(2);
   world.crashes = 1;
-  await world.runUntil(START + 5 * HOUR + 30 * MINUTE);
+  await world.runUntil(START + 6 * HOUR);
   assert.equal(world.statusOf(1).kind, "running");
+  assert.equal(world.started.length, 1);
   await world.runUntil(START + 7 * HOUR);
   assert.deepEqual(
     [1, 2].map((number) => world.statusOf(number).kind),
@@ -320,17 +580,18 @@ test("a lost alarm is set again by a check", async () => {
   await world.push(1);
   await world.runUntil(START + HOUR);
   world.loseAlarm();
-  await world.check({});
-  assert.equal(world.alarm().until, START + 5 * HOUR + MINUTE);
+  await world.runUntil(START + 2 * HOUR);
+  assert.equal(world.alarm().until, START + 5 * HOUR);
 });
 
 test("a changed setting changes the behavior without a change of code", async () => {
   const raw = JSON.parse(readFileSync("prototypes/quota-wait/settings.json", "utf8"));
   const changed = readSettings({ ...raw, unknownResetWaitMinutes: [30], timerMinutes: [10] });
-  const world = createWorld({ quota: [[START, START + 20 * MINUTE]], timers: changed });
+  const world = createWorld({ quota: [[START, START + 20 * MINUTE]], changed });
   await world.push(1);
   await world.runUntil(START + 40 * MINUTE);
-  assert.equal(world.attempts.at(-1).at, START + 30 * MINUTE);
+  const last = world.attempts.at(-1).at - START;
+  assert.ok(last >= 30 * MINUTE && last < 38 * MINUTE);
   assert.equal(world.statusOf(1).kind, "reviewed");
 });
 
@@ -339,9 +600,27 @@ test("the workflow listens to the branches that the settings name", () => {
   assert.ok(workflow.includes(`startsWith(github.head_ref, '${settings.branchPrefix}')`));
 });
 
+test("only the check may start a workflow, and one check runs at a time", () => {
+  const read = (name) => readFileSync(`.github/workflows/${name}`, "utf8");
+  assert.doesNotMatch(read(settings.workflows.review), /actions: write/u);
+  const wait = read(settings.workflows.wait);
+  assert.match(wait, /group: quota-wait-reconcile\n\s+cancel-in-progress: false\n\s+queue: max\n/u);
+  assert.match(wait, /test-now:\n.*\n\s+type: boolean\n\s+default: false\n/u);
+  assert.match(wait, /TEST_NOW: \$\{\{ inputs\['test-now'\] \}\}/u);
+  assert.match(
+    wait,
+    /cli\.mjs reconcile\n\s+- name: Start the reviews\n(?:\s{8}.*\n)+\s+run: .*cli\.mjs start\n/u,
+  );
+  assert.doesNotMatch(wait, /schedule:|proven-at/u);
+});
+
 async function playRandomDay(random) {
   const limitEnd = START + (1 + random(120)) * HOUR;
-  const world = createWorld({ quota: [[START, limitEnd]], announce: random(2) === 0 });
+  const world = createWorld({
+    quota: [[START, limitEnd]],
+    announce: random(2) === 0,
+    reviewMinutes: random(8),
+  });
   const actions = [
     ...Array(8).fill((number) => world.push(number)),
     (number) => world.close(number),
@@ -357,21 +636,12 @@ async function playRandomDay(random) {
     const number = 1 + random(4);
     await actions[random(actions.length)](number);
   }
-  for (let hour = 0; hour < 150; hour += 1) {
-    time += HOUR;
-    await world.runUntil(time);
-    await world.check({});
-  }
-  await world.runUntil(time + HOUR);
+  await world.runUntil(time + 150 * HOUR);
   return world;
 }
 
-function startedTooEarly({ at, byCommit, limit, refused }) {
-  const startedTogether = at === limit?.refusedAt;
-  if (!refused || limit === undefined || startedTogether) {
-    return false;
-  }
-  return at < (byCommit ? limit.refusedAt + HOUR : limit.until);
+function commitTriedTooEarly({ at, byCommit, limit, refused }) {
+  return byCommit && refused && at !== limit?.refusedAt && at < limit?.refusedAt + HOUR;
 }
 
 test("the rules hold for random sequences", async () => {
@@ -384,6 +654,8 @@ test("the rules hold for random sequences", async () => {
       `${label}: ${kinds}`,
     );
     assert.equal(world.alarm(), undefined, label);
-    assert.deepEqual(world.attempts.filter(startedTooEarly), [], label);
+    assert.deepEqual(world.startedTooEarly, [], label);
+    assert.deepEqual(world.startedTwice, [], label);
+    assert.deepEqual(world.attempts.filter(commitTriedTooEarly), [], label);
   }
 });
