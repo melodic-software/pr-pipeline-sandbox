@@ -1,4 +1,4 @@
-name: On Quota Wait
+name: On Quota Check
 run-name: Quota wait ${{ inputs.until && format('until {0}', inputs.until) || 'check' }}
 
 on:
@@ -31,7 +31,7 @@ jobs:
       name: ${{ inputs.timer }}
       deployment: false
     concurrency:
-      group: quota-wait-alarm
+      group: quota-check-alarm
       cancel-in-progress: true
     steps:
       - name: Report the time
@@ -47,7 +47,7 @@ jobs:
     timeout-minutes: 5
     cache-mode: none
     concurrency:
-      group: quota-wait-reconcile
+      group: quota-check-reconcile
       cancel-in-progress: false
       queue: max
     permissions:

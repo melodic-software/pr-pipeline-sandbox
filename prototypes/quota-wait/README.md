@@ -19,7 +19,7 @@ and its environments once the design runs in `ci-workflows`.
 ## How it works
 
 A review writes only its commit status and has no right to start a workflow. The
-check, `on-quota-wait.yml`, does the rest. In the real version an hourly job
+check, `on-quota-check.yml`, does the rest. In the real version an hourly job
 starts it; here a manual start takes the place of that job. Each check reads the
 commit statuses and then does the first of these that fits:
 
@@ -43,7 +43,7 @@ commit statuses and then does the first of these that fits:
 
 ## Start by hand
 
-A start of `on-quota-wait.yml` without inputs checks now and is always safe. After
+A start of `on-quota-check.yml` without inputs checks now and is always safe. After
 you replace a login, set `test-now`: the check then starts one test review before
 the reset, unless a review already runs. `timer` and `until` are for the check
 itself.

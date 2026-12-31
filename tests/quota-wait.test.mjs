@@ -604,7 +604,10 @@ test("only the check may start a workflow, and one check runs at a time", () => 
   const read = (name) => readFileSync(`.github/workflows/${name}`, "utf8");
   assert.doesNotMatch(read(settings.workflows.review), /actions: write/u);
   const wait = read(settings.workflows.wait);
-  assert.match(wait, /group: quota-wait-reconcile\n\s+cancel-in-progress: false\n\s+queue: max\n/u);
+  assert.match(
+    wait,
+    /group: quota-check-reconcile\n\s+cancel-in-progress: false\n\s+queue: max\n/u,
+  );
   assert.match(wait, /test-now:\n.*\n\s+type: boolean\n\s+default: false\n/u);
   assert.match(wait, /TEST_NOW: \$\{\{ inputs\['test-now'\] \}\}/u);
   assert.match(

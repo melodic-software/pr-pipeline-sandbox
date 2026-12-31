@@ -15,7 +15,7 @@
   },
   "workflows": {
     "review": "on-quota-review.yml",
-    "wait": "on-quota-wait.yml"
+    "wait": "on-quota-check.yml"
   },
   "reviewer": {
     "use": "simulated",
