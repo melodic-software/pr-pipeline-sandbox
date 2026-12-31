@@ -10,6 +10,10 @@ workflows:
     '.github/workflows/on-ad-hoc-agent.yml': []
     '.github/workflows/on-automation-event.yml': []
     '.github/workflows/on-pull-request-review.yml': []
+    '.github/workflows/on-quota-review.yml':
+        - 'actions/checkout@v7'
+    '.github/workflows/on-quota-wait.yml':
+        - 'actions/checkout@v7'
     '.github/workflows/on-telemetry-schedule.yml': []
     '.github/workflows/pr-check-contract.yml':
         - 'melodic-software/ci-workflows@main'
