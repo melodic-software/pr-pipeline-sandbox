@@ -3,9 +3,12 @@ import { formatStatus, formatTime, parseStatus } from "./status.mjs";
 const API = "https://api.github.com";
 const ALARM_TITLE = "Quota wait until ";
 const PULL_REQUESTS = `
-  query ($owner: String!, $name: String!, $context: String!, $cursor: String) {
+  query (
+    $owner: String!, $name: String!, $context: String!
+    $states: [PullRequestState!]!, $orderBy: IssueOrder, $cursor: String
+  ) {
     repository(owner: $owner, name: $name) {
-      pullRequests(states: OPEN, first: 100, after: $cursor) {
+      pullRequests(states: $states, orderBy: $orderBy, first: 100, after: $cursor) {
         pageInfo { hasNextPage endCursor }
         nodes {
           number
@@ -19,14 +22,27 @@ const PULL_REQUESTS = `
     }
   }`;
 
+const ownNodes = (nodes, settings) =>
+  nodes.filter(
+    (node) => !node.isCrossRepository && node.headRefName.startsWith(settings.branchPrefix),
+  );
+
 export function toItems(nodes, settings) {
-  return nodes
-    .filter((node) => !node.isCrossRepository && node.headRefName.startsWith(settings.branchPrefix))
-    .map((node) => {
-      const { commit } = node.commits.nodes[0];
-      return { number: node.number, sha: commit.oid, status: parseStatus(commit.status?.context) };
-    });
+  return ownNodes(nodes, settings).map((node) => {
+    const { commit } = node.commits.nodes[0];
+    return { number: node.number, sha: commit.oid, status: parseStatus(commit.status?.context) };
+  });
 }
+
+export function toResults(nodes, settings) {
+  return ownNodes(nodes, settings)
+    .map((node) => node.commits.nodes[0]?.commit.status?.context)
+    .filter((status) => status?.state === "SUCCESS")
+    .map(parseStatus);
+}
+
+export const timerMinutesOf = (environment) =>
+  environment.protection_rules.find((rule) => rule.type === "wait_timer")?.wait_timer;
 
 export function createHub({ settings, repository, token, runId, serverUrl }) {
   const [owner, name] = repository.split("/");
@@ -49,6 +65,15 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
       inputs,
     });
 
+  async function readPage(filter) {
+    const variables = { owner, name, context: settings.statusContext, ...filter };
+    const answer = await call("POST", "/graphql", { query: PULL_REQUESTS, variables });
+    if (answer.errors) {
+      throw new Error(JSON.stringify(answer.errors));
+    }
+    return answer.data.repository.pullRequests;
+  }
+
   return {
     now: () => Date.now(),
 
@@ -56,16 +81,17 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
       const items = [];
       let cursor;
       do {
-        const variables = { owner, name, context: settings.statusContext, cursor };
-        const answer = await call("POST", "/graphql", { query: PULL_REQUESTS, variables });
-        if (answer.errors) {
-          throw new Error(JSON.stringify(answer.errors));
-        }
-        const page = answer.data.repository.pullRequests;
+        const page = await readPage({ states: ["OPEN"], cursor });
         items.push(...toItems(page.nodes, settings));
         cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : undefined;
       } while (cursor);
       return items;
+    },
+
+    async readClosedResults() {
+      const lastChanged = { field: "UPDATED_AT", direction: "DESC" };
+      const page = await readPage({ states: ["MERGED", "CLOSED"], orderBy: lastChanged });
+      return toResults(page.nodes, settings);
     },
 
     async readStatus(sha) {
@@ -87,9 +113,6 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
     startReview: (number) =>
       dispatch(settings.workflows.review, { "pull-request": String(number) }),
 
-    startReconcile: ({ provenAt }) =>
-      dispatch(settings.workflows.wait, provenAt ? { "proven-at": formatTime(provenAt) } : {}),
-
     async readAlarm() {
       const { workflow_runs: runs } = await call(
         "GET",
@@ -104,8 +127,15 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
       return run && { id: run.id, until: Date.parse(run.display_title.slice(ALARM_TITLE.length)) };
     },
 
-    setAlarm: ({ until, timer }) =>
-      dispatch(settings.workflows.wait, { timer: timer.environment, until: formatTime(until) }),
+    async setAlarm({ until, timer: { environment, minutes } }) {
+      const found = timerMinutesOf(
+        await call("GET", `/repos/${repository}/environments/${environment}`),
+      );
+      if (found !== minutes) {
+        throw new Error(`${environment} waits ${found ?? 0} minutes, the settings say ${minutes}`);
+      }
+      await dispatch(settings.workflows.wait, { timer: environment, until: formatTime(until) });
+    },
 
     cancelAlarm: (alarm) =>
       call("POST", `/repos/${repository}/actions/runs/${alarm.id}/cancel`).catch((error) =>

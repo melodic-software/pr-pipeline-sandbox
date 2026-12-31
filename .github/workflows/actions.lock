@@ -13,6 +13,8 @@ workflows:
     '.github/workflows/on-issue-triage.yml': []
     '.github/workflows/on-pull-request-review.yml': []
     '.github/workflows/on-pull-request-unblock.yml': []
+    '.github/workflows/on-quota-check.yml':
+        - 'actions/checkout@v7'
     '.github/workflows/on-quota-review.yml':
         - 'actions/checkout@v7'
     '.github/workflows/on-quota-wait.yml':

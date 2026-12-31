@@ -1,6 +1,7 @@
 const TIME = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z`;
 const LIMIT = String.raw`refused (?<refusals>\d+)x, last (?<refusedAt>${TIME})`;
 const WAITING = new RegExp(`^Waits for quota until (?<until>${TIME}), ${LIMIT}$`, "u");
+const REVIEWED = new RegExp(`^Reviewed, started (?<startedAt>${TIME})$`, "u");
 const RUNNING = new RegExp(`^Review runs(?: as a test until (?<until>${TIME}), ${LIMIT})?$`, "u");
 
 export const formatTime = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/u, "Z");
@@ -8,7 +9,7 @@ export const formatTime = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/
 const formatLimit = (limit) =>
   `until ${formatTime(limit.until)}, refused ${limit.refusals}x, last ${formatTime(limit.refusedAt)}`;
 
-export function formatStatus({ kind, limit }) {
+export function formatStatus({ kind, limit, startedAt }) {
   switch (kind) {
     case "waiting":
       return { state: "pending", description: `Waits for quota ${formatLimit(limit)}` };
@@ -18,7 +19,7 @@ export function formatStatus({ kind, limit }) {
         description: limit ? `Review runs as a test ${formatLimit(limit)}` : "Review runs",
       };
     case "reviewed":
-      return { state: "success", description: "Reviewed" };
+      return { state: "success", description: `Reviewed, started ${formatTime(startedAt)}` };
     case "failed":
       return { state: "error", description: "Review failed" };
     default:
@@ -38,8 +39,16 @@ export function parseStatus(status) {
   }
   const since = Date.parse(status.createdAt);
   const state = status.state.toLowerCase();
+  if (state === "success") {
+    const reviewed = REVIEWED.exec(status.description);
+    return {
+      kind: "reviewed",
+      since,
+      startedAt: reviewed && Date.parse(reviewed.groups.startedAt),
+    };
+  }
   if (state !== "pending") {
-    return { kind: state === "success" ? "reviewed" : "failed", since };
+    return { kind: "failed", since };
   }
   const waiting = WAITING.exec(status.description);
   if (waiting) {

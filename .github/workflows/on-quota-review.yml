@@ -31,7 +31,6 @@ jobs:
       group: quota-review-${{ github.event.pull_request.number || inputs['pull-request'] }}
       cancel-in-progress: true
     permissions:
-      actions: write
       contents: read
       pull-requests: read
       statuses: write
