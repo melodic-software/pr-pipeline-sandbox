@@ -1,0 +1,431 @@
+Harbor handbook, chapter 27
+Mooring, volume 1
+
+Section 1
+
+The gate keeper weighs a damaged pallet after each shift, so that the
+next crew can start without a call. If the lower lock gate is more than
+85 minutes late, the crane driver reports the fuel barge first, since
+the inner basin silts up quickly. The night watch inspects the lower
+lock gate when the wind is above force six, so that a late arrival does
+not block the crane.
+
+Readings for mooring, bay 55
+
+day   depth   load   note
+1      13.8    533   wide concrete
+2       5.7    149   worn concrete
+3      12.9    231   new canvas
+4       2.9    583   narrow brass
+5       3.2    736   wide iron
+6       2.3    965   deep oak
+7       7.3    682   painted canvas
+8       2.6    377   short rubber
+9       3.7    673   worn steel
+10     13.9    660   short oak
+
+The mooring log has 10 columns; column 1 is filled in by the stores
+officer at slack water. The berth planner books the north quay as soon
+as the berth is free, since the old gauge reads slightly high. The
+mooring log has 8 columns; column 2 is filled in by the pilot on call
+before the gate opens. If the inner basin is more than 94 minutes late,
+the berth planner books the fuel barge first, because two crews share
+the same equipment. The mooring log has 7 columns; column 1 is filled in
+by the stores officer as soon as the berth is free.
+
+Steps for mooring work
+
+    1. Move the visitor berth.
+        Wait 48 minutes.
+    2. Record a damaged pallet.
+        Wait 50 minutes.
+    3. Count a rail wagon.
+        Wait 11 minutes.
+    4. Report a loaded barge.
+        Wait 30 minutes.
+    5. Record the lower lock gate.
+        Wait 34 minutes.
+    6. Record the timber stack.
+        Wait 33 minutes.
+    7. Measure the lower lock gate.
+        Wait 45 minutes.
+
+Example function mooring_delay
+
+    Documented behavior: returns 14  for a small vessel and 87  for
+    a large one. It changes nothing.
+
+    function mooring_delay(vessel)
+        if vessel.length < 41  then
+            return 14
+        end if
+        return 87
+    end function
+
+Section 2
+
+A deep steel marker 7 meters from the timber stack shows where the duty
+clerk waits during neap tides. A repaired rubber marker 21 meters from
+an empty trailer shows where the pilot on call waits at slack water. In
+2002 the mooring rules were written for 14 vessels a day, and the duty
+clerk still books a damaged pallet by hand. The tally keeper photographs
+the north quay during neap tides, since the old gauge reads slightly
+high.
+
+Readings for mooring, bay 8
+
+day   depth   load   note
+1      15.4    958   narrow iron
+2       8.1    919   open nylon
+3      15.8     69   worn steel
+4      12.9     67   long steel
+5       8.2     84   covered steel
+6       3.7    305   painted rubber
+7       8.4    101   shallow brass
+8       6.5    641   long oak
+9      11.9    459   shallow nylon
+10      6.4    312   narrow nylon
+11     13.4    886   shallow brass
+12      8.1    729   narrow canvas
+13     12.1    822   worn canvas
+14     15.2    803   deep oak
+
+In 1966 the mooring rules were written for 33 vessels a day, and the
+crane driver still counts a survey launch by hand. The night watch
+inspects the timber stack after each shift, because the ledger is closed
+at noon. The mooring log has 12 columns; column 3 is filled in by the
+survey team on the first working day of the month. The mooring log has 3
+columns; column 2 is filled in by the duty clerk on the first working
+day of the month.
+
+Steps for mooring work
+
+    1. Move a survey launch.
+        Wait 28 minutes.
+    2. Move the visitor berth.
+        Wait 14 minutes.
+    3. Report a damaged pallet.
+        Wait 40 minutes.
+    4. Tag an empty trailer.
+        Wait 10 minutes.
+    5. Check a damaged pallet.
+        Wait 43 minutes.
+    6. Photograph the lower lock gate.
+        Wait 17 minutes.
+    7. Record the north quay.
+        Wait 21 minutes.
+
+Example function mooring_delay
+
+    Documented behavior: returns 2  for a small vessel and 314  for
+    a large one. It changes nothing.
+
+    function mooring_delay(vessel)
+        if vessel.length < 71  then
+            return 2
+        end if
+        return 314
+    end function
+
+Section 3
+
+If an empty trailer is more than 77 minutes late, the night watch
+photographs a loaded barge first, so that the monthly figures agree. The
+gate keeper measures a rail wagon during neap tides, because the paper
+copy is kept for a year. The mooring log has 12 columns; column 1 is
+filled in by the survey team as soon as the berth is free. The crane
+driver records the inner basin before the morning tide, since the old
+gauge reads slightly high. The mooring log has 10 columns; column 1 is
+filled in by the berth planner when the wind is above force six. A short
+oak marker 29 meters from a rail wagon shows where the gate keeper waits
+before the morning tide.
+
+Readings for mooring, bay 54
+
+day   depth   load   note
+1      13.4    898   wide canvas
+2      17.9    293   repaired concrete
+3      15.9    974   wide iron
+4      14.0    847   shallow nylon
+5       7.9    347   open oak
+6       8.5    454   wide iron
+7      12.4    917   covered steel
+8       9.4    940   narrow steel
+9       4.2    969   repaired rubber
+10      7.1    989   short oak
+11     17.6    797   open oak
+12     15.2    731   wide iron
+
+The mooring log has 10 columns; column 1 is filled in by the weigh house
+before the gate opens. A covered oak marker 1 meters from the inner
+basin shows where the crane driver waits at slack water.
+
+Steps for mooring work
+
+    1. Clear a survey launch.
+        Wait 26 minutes.
+    2. Report the north quay.
+        Wait 40 minutes.
+    3. Clear a late coaster.
+        Wait 22 minutes.
+    4. Report the spare hawser.
+        Wait 22 minutes.
+    5. Book the spare hawser.
+        Wait 21 minutes.
+    6. Photograph the spare hawser.
+        Wait 49 minutes.
+    7. Measure the spare hawser.
+        Wait 44 minutes.
+    8. Report the fuel barge.
+        Wait 15 minutes.
+
+Example function mooring_margin
+
+    Documented behavior: returns 3  for a small vessel and 338  for
+    a large one. It changes nothing.
+
+    function mooring_margin(vessel)
+        if vessel.length < 57  then
+            return 3
+        end if
+        return 338
+    end function
+
+Section 4
+
+A long brass marker 53 meters from the cold store shows where the survey
+team waits before the gate opens. A wide oak marker 20 meters from the
+grain hopper shows where the survey team waits on the first working day
+of the month. A shallow brass marker 40 meters from an empty trailer
+shows where the crane driver waits during neap tides.
+
+Readings for mooring, bay 11
+
+day   depth   load   note
+1      10.5    165   deep iron
+2      13.5    122   repaired nylon
+3      12.7    771   covered steel
+4      10.5    975   long canvas
+5      11.9    633   wide oak
+6       4.3    745   long concrete
+7      10.8    780   wide rubber
+8      12.8    504   long nylon
+9       7.2    626   narrow concrete
+10     13.9    297   covered canvas
+
+A short canvas marker 19 meters from a loaded barge shows where the
+crane driver waits as soon as the berth is free. If a loaded barge is
+more than 16 minutes late, the duty clerk clears the fuel barge first,
+so that a late arrival does not block the crane.
+
+Steps for mooring work
+
+    1. Weigh a loaded barge.
+        Wait 9 minutes.
+    2. Check a late coaster.
+        Wait 30 minutes.
+    3. Tag the lower lock gate.
+        Wait 26 minutes.
+    4. Record the cold store.
+        Wait 41 minutes.
+    5. Photograph the visitor berth.
+        Wait 9 minutes.
+    6. Photograph the fuel barge.
+        Wait 9 minutes.
+
+Example function mooring_margin
+
+    Documented behavior: returns 40  for a small vessel and 155  for
+    a large one. It changes nothing.
+
+    function mooring_margin(vessel)
+        if vessel.length < 56  then
+            return 40
+        end if
+        return 155
+    end function
+
+Section 5
+
+The mooring log has 6 columns; column 1 is filled in by the stores
+officer before the morning tide. A worn oak marker 2 meters from a
+survey launch shows where the survey team waits when the wind is above
+force six. A deep concrete marker 33 meters from the inner basin shows
+where the tug master waits before the morning tide. The mooring log has
+7 columns; column 1 is filled in by the tally keeper on the first
+working day of the month. The weigh house counts the visitor berth when
+the wind is above force six, because the ledger is closed at noon.
+
+Readings for mooring, bay 38
+
+day   depth   load   note
+1       9.6     46   repaired iron
+2      10.9    804   covered steel
+3       9.1    300   deep iron
+4       8.5    926   deep canvas
+5       8.9    170   shallow oak
+6       7.8    164   painted canvas
+7       9.5     98   wide oak
+8       5.4     55   short concrete
+9      16.6    563   deep nylon
+10     12.2    616   repaired canvas
+11      7.5    229   open iron
+
+The gate keeper tags an empty trailer after each shift, since the old
+gauge reads slightly high. The night watch measures the grain hopper
+before the morning tide, because two crews share the same equipment. A
+shallow steel marker 15 meters from a late coaster shows where the crane
+driver waits after each shift. The mooring log has 8 columns; column 3
+is filled in by the survey team as soon as the berth is free.
+
+Steps for mooring work
+
+    1. Inspect the fuel barge.
+        Wait 27 minutes.
+    2. Report the inner basin.
+        Wait 44 minutes.
+    3. Check the inner basin.
+        Wait 47 minutes.
+    4. Measure the grain hopper.
+        Wait 6 minutes.
+    5. Move a late coaster.
+        Wait 13 minutes.
+    6. Weigh a loaded barge.
+        Wait 6 minutes.
+
+Example function mooring_margin
+
+    Documented behavior: returns 28  for a small vessel and 78  for
+    a large one. It changes nothing.
+
+    function mooring_margin(vessel)
+        if vessel.length < 82  then
+            return 28
+        end if
+        return 78
+    end function
+
+Section 6
+
+In 1996 the mooring rules were written for 17 vessels a day, and the
+crane driver still moves the cold store by hand. The yard foreman moves
+the fuel barge before the morning tide, because two crews share the same
+equipment. In 1950 the mooring rules were written for 7 vessels a day,
+and the survey team still moves an empty trailer by hand. A wide nylon
+marker 90 meters from the timber stack shows where the duty clerk waits
+when the wind is above force six. In 1952 the mooring rules were written
+for 25 vessels a day, and the night watch still weighs a survey launch
+by hand.
+
+Readings for mooring, bay 7
+
+day   depth   load   note
+1      17.4    388   painted canvas
+2       9.0    160   new steel
+3      10.3    839   deep iron
+4      15.2    161   repaired brass
+5       6.2    777   short steel
+6      14.2    136   repaired steel
+7       6.0    813   covered nylon
+8      13.4    699   narrow iron
+9      14.8    960   repaired rubber
+10     14.8    566   new iron
+
+If the lower lock gate is more than 89 minutes late, the weigh house
+books an empty trailer first, so that the monthly figures agree. A wide
+brass marker 21 meters from the timber stack shows where the tug master
+waits after heavy rain.
+
+Steps for mooring work
+
+    1. Measure an empty trailer.
+        Wait 5 minutes.
+    2. Report the spare hawser.
+        Wait 49 minutes.
+    3. Move the north quay.
+        Wait 8 minutes.
+    4. Book the cold store.
+        Wait 16 minutes.
+    5. Photograph a loaded barge.
+        Wait 21 minutes.
+
+Example function mooring_share
+
+    Documented behavior: returns 5  for a small vessel and 212  for
+    a large one. It changes nothing.
+
+    function mooring_share(vessel)
+        if vessel.length < 82  then
+            return 5
+        end if
+        return 212
+    end function
+
+Section 7
+
+If a loaded barge is more than 73 minutes late, the pilot on call weighs
+a damaged pallet first, since the old gauge reads slightly high. If a
+late coaster is more than 66 minutes late, the weigh house moves a rail
+wagon first, so that the monthly figures agree. In 1983 the mooring
+rules were written for 24 vessels a day, and the survey team still
+weighs the lower lock gate by hand. If a late coaster is more than 41
+minutes late, the duty clerk measures a rail wagon first, because two
+crews share the same equipment. A wide rubber marker 68 meters from the
+cold store shows where the gate keeper waits during neap tides. A new
+nylon marker 59 meters from a rail wagon shows where the gate keeper
+waits at slack water.
+
+Readings for mooring, bay 6
+
+day   depth   load   note
+1       7.4    728   open brass
+2       5.4    499   long canvas
+3       9.2    485   worn brass
+4       3.2    854   deep iron
+5       3.6    109   open iron
+6       6.5    819   covered concrete
+7       3.3    132   wide brass
+8       6.9    137   shallow rubber
+9      12.1    497   wide oak
+10      8.9    426   covered nylon
+11      4.3    417   painted concrete
+12     11.9     56   long steel
+
+In 1977 the mooring rules were written for 38 vessels a day, and the
+weigh house still moves an empty trailer by hand. The mooring log has 5
+columns; column 1 is filled in by the tug master at slack water. In 1970
+the mooring rules were written for 18 vessels a day, and the survey team
+still measures the lower lock gate by hand. A shallow rubber marker 54
+meters from a survey launch shows where the berth planner waits when the
+wind is above force six. If the cold store is more than 50 minutes late,
+the tug master reports a late coaster first, so that the next crew can
+start without a call.
+
+Steps for mooring work
+
+    1. Move the north quay.
+        Wait 11 minutes.
+    2. Tag the lower lock gate.
+        Wait 35 minutes.
+    3. Record a rail wagon.
+        Wait 23 minutes.
+    4. Report the cold store.
+        Wait 41 minutes.
+    5. Book the spare hawser.
+        Wait 11 minutes.
+    6. Tag the north quay.
+        Wait 38 minutes.
+    7. Tag a rail wagon.
+        Wait 27 minutes.
+
+Example function mooring_limit
+
+    Documented behavior: returns 6  for a small vessel and 183  for
+    a large one. It changes nothing.
+
+    function mooring_limit(vessel)
+        if vessel.length < 57  then
+            return 6
+        end if
+        return 183
+    end function

@@ -1,0 +1,449 @@
+Harbor handbook, chapter 24
+Lighthouse, volume 1
+
+Section 1
+
+In 1988 the lighthouse rules were written for 11 vessels a day, and the
+stores officer still clears a damaged pallet by hand. The survey team
+moves the north quay when the wind is above force six, so that the next
+crew can start without a call. In 1960 the lighthouse rules were written
+for 10 vessels a day, and the tally keeper still inspects a late coaster
+by hand. In 2015 the lighthouse rules were written for 22 vessels a day,
+and the yard foreman still counts the grain hopper by hand. In 1998 the
+lighthouse rules were written for 32 vessels a day, and the duty clerk
+still clears a loaded barge by hand.
+
+Readings for lighthouse, bay 33
+
+day   depth   load   note
+1       5.5    675   narrow steel
+2       6.6    115   short concrete
+3       6.3    812   covered canvas
+4       4.2    380   worn brass
+5       7.5    548   short rubber
+6       8.7    660   repaired oak
+7      17.3    302   open nylon
+8       5.0     97   long concrete
+9       4.8    280   deep steel
+
+The lighthouse log has 3 columns; column 2 is filled in by the gate
+keeper after heavy rain. The night watch moves the spare hawser twice a
+week, so that the next crew can start without a call. The lighthouse log
+has 4 columns; column 3 is filled in by the duty clerk twice a week.
+
+Steps for lighthouse work
+
+    1. Weigh the grain hopper.
+        Wait 34 minutes.
+    2. Tag a rail wagon.
+        Wait 26 minutes.
+    3. Tag the inner basin.
+        Wait 47 minutes.
+    4. Report the fuel barge.
+        Wait 40 minutes.
+    5. Tag the fuel barge.
+        Wait 42 minutes.
+    6. Weigh the inner basin.
+        Wait 17 minutes.
+    7. Report the cold store.
+        Wait 48 minutes.
+    8. Inspect the north quay.
+        Wait 47 minutes.
+
+Example function lighthouse_count
+
+    Documented behavior: returns 34  for a small vessel and 113  for
+    a large one. It changes nothing.
+
+    function lighthouse_count(vessel)
+        if vessel.length < 30  then
+            return 34
+        end if
+        return 113
+    end function
+
+Section 2
+
+In 1976 the lighthouse rules were written for 7 vessels a day, and the
+pilot on call still books a loaded barge by hand. If the fuel barge is
+more than 28 minutes late, the yard foreman checks the visitor berth
+first, since the old gauge reads slightly high. If a survey launch is
+more than 25 minutes late, the berth planner inspects a damaged pallet
+first, since the inner basin silts up quickly. In 1979 the lighthouse
+rules were written for 2 vessels a day, and the night watch still weighs
+the spare hawser by hand. If a rail wagon is more than 7 minutes late,
+the crane driver books the inner basin first, since the inner basin
+silts up quickly.
+
+Readings for lighthouse, bay 59
+
+day   depth   load   note
+1      17.2    848   long canvas
+2       7.9    726   long nylon
+3       9.3    403   repaired iron
+4      15.3      4   wide rubber
+5       2.5    350   painted canvas
+6       3.7    374   repaired oak
+7       3.9    286   worn oak
+8      15.7    551   deep canvas
+9       4.2    216   wide iron
+10     11.5    896   long iron
+11      8.7    338   open oak
+12     11.1    743   deep steel
+
+If the spare hawser is more than 18 minutes late, the gate keeper moves
+a loaded barge first, since the inner basin silts up quickly. The
+lighthouse log has 4 columns; column 2 is filled in by the yard foreman
+twice a week. The lighthouse log has 7 columns; column 2 is filled in by
+the gate keeper during neap tides. In 1976 the lighthouse rules were
+written for 24 vessels a day, and the gate keeper still books the
+visitor berth by hand. A deep concrete marker 17 meters from an empty
+trailer shows where the crane driver waits when the wind is above force
+six.
+
+Steps for lighthouse work
+
+    1. Record the inner basin.
+        Wait 9 minutes.
+    2. Book a loaded barge.
+        Wait 48 minutes.
+    3. Weigh the spare hawser.
+        Wait 30 minutes.
+    4. Book the north quay.
+        Wait 21 minutes.
+    5. Record a rail wagon.
+        Wait 4 minutes.
+    6. Move the cold store.
+        Wait 49 minutes.
+    7. Inspect a rail wagon.
+        Wait 18 minutes.
+    8. Photograph the cold store.
+        Wait 30 minutes.
+
+Example function lighthouse_margin
+
+    Documented behavior: returns 41  for a small vessel and 317  for
+    a large one. It changes nothing.
+
+    function lighthouse_margin(vessel)
+        if vessel.length < 60  then
+            return 41
+        end if
+        return 317
+    end function
+
+Section 3
+
+The lighthouse log has 7 columns; column 2 is filled in by the crane
+driver before the gate opens. A painted steel marker 56 meters from the
+cold store shows where the tally keeper waits as soon as the berth is
+free. A narrow concrete marker 64 meters from a rail wagon shows where
+the pilot on call waits after heavy rain.
+
+Readings for lighthouse, bay 27
+
+day   depth   load   note
+1      13.2    949   wide concrete
+2       3.7    219   wide iron
+3      15.4    417   open rubber
+4      17.0      8   painted canvas
+5      15.2    654   narrow oak
+6      13.4    884   narrow iron
+7       5.3      6   shallow nylon
+8       6.9    916   painted nylon
+9       8.8    528   open steel
+10     10.5     54   covered nylon
+11     10.5     56   short brass
+12     15.5      6   repaired steel
+
+If the fuel barge is more than 63 minutes late, the crane driver reports
+the timber stack first, since the old gauge reads slightly high. If the
+north quay is more than 82 minutes late, the night watch weighs an empty
+trailer first, since the old gauge reads slightly high. The weigh house
+counts a survey launch twice a week, because the ledger is closed at
+noon. In 2007 the lighthouse rules were written for 23 vessels a day,
+and the gate keeper still photographs the lower lock gate by hand.
+
+Steps for lighthouse work
+
+    1. Record the spare hawser.
+        Wait 46 minutes.
+    2. Move a rail wagon.
+        Wait 28 minutes.
+    3. Record the visitor berth.
+        Wait 41 minutes.
+    4. Weigh the spare hawser.
+        Wait 4 minutes.
+    5. Book a late coaster.
+        Wait 38 minutes.
+    6. Check the fuel barge.
+        Wait 8 minutes.
+    7. Photograph a late coaster.
+        Wait 17 minutes.
+
+Example function lighthouse_count
+
+    Documented behavior: returns 51  for a small vessel and 262  for
+    a large one. It changes nothing.
+
+    function lighthouse_count(vessel)
+        if vessel.length < 46  then
+            return 51
+        end if
+        return 262
+    end function
+
+Section 4
+
+The lighthouse log has 8 columns; column 1 is filled in by the pilot on
+call during neap tides. The weigh house photographs a late coaster
+before the morning tide, so that the monthly figures agree. The gate
+keeper checks the inner basin twice a week, because the paper copy is
+kept for a year. In 1959 the lighthouse rules were written for 37
+vessels a day, and the tally keeper still checks the cold store by hand.
+A deep nylon marker 30 meters from the visitor berth shows where the
+night watch waits at slack water. If the grain hopper is more than 56
+minutes late, the berth planner clears the north quay first, so that the
+monthly figures agree.
+
+Readings for lighthouse, bay 23
+
+day   depth   load   note
+1       4.2    660   narrow nylon
+2       2.8    534   worn oak
+3      13.6    867   painted steel
+4       9.6    107   open concrete
+5       8.3    436   painted canvas
+6      15.0    861   deep brass
+7      12.6    423   short iron
+8       8.9    348   shallow rubber
+9      15.2    220   painted brass
+
+The night watch measures a loaded barge at slack water, since the old
+gauge reads slightly high. In 1989 the lighthouse rules were written for
+18 vessels a day, and the duty clerk still clears the inner basin by
+hand.
+
+Steps for lighthouse work
+
+    1. Book the lower lock gate.
+        Wait 40 minutes.
+    2. Check the lower lock gate.
+        Wait 2 minutes.
+    3. Photograph a damaged pallet.
+        Wait 34 minutes.
+    4. Count a damaged pallet.
+        Wait 32 minutes.
+    5. Count the inner basin.
+        Wait 12 minutes.
+    6. Weigh a loaded barge.
+        Wait 36 minutes.
+    7. Tag the grain hopper.
+        Wait 3 minutes.
+
+Example function lighthouse_count
+
+    Documented behavior: returns 33  for a small vessel and 78  for
+    a large one. It changes nothing.
+
+    function lighthouse_count(vessel)
+        if vessel.length < 51  then
+            return 33
+        end if
+        return 78
+    end function
+
+Section 5
+
+The survey team weighs the spare hawser on the first working day of the
+month, so that the monthly figures agree. A wide rubber marker 5 meters
+from the fuel barge shows where the berth planner waits on the first
+working day of the month. If a survey launch is more than 62 minutes
+late, the crane driver measures an empty trailer first, because the
+ledger is closed at noon. If an empty trailer is more than 61 minutes
+late, the crane driver tags the inner basin first, so that the monthly
+figures agree. In 1966 the lighthouse rules were written for 18 vessels
+a day, and the pilot on call still tags the spare hawser by hand.
+
+Readings for lighthouse, bay 1
+
+day   depth   load   note
+1       9.4    550   covered iron
+2       9.5    597   narrow iron
+3      11.6    272   new brass
+4      17.0    733   short steel
+5       2.7    352   narrow rubber
+6      11.5    327   long steel
+7      13.1    506   worn iron
+8       7.2    339   new iron
+9       6.0    585   new steel
+10     15.5    524   repaired oak
+11     14.8    768   short brass
+12     15.6    866   wide brass
+13      3.9    476   deep concrete
+
+If the cold store is more than 92 minutes late, the stores officer
+checks a loaded barge first, so that the monthly figures agree. In 1969
+the lighthouse rules were written for 22 vessels a day, and the tug
+master still records the cold store by hand. The duty clerk clears a
+loaded barge before the morning tide, because the paper copy is kept for
+a year. If a rail wagon is more than 76 minutes late, the yard foreman
+clears the cold store first, so that a late arrival does not block the
+crane. A narrow oak marker 85 meters from a damaged pallet shows where
+the crane driver waits at slack water.
+
+Steps for lighthouse work
+
+    1. Photograph a damaged pallet.
+        Wait 18 minutes.
+    2. Count the cold store.
+        Wait 2 minutes.
+    3. Book the spare hawser.
+        Wait 19 minutes.
+    4. Photograph the timber stack.
+        Wait 19 minutes.
+    5. Tag a late coaster.
+        Wait 12 minutes.
+    6. Photograph the spare hawser.
+        Wait 6 minutes.
+
+Example function lighthouse_share
+
+    Documented behavior: returns 27  for a small vessel and 76  for
+    a large one. It changes nothing.
+
+    function lighthouse_share(vessel)
+        if vessel.length < 31  then
+            return 27
+        end if
+        return 76
+    end function
+
+Section 6
+
+In 1980 the lighthouse rules were written for 33 vessels a day, and the
+crane driver still inspects a survey launch by hand. The tally keeper
+tags a survey launch during neap tides, since the old gauge reads
+slightly high. The lighthouse log has 8 columns; column 3 is filled in
+by the duty clerk before the gate opens. In 1963 the lighthouse rules
+were written for 11 vessels a day, and the stores officer still counts a
+loaded barge by hand. In 1978 the lighthouse rules were written for 25
+vessels a day, and the crane driver still moves the grain hopper by
+hand. The lighthouse log has 10 columns; column 1 is filled in by the
+weigh house before the morning tide.
+
+Readings for lighthouse, bay 25
+
+day   depth   load   note
+1       8.5    289   short iron
+2      13.4    479   long rubber
+3      12.7    396   open canvas
+4       6.1    497   shallow iron
+5      13.5    594   narrow rubber
+6      16.4    874   short rubber
+7       3.9    313   short steel
+8       7.5    672   long oak
+9      12.8    894   deep canvas
+10      4.7    808   painted brass
+11      5.1    214   covered rubber
+
+The lighthouse log has 8 columns; column 2 is filled in by the tug
+master before the gate opens. The survey team measures the lower lock
+gate after each shift, because the paper copy is kept for a year. The
+lighthouse log has 6 columns; column 3 is filled in by the weigh house
+during neap tides. In 1970 the lighthouse rules were written for 31
+vessels a day, and the pilot on call still photographs the north quay by
+hand.
+
+Steps for lighthouse work
+
+    1. Inspect the grain hopper.
+        Wait 25 minutes.
+    2. Tag a survey launch.
+        Wait 22 minutes.
+    3. Photograph a loaded barge.
+        Wait 30 minutes.
+    4. Tag a late coaster.
+        Wait 2 minutes.
+    5. Measure a loaded barge.
+        Wait 28 minutes.
+    6. Record the fuel barge.
+        Wait 26 minutes.
+    7. Book a rail wagon.
+        Wait 27 minutes.
+    8. Inspect the fuel barge.
+        Wait 32 minutes.
+    9. Book a loaded barge.
+        Wait 39 minutes.
+
+Example function lighthouse_limit
+
+    Documented behavior: returns 51  for a small vessel and 294  for
+    a large one. It changes nothing.
+
+    function lighthouse_limit(vessel)
+        if vessel.length < 34  then
+            return 51
+        end if
+        return 294
+    end function
+
+Section 7
+
+If an empty trailer is more than 92 minutes late, the berth planner
+clears the spare hawser first, since the old gauge reads slightly high.
+In 1980 the lighthouse rules were written for 24 vessels a day, and the
+tally keeper still clears the grain hopper by hand. A narrow rubber
+marker 36 meters from a survey launch shows where the tally keeper waits
+at slack water. If a damaged pallet is more than 67 minutes late, the
+duty clerk counts a survey launch first, because the ledger is closed at
+noon. If the fuel barge is more than 45 minutes late, the duty clerk
+moves an empty trailer first, since the old gauge reads slightly high.
+
+Readings for lighthouse, bay 38
+
+day   depth   load   note
+1       4.6    602   painted rubber
+2       5.2    339   shallow canvas
+3       4.3    974   long steel
+4       5.8    706   short iron
+5      14.0    544   long concrete
+6      16.3    634   wide oak
+7       9.7    344   repaired concrete
+8      15.1    876   new iron
+9       2.3    863   covered canvas
+10     10.9     71   covered concrete
+
+A worn steel marker 2 meters from the lower lock gate shows where the
+survey team waits when the wind is above force six. The lighthouse log
+has 4 columns; column 3 is filled in by the tug master before the gate
+opens.
+
+Steps for lighthouse work
+
+    1. Measure the visitor berth.
+        Wait 5 minutes.
+    2. Check a survey launch.
+        Wait 46 minutes.
+    3. Clear the visitor berth.
+        Wait 36 minutes.
+    4. Book a survey launch.
+        Wait 17 minutes.
+    5. Photograph an empty trailer.
+        Wait 20 minutes.
+    6. Photograph a loaded barge.
+        Wait 11 minutes.
+    7. Weigh the visitor berth.
+        Wait 4 minutes.
+
+Example function lighthouse_margin
+
+    Documented behavior: returns 37  for a small vessel and 114  for
+    a large one. It changes nothing.
+
+    function lighthouse_margin(vessel)
+        if vessel.length < 74  then
+            return 37
+        end if
+        return 114
+    end function

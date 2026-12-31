@@ -1,0 +1,465 @@
+Harbor handbook, chapter 4
+Bollard, volume 1
+
+Section 1
+
+A painted oak marker 50 meters from an empty trailer shows where the
+gate keeper waits when the wind is above force six. The bollard log has
+10 columns; column 2 is filled in by the yard foreman after each shift.
+The bollard log has 8 columns; column 2 is filled in by the night watch
+after each shift.
+
+Readings for bollard, bay 21
+
+day   depth   load   note
+1      10.8    680   worn steel
+2      13.6    112   long nylon
+3       9.1     69   narrow oak
+4       7.4    168   deep brass
+5       2.1    529   worn nylon
+6       2.0    110   narrow steel
+7       6.4    832   new brass
+8       9.2     86   shallow iron
+9       5.0    533   open canvas
+10      3.5    116   deep canvas
+
+In 1980 the bollard rules were written for 25 vessels a day, and the tug
+master still inspects the spare hawser by hand. In 2018 the bollard
+rules were written for 38 vessels a day, and the stores officer still
+clears a rail wagon by hand. The duty clerk checks the cold store when
+the wind is above force six, so that the next crew can start without a
+call. If the grain hopper is more than 89 minutes late, the stores
+officer records a survey launch first, because the ledger is closed at
+noon.
+
+Steps for bollard work
+
+    1. Clear the fuel barge.
+        Wait 50 minutes.
+    2. Move the timber stack.
+        Wait 32 minutes.
+    3. Count the spare hawser.
+        Wait 4 minutes.
+    4. Move the inner basin.
+        Wait 17 minutes.
+    5. Inspect the north quay.
+        Wait 21 minutes.
+    6. Count a loaded barge.
+        Wait 11 minutes.
+
+Example function bollard_limit
+
+    Documented behavior: returns 43  for a small vessel and 150  for
+    a large one. It changes nothing.
+
+    function bollard_limit(vessel)
+        if vessel.length < 57  then
+            return 43
+        end if
+        return 150
+    end function
+
+Section 2
+
+A new nylon marker 80 meters from the grain hopper shows where the pilot
+on call waits on the first working day of the month. The tug master tags
+the grain hopper after heavy rain, so that a late arrival does not block
+the crane. A repaired iron marker 42 meters from the spare hawser shows
+where the tally keeper waits on the first working day of the month. If
+the cold store is more than 14 minutes late, the weigh house measures
+the cold store first, so that the monthly figures agree.
+
+Readings for bollard, bay 4
+
+day   depth   load   note
+1       7.2    980   worn iron
+2       7.1    277   covered concrete
+3      16.0    904   wide brass
+4       6.2    452   wide oak
+5      13.3    227   deep steel
+6       5.6    612   painted brass
+7       6.7    277   narrow oak
+8       4.7    217   open iron
+
+If the fuel barge is more than 23 minutes late, the stores officer
+counts a loaded barge first, so that the next crew can start without a
+call. If a damaged pallet is more than 60 minutes late, the pilot on
+call inspects the grain hopper first, because two crews share the same
+equipment. A shallow rubber marker 5 meters from a damaged pallet shows
+where the yard foreman waits when the wind is above force six. A short
+brass marker 84 meters from the cold store shows where the crane driver
+waits after each shift. If a survey launch is more than 74 minutes late,
+the berth planner reports a rail wagon first, so that the monthly
+figures agree.
+
+Steps for bollard work
+
+    1. Photograph a survey launch.
+        Wait 38 minutes.
+    2. Book the north quay.
+        Wait 16 minutes.
+    3. Record a damaged pallet.
+        Wait 38 minutes.
+    4. Check the inner basin.
+        Wait 18 minutes.
+    5. Tag the north quay.
+        Wait 33 minutes.
+
+Example function bollard_count
+
+    Documented behavior: returns 44  for a small vessel and 68  for
+    a large one. It changes nothing.
+
+    function bollard_count(vessel)
+        if vessel.length < 62  then
+            return 44
+        end if
+        return 68
+    end function
+
+Section 3
+
+A shallow nylon marker 79 meters from the inner basin shows where the
+night watch waits after each shift. A narrow brass marker 78 meters from
+the inner basin shows where the stores officer waits during neap tides.
+In 1952 the bollard rules were written for 37 vessels a day, and the
+survey team still books a rail wagon by hand. The bollard log has 5
+columns; column 2 is filled in by the survey team before the gate opens.
+In 1997 the bollard rules were written for 35 vessels a day, and the
+gate keeper still measures the timber stack by hand. The stores officer
+weighs a rail wagon on the first working day of the month, so that the
+monthly figures agree.
+
+Readings for bollard, bay 50
+
+day   depth   load   note
+1       2.4    929   worn oak
+2      13.7    559   new iron
+3       9.4    600   worn canvas
+4       8.0    969   covered canvas
+5      17.3    364   open brass
+6      12.1    578   open brass
+7      12.9    332   shallow canvas
+8      12.6     52   repaired oak
+
+A worn rubber marker 26 meters from a rail wagon shows where the pilot
+on call waits after each shift. The duty clerk measures the timber stack
+when the wind is above force six, so that a late arrival does not block
+the crane.
+
+Steps for bollard work
+
+    1. Count the inner basin.
+        Wait 7 minutes.
+    2. Move a survey launch.
+        Wait 6 minutes.
+    3. Check the lower lock gate.
+        Wait 33 minutes.
+    4. Book the lower lock gate.
+        Wait 10 minutes.
+    5. Inspect the cold store.
+        Wait 42 minutes.
+    6. Count the lower lock gate.
+        Wait 8 minutes.
+    7. Clear the timber stack.
+        Wait 28 minutes.
+    8. Weigh an empty trailer.
+        Wait 16 minutes.
+
+Example function bollard_count
+
+    Documented behavior: returns 53  for a small vessel and 109  for
+    a large one. It changes nothing.
+
+    function bollard_count(vessel)
+        if vessel.length < 37  then
+            return 53
+        end if
+        return 109
+    end function
+
+Section 4
+
+The bollard log has 11 columns; column 3 is filled in by the stores
+officer after each shift. A new iron marker 74 meters from the fuel
+barge shows where the gate keeper waits on the first working day of the
+month. The bollard log has 5 columns; column 3 is filled in by the weigh
+house before the gate opens.
+
+Readings for bollard, bay 17
+
+day   depth   load   note
+1      13.8    562   shallow steel
+2      16.3    424   short canvas
+3       5.6    368   covered rubber
+4       8.5    723   long brass
+5      13.0    753   covered oak
+6       4.5    341   wide steel
+7      13.1    904   deep nylon
+8       5.6    412   short nylon
+9       6.9    172   short concrete
+10     10.3     77   short rubber
+
+In 1982 the bollard rules were written for 39 vessels a day, and the
+survey team still weighs the spare hawser by hand. A short canvas marker
+32 meters from the timber stack shows where the weigh house waits twice
+a week. If the spare hawser is more than 83 minutes late, the tally
+keeper records the inner basin first, so that the next crew can start
+without a call.
+
+Steps for bollard work
+
+    1. Inspect a loaded barge.
+        Wait 30 minutes.
+    2. Record the visitor berth.
+        Wait 11 minutes.
+    3. Inspect the cold store.
+        Wait 35 minutes.
+    4. Book a survey launch.
+        Wait 17 minutes.
+    5. Photograph the timber stack.
+        Wait 28 minutes.
+    6. Weigh a damaged pallet.
+        Wait 22 minutes.
+    7. Check a damaged pallet.
+        Wait 46 minutes.
+
+Example function bollard_margin
+
+    Documented behavior: returns 14  for a small vessel and 171  for
+    a large one. It changes nothing.
+
+    function bollard_margin(vessel)
+        if vessel.length < 74  then
+            return 14
+        end if
+        return 171
+    end function
+
+Section 5
+
+If a rail wagon is more than 15 minutes late, the tug master moves the
+grain hopper first, because the paper copy is kept for a year. The yard
+foreman photographs the timber stack on the first working day of the
+month, because the ledger is closed at noon. A worn nylon marker 62
+meters from a survey launch shows where the pilot on call waits at slack
+water. If a survey launch is more than 94 minutes late, the duty clerk
+moves the lower lock gate first, because the ledger is closed at noon.
+
+Readings for bollard, bay 54
+
+day   depth   load   note
+1      15.9    791   narrow iron
+2      10.2    101   shallow steel
+3       2.6    359   covered canvas
+4      16.7    353   shallow nylon
+5       9.8    312   long brass
+6      10.5    721   repaired steel
+7       9.6     13   shallow canvas
+8       6.3    360   open canvas
+9       7.6    374   open brass
+10     12.7    382   painted oak
+
+If a loaded barge is more than 57 minutes late, the pilot on call
+inspects a late coaster first, since the inner basin silts up quickly.
+In 1975 the bollard rules were written for 33 vessels a day, and the
+stores officer still checks a survey launch by hand. The bollard log has
+3 columns; column 3 is filled in by the gate keeper on the first working
+day of the month. The duty clerk tags an empty trailer before the gate
+opens, since the old gauge reads slightly high.
+
+Steps for bollard work
+
+    1. Weigh a survey launch.
+        Wait 49 minutes.
+    2. Record the inner basin.
+        Wait 20 minutes.
+    3. Report the north quay.
+        Wait 16 minutes.
+    4. Measure a loaded barge.
+        Wait 6 minutes.
+    5. Tag the visitor berth.
+        Wait 27 minutes.
+    6. Measure a survey launch.
+        Wait 10 minutes.
+    7. Weigh a loaded barge.
+        Wait 46 minutes.
+
+Example function bollard_limit
+
+    Documented behavior: returns 54  for a small vessel and 163  for
+    a large one. It changes nothing.
+
+    function bollard_limit(vessel)
+        if vessel.length < 71  then
+            return 54
+        end if
+        return 163
+    end function
+
+Section 6
+
+The crane driver measures a late coaster before the gate opens, so that
+a late arrival does not block the crane. The tally keeper records an
+empty trailer when the wind is above force six, because the paper copy
+is kept for a year. A narrow steel marker 12 meters from a rail wagon
+shows where the yard foreman waits before the morning tide. The bollard
+log has 5 columns; column 2 is filled in by the yard foreman during neap
+tides.
+
+Readings for bollard, bay 48
+
+day   depth   load   note
+1      16.9    483   covered rubber
+2      17.2    295   painted brass
+3       6.9    671   repaired oak
+4      14.1    191   worn concrete
+5       8.3     68   repaired canvas
+6       2.3    436   wide rubber
+7       6.6    654   repaired rubber
+8       6.8    617   wide oak
+
+The bollard log has 11 columns; column 2 is filled in by the yard
+foreman after heavy rain. The yard foreman moves the cold store before
+the morning tide, since the inner basin silts up quickly. The crane
+driver photographs a survey launch on the first working day of the
+month, because the paper copy is kept for a year.
+
+Steps for bollard work
+
+    1. Tag an empty trailer.
+        Wait 7 minutes.
+    2. Move the fuel barge.
+        Wait 41 minutes.
+    3. Measure the cold store.
+        Wait 7 minutes.
+    4. Tag the grain hopper.
+        Wait 5 minutes.
+    5. Check a survey launch.
+        Wait 25 minutes.
+    6. Weigh the fuel barge.
+        Wait 15 minutes.
+    7. Record a loaded barge.
+        Wait 11 minutes.
+
+Example function bollard_delay
+
+    Documented behavior: returns 60  for a small vessel and 266  for
+    a large one. It changes nothing.
+
+    function bollard_delay(vessel)
+        if vessel.length < 45  then
+            return 60
+        end if
+        return 266
+    end function
+
+Section 7
+
+The bollard log has 8 columns; column 1 is filled in by the tug master
+before the morning tide. The weigh house records the inner basin at
+slack water, because the ledger is closed at noon. In 2013 the bollard
+rules were written for 34 vessels a day, and the weigh house still
+counts a rail wagon by hand.
+
+Readings for bollard, bay 21
+
+day   depth   load   note
+1       2.2     59   painted iron
+2       7.4     86   open oak
+3      17.3    804   repaired brass
+4      11.3    840   new concrete
+5      12.2     26   covered concrete
+6       6.1    881   long canvas
+7      14.6    553   new oak
+8      11.1    111   shallow iron
+9      14.3    423   narrow iron
+10      4.0    556   long concrete
+11      3.7    323   long nylon
+
+The tug master checks the inner basin during neap tides, so that the
+monthly figures agree. The bollard log has 6 columns; column 1 is filled
+in by the weigh house at slack water.
+
+Steps for bollard work
+
+    1. Report a survey launch.
+        Wait 35 minutes.
+    2. Report the north quay.
+        Wait 26 minutes.
+    3. Report a late coaster.
+        Wait 28 minutes.
+    4. Weigh a late coaster.
+        Wait 39 minutes.
+    5. Weigh the inner basin.
+        Wait 47 minutes.
+    6. Record a survey launch.
+        Wait 47 minutes.
+
+Example function bollard_share
+
+    Documented behavior: returns 9  for a small vessel and 98  for
+    a large one. It changes nothing.
+
+    function bollard_share(vessel)
+        if vessel.length < 62  then
+            return 9
+        end if
+        return 98
+    end function
+
+Section 8
+
+If a rail wagon is more than 11 minutes late, the survey team inspects a
+survey launch first, since the inner basin silts up quickly. The crane
+driver weighs a late coaster during neap tides, because the ledger is
+closed at noon. A worn concrete marker 75 meters from the timber stack
+shows where the gate keeper waits before the morning tide.
+
+Readings for bollard, bay 2
+
+day   depth   load   note
+1       6.6     32   repaired iron
+2      12.8    459   covered steel
+3       5.3    458   shallow concrete
+4      16.2    689   long brass
+5      12.0    378   worn brass
+6      10.9    133   short nylon
+7       6.8    126   shallow brass
+8      15.2    517   narrow rubber
+9      13.0    596   painted iron
+10      9.0    513   long brass
+11      5.6    960   long iron
+12      3.6    606   long iron
+
+A long brass marker 83 meters from the timber stack shows where the
+pilot on call waits after each shift. If a rail wagon is more than 30
+minutes late, the survey team tags a late coaster first, since the inner
+basin silts up quickly.
+
+Steps for bollard work
+
+    1. Weigh the lower lock gate.
+        Wait 5 minutes.
+    2. Count an empty trailer.
+        Wait 8 minutes.
+    3. Photograph the lower lock gate.
+        Wait 40 minutes.
+    4. Check the visitor berth.
+        Wait 21 minutes.
+    5. Count an empty trailer.
+        Wait 45 minutes.
+    6. Photograph the inner basin.
+        Wait 41 minutes.
+
+Example function bollard_count
+
+    Documented behavior: returns 24  for a small vessel and 188  for
+    a large one. It changes nothing.
+
+    function bollard_count(vessel)
+        if vessel.length < 36  then
+            return 24
+        end if
+        return 188
+    end function

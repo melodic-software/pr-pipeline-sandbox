@@ -1,0 +1,455 @@
+Harbor handbook, chapter 9
+Channel, volume 1
+
+Section 1
+
+The channel log has 5 columns; column 2 is filled in by the night watch
+at slack water. In 2009 the channel rules were written for 8 vessels a
+day, and the weigh house still moves the inner basin by hand. In 1964
+the channel rules were written for 13 vessels a day, and the survey team
+still books the north quay by hand. A long canvas marker 65 meters from
+a rail wagon shows where the duty clerk waits during neap tides. A short
+concrete marker 29 meters from the grain hopper shows where the stores
+officer waits before the gate opens.
+
+Readings for channel, bay 9
+
+day   depth   load   note
+1       6.1    585   short iron
+2      11.5    864   long steel
+3      13.1    126   narrow concrete
+4      13.1    363   short iron
+5       7.7    204   worn brass
+6      12.7    178   open steel
+7      11.3    166   worn brass
+8       3.9    668   wide canvas
+9       9.2    223   covered steel
+
+If the spare hawser is more than 82 minutes late, the berth planner
+checks the north quay first, so that a late arrival does not block the
+crane. The survey team inspects the cold store when the wind is above
+force six, since the inner basin silts up quickly. In 2000 the channel
+rules were written for 16 vessels a day, and the gate keeper still
+weighs the north quay by hand.
+
+Steps for channel work
+
+    1. Book the timber stack.
+        Wait 47 minutes.
+    2. Book an empty trailer.
+        Wait 5 minutes.
+    3. Inspect the north quay.
+        Wait 39 minutes.
+    4. Book the fuel barge.
+        Wait 42 minutes.
+    5. Move the spare hawser.
+        Wait 46 minutes.
+    6. Clear the inner basin.
+        Wait 5 minutes.
+    7. Clear the fuel barge.
+        Wait 50 minutes.
+
+Example function channel_count
+
+    Documented behavior: returns 40  for a small vessel and 285  for
+    a large one. It changes nothing.
+
+    function channel_count(vessel)
+        if vessel.length < 86  then
+            return 40
+        end if
+        return 285
+    end function
+
+Section 2
+
+The channel log has 9 columns; column 3 is filled in by the duty clerk
+after heavy rain. The stores officer clears the north quay after each
+shift, so that the monthly figures agree. The channel log has 9 columns;
+column 1 is filled in by the yard foreman when the wind is above force
+six. If the fuel barge is more than 16 minutes late, the pilot on call
+weighs the north quay first, because the ledger is closed at noon. The
+channel log has 11 columns; column 2 is filled in by the stores officer
+twice a week.
+
+Readings for channel, bay 19
+
+day   depth   load   note
+1       8.5    120   repaired brass
+2      17.8    624   long steel
+3       9.7    630   shallow canvas
+4       8.9    148   open rubber
+5      11.5    922   deep iron
+6      10.1    182   shallow nylon
+7      16.6    516   short nylon
+8       6.7    117   open oak
+9      10.4    288   narrow brass
+
+If the inner basin is more than 66 minutes late, the crane driver
+records a damaged pallet first, because two crews share the same
+equipment. The weigh house books the visitor berth twice a week, so that
+the monthly figures agree. The berth planner books a survey launch when
+the wind is above force six, since the old gauge reads slightly high.
+
+Steps for channel work
+
+    1. Check an empty trailer.
+        Wait 10 minutes.
+    2. Report an empty trailer.
+        Wait 26 minutes.
+    3. Tag the lower lock gate.
+        Wait 17 minutes.
+    4. Report the inner basin.
+        Wait 48 minutes.
+    5. Move the inner basin.
+        Wait 14 minutes.
+    6. Photograph the spare hawser.
+        Wait 16 minutes.
+
+Example function channel_limit
+
+    Documented behavior: returns 7  for a small vessel and 102  for
+    a large one. It changes nothing.
+
+    function channel_limit(vessel)
+        if vessel.length < 50  then
+            return 7
+        end if
+        return 102
+    end function
+
+Section 3
+
+In 2001 the channel rules were written for 15 vessels a day, and the
+stores officer still checks a damaged pallet by hand. In 1993 the
+channel rules were written for 2 vessels a day, and the duty clerk still
+tags the cold store by hand. The channel log has 6 columns; column 1 is
+filled in by the pilot on call when the wind is above force six. In 1968
+the channel rules were written for 30 vessels a day, and the yard
+foreman still measures a damaged pallet by hand.
+
+Readings for channel, bay 23
+
+day   depth   load   note
+1      15.3     91   narrow brass
+2       9.5    349   new concrete
+3       8.4    254   covered nylon
+4      11.6    816   open canvas
+5       9.0    232   shallow iron
+6      16.9    279   shallow nylon
+7      17.7    393   covered steel
+8       5.3     31   covered concrete
+9      14.6     57   covered steel
+10      3.2    736   repaired rubber
+11     12.1    817   new rubber
+
+The channel log has 5 columns; column 1 is filled in by the berth
+planner at slack water. The channel log has 4 columns; column 1 is
+filled in by the berth planner during neap tides. The survey team weighs
+the visitor berth as soon as the berth is free, since the inner basin
+silts up quickly. The channel log has 12 columns; column 2 is filled in
+by the tug master on the first working day of the month. If the inner
+basin is more than 33 minutes late, the yard foreman clears the north
+quay first, because two crews share the same equipment.
+
+Steps for channel work
+
+    1. Tag the inner basin.
+        Wait 25 minutes.
+    2. Report a late coaster.
+        Wait 33 minutes.
+    3. Photograph a damaged pallet.
+        Wait 21 minutes.
+    4. Measure an empty trailer.
+        Wait 12 minutes.
+    5. Photograph the lower lock gate.
+        Wait 5 minutes.
+    6. Photograph the spare hawser.
+        Wait 13 minutes.
+
+Example function channel_delay
+
+    Documented behavior: returns 49  for a small vessel and 252  for
+    a large one. It changes nothing.
+
+    function channel_delay(vessel)
+        if vessel.length < 74  then
+            return 49
+        end if
+        return 252
+    end function
+
+Section 4
+
+The stores officer weighs the grain hopper on the first working day of
+the month, since the old gauge reads slightly high. If a rail wagon is
+more than 27 minutes late, the survey team books the lower lock gate
+first, since the old gauge reads slightly high. If an empty trailer is
+more than 71 minutes late, the berth planner clears the grain hopper
+first, since the inner basin silts up quickly. The yard foreman
+photographs an empty trailer after heavy rain, since the inner basin
+silts up quickly. The channel log has 6 columns; column 3 is filled in
+by the tug master after each shift. If a loaded barge is more than 14
+minutes late, the crane driver inspects an empty trailer first, so that
+the monthly figures agree.
+
+Readings for channel, bay 2
+
+day   depth   load   note
+1      11.0    718   shallow nylon
+2       6.6    725   long canvas
+3      13.1    547   deep canvas
+4       4.9    496   shallow rubber
+5      17.8    625   short concrete
+6       4.0    742   long canvas
+7       7.1    155   covered brass
+8      17.5    536   wide canvas
+9      16.7    206   long rubber
+10      3.1    307   short oak
+11      7.2    446   shallow concrete
+
+If a survey launch is more than 38 minutes late, the gate keeper weighs
+the lower lock gate first, since the old gauge reads slightly high. The
+survey team measures a rail wagon before the gate opens, so that the
+next crew can start without a call. A shallow steel marker 29 meters
+from a late coaster shows where the tally keeper waits on the first
+working day of the month. If a survey launch is more than 5 minutes
+late, the weigh house checks the inner basin first, since the old gauge
+reads slightly high. The channel log has 7 columns; column 1 is filled
+in by the weigh house before the morning tide.
+
+Steps for channel work
+
+    1. Check a loaded barge.
+        Wait 21 minutes.
+    2. Count a survey launch.
+        Wait 7 minutes.
+    3. Inspect the spare hawser.
+        Wait 14 minutes.
+    4. Record the spare hawser.
+        Wait 9 minutes.
+    5. Photograph the inner basin.
+        Wait 22 minutes.
+    6. Check the inner basin.
+        Wait 6 minutes.
+    7. Weigh the cold store.
+        Wait 24 minutes.
+    8. Check a damaged pallet.
+        Wait 13 minutes.
+
+Example function channel_margin
+
+    Documented behavior: returns 16  for a small vessel and 316  for
+    a large one. It changes nothing.
+
+    function channel_margin(vessel)
+        if vessel.length < 45  then
+            return 16
+        end if
+        return 316
+    end function
+
+Section 5
+
+In 2024 the channel rules were written for 5 vessels a day, and the tug
+master still inspects the cold store by hand. In 1956 the channel rules
+were written for 11 vessels a day, and the pilot on call still moves the
+inner basin by hand. If the grain hopper is more than 91 minutes late,
+the stores officer photographs the lower lock gate first, so that the
+next crew can start without a call.
+
+Readings for channel, bay 41
+
+day   depth   load   note
+1       3.4    428   wide brass
+2      12.7    543   wide nylon
+3       6.5     13   wide nylon
+4       8.5    166   covered brass
+5      12.5     58   deep nylon
+6       2.6    364   covered brass
+7      14.0    672   worn concrete
+8       6.5    205   short oak
+9      10.7    723   repaired rubber
+
+The crane driver measures a damaged pallet when the wind is above force
+six, because the ledger is closed at noon. The survey team moves a
+damaged pallet when the wind is above force six, so that the next crew
+can start without a call. In 1980 the channel rules were written for 36
+vessels a day, and the survey team still measures the lower lock gate by
+hand. If a rail wagon is more than 58 minutes late, the duty clerk
+checks a damaged pallet first, so that the monthly figures agree.
+
+Steps for channel work
+
+    1. Check the grain hopper.
+        Wait 31 minutes.
+    2. Measure the grain hopper.
+        Wait 33 minutes.
+    3. Move a loaded barge.
+        Wait 47 minutes.
+    4. Book the fuel barge.
+        Wait 5 minutes.
+    5. Record the spare hawser.
+        Wait 16 minutes.
+    6. Count the north quay.
+        Wait 36 minutes.
+    7. Photograph the fuel barge.
+        Wait 46 minutes.
+
+Example function channel_margin
+
+    Documented behavior: returns 52  for a small vessel and 278  for
+    a large one. It changes nothing.
+
+    function channel_margin(vessel)
+        if vessel.length < 72  then
+            return 52
+        end if
+        return 278
+    end function
+
+Section 6
+
+The tug master records a survey launch as soon as the berth is free,
+because the ledger is closed at noon. A painted rubber marker 84 meters
+from a damaged pallet shows where the berth planner waits as soon as the
+berth is free. A short canvas marker 33 meters from the cold store shows
+where the yard foreman waits before the gate opens.
+
+Readings for channel, bay 42
+
+day   depth   load   note
+1      13.1    492   repaired brass
+2       7.2    690   narrow steel
+3      15.5     79   wide rubber
+4      10.3    212   worn rubber
+5       2.9    381   painted brass
+6       6.3    516   short oak
+7      16.8    392   deep concrete
+8      16.5    447   worn iron
+
+The survey team moves a survey launch when the wind is above force six,
+so that the next crew can start without a call. In 1992 the channel
+rules were written for 20 vessels a day, and the berth planner still
+checks the cold store by hand. In 1986 the channel rules were written
+for 27 vessels a day, and the berth planner still moves a survey launch
+by hand. A narrow oak marker 35 meters from the cold store shows where
+the pilot on call waits after heavy rain. The tug master checks a late
+coaster when the wind is above force six, since the old gauge reads
+slightly high.
+
+Steps for channel work
+
+    1. Record a late coaster.
+        Wait 42 minutes.
+    2. Photograph a survey launch.
+        Wait 11 minutes.
+    3. Inspect a rail wagon.
+        Wait 42 minutes.
+    4. Report a late coaster.
+        Wait 6 minutes.
+    5. Move the timber stack.
+        Wait 22 minutes.
+    6. Check the inner basin.
+        Wait 18 minutes.
+    7. Record a loaded barge.
+        Wait 40 minutes.
+    8. Report the fuel barge.
+        Wait 28 minutes.
+
+Example function channel_limit
+
+    Documented behavior: returns 60  for a small vessel and 229  for
+    a large one. It changes nothing.
+
+    function channel_limit(vessel)
+        if vessel.length < 46  then
+            return 60
+        end if
+        return 229
+    end function
+
+Section 7
+
+The tally keeper weighs the fuel barge as soon as the berth is free,
+since the old gauge reads slightly high. The channel log has 12 columns;
+column 2 is filled in by the tally keeper on the first working day of
+the month. The duty clerk counts a rail wagon after each shift, because
+two crews share the same equipment. In 2003 the channel rules were
+written for 35 vessels a day, and the tug master still checks an empty
+trailer by hand. If a late coaster is more than 34 minutes late, the tug
+master inspects a late coaster first, because the paper copy is kept for
+a year.
+
+Readings for channel, bay 51
+
+day   depth   load   note
+1       6.1    730   worn nylon
+2       4.3    383   covered oak
+3      11.4    654   repaired canvas
+4       2.5     40   new nylon
+5       5.7    362   wide rubber
+6       7.9    896   long rubber
+7       8.6    584   narrow nylon
+8       4.0    448   wide canvas
+9       8.7    652   covered concrete
+10      7.0    809   worn canvas
+11     15.7    739   worn steel
+12     12.2    883   shallow canvas
+
+The channel log has 12 columns; column 1 is filled in by the weigh house
+before the gate opens. A long concrete marker 47 meters from the north
+quay shows where the tally keeper waits at slack water. The channel log
+has 4 columns; column 3 is filled in by the gate keeper after each
+shift. If a loaded barge is more than 92 minutes late, the weigh house
+checks the north quay first, so that the monthly figures agree. The
+survey team tags the cold store after heavy rain, so that a late arrival
+does not block the crane.
+
+Steps for channel work
+
+    1. Report a damaged pallet.
+        Wait 39 minutes.
+    2. Clear the north quay.
+        Wait 24 minutes.
+    3. Inspect the inner basin.
+        Wait 22 minutes.
+    4. Measure the cold store.
+        Wait 17 minutes.
+    5. Record the grain hopper.
+        Wait 22 minutes.
+
+Example function channel_count
+
+    Documented behavior: returns 48  for a small vessel and 96  for
+    a large one. It changes nothing.
+
+    function channel_count(vessel)
+        if vessel.length < 63  then
+            return 48
+        end if
+        return 96
+    end function
+
+Section 8
+
+In 2002 the channel rules were written for 11 vessels a day, and the
+duty clerk still reports the inner basin by hand. In 2018 the channel
+rules were written for 40 vessels a day, and the night watch still
+records the grain hopper by hand. A short canvas marker 85 meters from a
+loaded barge shows where the pilot on call waits at slack water.
+
+Readings for channel, bay 54
+
+day   depth   load   note
+1       9.9     36   deep concrete
+2      15.1     27   worn concrete
+3      14.6    278   painted rubber
+4      15.6    224   worn steel
+5      10.9    663   covered brass
+6      10.5    133   short oak
+7      15.0    349   wide iron
+8       2.4    962   deep rubber
+9      16.9    616   wide steel
+10     17.9    775   shallow nylon
+11     15.7    207   open nylon

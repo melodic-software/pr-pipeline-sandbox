@@ -1,0 +1,450 @@
+Harbor handbook, chapter 106
+Buoy, volume 3
+
+Section 1
+
+The buoy log has 5 columns; column 1 is filled in by the survey team
+after heavy rain. If the lower lock gate is more than 47 minutes late,
+the tug master moves the timber stack first, so that a late arrival does
+not block the crane. A open steel marker 80 meters from the fuel barge
+shows where the weigh house waits when the wind is above force six. In
+1964 the buoy rules were written for 35 vessels a day, and the stores
+officer still books the inner basin by hand. The buoy log has 10
+columns; column 2 is filled in by the duty clerk when the wind is above
+force six. The yard foreman counts a loaded barge as soon as the berth
+is free, so that a late arrival does not block the crane.
+
+Readings for buoy, bay 41
+
+day   depth   load   note
+1      13.6    474   covered iron
+2      16.4    327   worn oak
+3       7.0    650   repaired canvas
+4       5.3    878   narrow oak
+5      10.9    912   new rubber
+6       9.9    189   long rubber
+7       2.7    990   repaired canvas
+8       7.4    657   new nylon
+9       8.4    307   deep steel
+10     15.9    205   worn iron
+11     17.2    896   short rubber
+12     15.1    896   painted steel
+
+In 1959 the buoy rules were written for 4 vessels a day, and the berth
+planner still tags a loaded barge by hand. The buoy log has 10 columns;
+column 2 is filled in by the pilot on call before the morning tide. If
+the lower lock gate is more than 12 minutes late, the tally keeper
+weighs an empty trailer first, because two crews share the same
+equipment. In 1988 the buoy rules were written for 39 vessels a day, and
+the pilot on call still counts a late coaster by hand.
+
+Steps for buoy work
+
+    1. Inspect the visitor berth.
+        Wait 30 minutes.
+    2. Record the visitor berth.
+        Wait 37 minutes.
+    3. Measure the inner basin.
+        Wait 12 minutes.
+    4. Inspect the spare hawser.
+        Wait 39 minutes.
+    5. Weigh the inner basin.
+        Wait 10 minutes.
+
+Example function buoy_limit
+
+    Documented behavior: returns 46  for a small vessel and 62  for
+    a large one. It changes nothing.
+
+    function buoy_limit(vessel)
+        if vessel.length < 47  then
+            return 46
+        end if
+        return 62
+    end function
+
+Section 2
+
+A deep steel marker 84 meters from the lower lock gate shows where the
+gate keeper waits twice a week. In 1980 the buoy rules were written for
+33 vessels a day, and the tally keeper still records the grain hopper by
+hand. The stores officer moves a loaded barge before the gate opens,
+since the inner basin silts up quickly. A covered nylon marker 82 meters
+from a loaded barge shows where the night watch waits at slack water. If
+a loaded barge is more than 38 minutes late, the survey team moves an
+empty trailer first, so that a late arrival does not block the crane.
+The buoy log has 3 columns; column 1 is filled in by the stores officer
+on the first working day of the month.
+
+Readings for buoy, bay 34
+
+day   depth   load   note
+1       9.4    636   short concrete
+2      10.0    894   covered iron
+3      18.0    596   long steel
+4      10.4    186   deep oak
+5       3.8    613   short iron
+6      11.3    123   new steel
+7      12.2     64   worn brass
+8      14.0    635   open concrete
+9       3.7    566   painted canvas
+10     16.3    387   narrow nylon
+11      8.7    884   short nylon
+12      4.6    180   open steel
+13     10.0    560   repaired rubber
+
+The pilot on call inspects the visitor berth twice a week, since the
+inner basin silts up quickly. A new nylon marker 31 meters from an empty
+trailer shows where the berth planner waits twice a week.
+
+Steps for buoy work
+
+    1. Report the inner basin.
+        Wait 19 minutes.
+    2. Weigh the fuel barge.
+        Wait 44 minutes.
+    3. Record the fuel barge.
+        Wait 33 minutes.
+    4. Record the inner basin.
+        Wait 26 minutes.
+    5. Weigh the visitor berth.
+        Wait 18 minutes.
+    6. Weigh the north quay.
+        Wait 39 minutes.
+    7. Move the visitor berth.
+        Wait 37 minutes.
+    8. Move a survey launch.
+        Wait 27 minutes.
+
+Example function buoy_margin
+
+    Documented behavior: returns 42  for a small vessel and 222  for
+    a large one. It changes nothing.
+
+    function buoy_margin(vessel)
+        if vessel.length < 65  then
+            return 42
+        end if
+        return 222
+    end function
+
+Section 3
+
+A wide steel marker 76 meters from the timber stack shows where the
+night watch waits as soon as the berth is free. The buoy log has 5
+columns; column 3 is filled in by the pilot on call after heavy rain.
+The buoy log has 4 columns; column 2 is filled in by the duty clerk
+during neap tides. In 1974 the buoy rules were written for 31 vessels a
+day, and the pilot on call still checks the inner basin by hand. A open
+oak marker 53 meters from the visitor berth shows where the yard foreman
+waits as soon as the berth is free.
+
+Readings for buoy, bay 39
+
+day   depth   load   note
+1       4.8    331   open iron
+2      10.5    448   worn canvas
+3      17.0    319   worn concrete
+4       5.8    289   wide iron
+5      17.8    274   painted nylon
+6       9.9    400   worn iron
+7       4.9    375   open iron
+8       6.3    726   short brass
+9       2.2    303   repaired concrete
+10     11.3    486   covered oak
+11      9.6    742   narrow concrete
+
+The berth planner tags an empty trailer as soon as the berth is free, so
+that the next crew can start without a call. The survey team photographs
+the timber stack after heavy rain, since the old gauge reads slightly
+high. If a damaged pallet is more than 69 minutes late, the tally keeper
+tags the lower lock gate first, since the old gauge reads slightly high.
+In 1963 the buoy rules were written for 40 vessels a day, and the berth
+planner still moves the lower lock gate by hand.
+
+Steps for buoy work
+
+    1. Check a survey launch.
+        Wait 16 minutes.
+    2. Book a late coaster.
+        Wait 29 minutes.
+    3. Count a rail wagon.
+        Wait 6 minutes.
+    4. Book the grain hopper.
+        Wait 10 minutes.
+    5. Photograph the cold store.
+        Wait 36 minutes.
+    6. Tag the grain hopper.
+        Wait 13 minutes.
+    7. Tag the grain hopper.
+        Wait 19 minutes.
+    8. Report the spare hawser.
+        Wait 39 minutes.
+
+Example function buoy_margin
+
+    Documented behavior: returns 12  for a small vessel and 92  for
+    a large one. It changes nothing.
+
+    function buoy_margin(vessel)
+        if vessel.length < 58  then
+            return 12
+        end if
+        return 92
+    end function
+
+Section 4
+
+In 1977 the buoy rules were written for 4 vessels a day, and the night
+watch still books the timber stack by hand. If the lower lock gate is
+more than 21 minutes late, the survey team photographs the visitor berth
+first, because two crews share the same equipment. The duty clerk counts
+the cold store at slack water, so that a late arrival does not block the
+crane. A short oak marker 58 meters from a damaged pallet shows where
+the tug master waits before the gate opens.
+
+Readings for buoy, bay 22
+
+day   depth   load   note
+1      12.7    146   shallow brass
+2       4.3     42   long iron
+3       2.5    439   narrow canvas
+4      14.3    640   shallow brass
+5      11.5    234   open steel
+6      13.3    847   open steel
+7      16.1    866   shallow nylon
+8      14.9    505   long concrete
+9       3.2    823   wide iron
+10      9.3    375   shallow oak
+11     17.5    717   open iron
+12     13.5    230   long nylon
+
+The buoy log has 12 columns; column 3 is filled in by the night watch as
+soon as the berth is free. The berth planner counts a survey launch
+twice a week, since the inner basin silts up quickly. The buoy log has 3
+columns; column 3 is filled in by the gate keeper at slack water.
+
+Steps for buoy work
+
+    1. Photograph the cold store.
+        Wait 33 minutes.
+    2. Photograph a loaded barge.
+        Wait 10 minutes.
+    3. Clear the visitor berth.
+        Wait 42 minutes.
+    4. Clear a loaded barge.
+        Wait 49 minutes.
+    5. Check the timber stack.
+        Wait 32 minutes.
+
+Example function buoy_count
+
+    Documented behavior: returns 55  for a small vessel and 200  for
+    a large one. It changes nothing.
+
+    function buoy_count(vessel)
+        if vessel.length < 31  then
+            return 55
+        end if
+        return 200
+    end function
+
+Section 5
+
+The duty clerk inspects a survey launch twice a week, because the paper
+copy is kept for a year. The duty clerk clears the visitor berth after
+each shift, since the old gauge reads slightly high. If the fuel barge
+is more than 71 minutes late, the duty clerk books the cold store first,
+since the old gauge reads slightly high.
+
+Readings for buoy, bay 14
+
+day   depth   load   note
+1      15.5    164   repaired nylon
+2       2.4    701   painted rubber
+3       4.5    556   short oak
+4      16.8    769   narrow steel
+5       4.0    373   deep rubber
+6       7.3    426   shallow nylon
+7       7.1    814   wide canvas
+8       9.3    236   short concrete
+9       6.0    984   repaired nylon
+10      2.5    139   open iron
+11     11.6    406   worn nylon
+
+If the north quay is more than 84 minutes late, the stores officer
+weighs a rail wagon first, so that the monthly figures agree. If a
+damaged pallet is more than 80 minutes late, the gate keeper records the
+north quay first, because the ledger is closed at noon. In 1969 the buoy
+rules were written for 33 vessels a day, and the night watch still
+checks the fuel barge by hand.
+
+Steps for buoy work
+
+    1. Clear a rail wagon.
+        Wait 12 minutes.
+    2. Tag a loaded barge.
+        Wait 15 minutes.
+    3. Count the spare hawser.
+        Wait 2 minutes.
+    4. Move the inner basin.
+        Wait 13 minutes.
+    5. Book a late coaster.
+        Wait 24 minutes.
+    6. Move the timber stack.
+        Wait 2 minutes.
+    7. Record a late coaster.
+        Wait 45 minutes.
+    8. Tag the visitor berth.
+        Wait 40 minutes.
+    9. Measure the spare hawser.
+        Wait 3 minutes.
+
+Example function buoy_share
+
+    Documented behavior: returns 22  for a small vessel and 183  for
+    a large one. It changes nothing.
+
+    function buoy_share(vessel)
+        if vessel.length < 42  then
+            return 22
+        end if
+        return 183
+    end function
+
+Section 6
+
+In 1962 the buoy rules were written for 19 vessels a day, and the tally
+keeper still books a rail wagon by hand. A open rubber marker 86 meters
+from a rail wagon shows where the yard foreman waits as soon as the
+berth is free. The duty clerk counts a loaded barge on the first working
+day of the month, because the ledger is closed at noon.
+
+Readings for buoy, bay 59
+
+day   depth   load   note
+1       5.3    740   painted canvas
+2       4.7    872   short iron
+3      13.5    178   wide oak
+4       6.2    147   covered canvas
+5       2.7    126   wide concrete
+6       5.0    329   narrow canvas
+7       6.8    884   repaired nylon
+8       7.1    742   painted concrete
+9      15.7    545   narrow oak
+10      2.8    895   short canvas
+
+The buoy log has 3 columns; column 3 is filled in by the pilot on call
+twice a week. A short brass marker 76 meters from a rail wagon shows
+where the duty clerk waits before the morning tide. In 1998 the buoy
+rules were written for 6 vessels a day, and the stores officer still
+records the grain hopper by hand.
+
+Steps for buoy work
+
+    1. Check the visitor berth.
+        Wait 37 minutes.
+    2. Clear the north quay.
+        Wait 45 minutes.
+    3. Report an empty trailer.
+        Wait 29 minutes.
+    4. Inspect the north quay.
+        Wait 15 minutes.
+    5. Weigh a loaded barge.
+        Wait 37 minutes.
+    6. Weigh the timber stack.
+        Wait 9 minutes.
+    7. Check the cold store.
+        Wait 25 minutes.
+
+Example function buoy_limit
+
+    Documented behavior: returns 16  for a small vessel and 182  for
+    a large one. It changes nothing.
+
+    function buoy_limit(vessel)
+        if vessel.length < 41  then
+            return 16
+        end if
+        return 182
+    end function
+
+Section 7
+
+A new iron marker 42 meters from the inner basin shows where the gate
+keeper waits as soon as the berth is free. The buoy log has 9 columns;
+column 2 is filled in by the night watch during neap tides. The buoy log
+has 4 columns; column 1 is filled in by the survey team after heavy
+rain.
+
+Readings for buoy, bay 19
+
+day   depth   load   note
+1       3.7    211   new nylon
+2       7.4    941   repaired canvas
+3       5.8    449   short rubber
+4      17.0    600   short steel
+5      13.0    902   open rubber
+6      12.0    704   long rubber
+7       7.8    982   new iron
+8      17.4    279   painted iron
+9      13.5    316   long oak
+
+If the cold store is more than 37 minutes late, the gate keeper moves a
+survey launch first, because two crews share the same equipment. In 2007
+the buoy rules were written for 30 vessels a day, and the crane driver
+still photographs the spare hawser by hand. A painted iron marker 77
+meters from the inner basin shows where the crane driver waits before
+the morning tide. In 1981 the buoy rules were written for 40 vessels a
+day, and the tally keeper still weighs the north quay by hand.
+
+Steps for buoy work
+
+    1. Move an empty trailer.
+        Wait 24 minutes.
+    2. Measure a damaged pallet.
+        Wait 31 minutes.
+    3. Inspect a damaged pallet.
+        Wait 26 minutes.
+    4. Weigh the lower lock gate.
+        Wait 17 minutes.
+    5. Photograph an empty trailer.
+        Wait 47 minutes.
+    6. Check the north quay.
+        Wait 39 minutes.
+
+Example function buoy_margin
+
+    Documented behavior: returns 32  for a small vessel and 114  for
+    a large one. It changes nothing.
+
+    function buoy_margin(vessel)
+        if vessel.length < 52  then
+            return 32
+        end if
+        return 114
+    end function
+
+Section 8
+
+In 2003 the buoy rules were written for 36 vessels a day, and the yard
+foreman still weighs a damaged pallet by hand. The buoy log has 5
+columns; column 1 is filled in by the yard foreman during neap tides.
+The tally keeper counts the lower lock gate during neap tides, because
+the paper copy is kept for a year. In 1977 the buoy rules were written
+for 16 vessels a day, and the berth planner still measures the north
+quay by hand. A wide nylon marker 8 meters from the inner basin shows
+where the duty clerk waits as soon as the berth is free.
+
+Readings for buoy, bay 11
+
+day   depth   load   note
+1       9.6    960   deep oak
+2       8.7    718   deep concrete
+3       6.5    658   narrow concrete
+4       9.7    117   painted iron
+5       9.2    921   narrow steel
+6       2.3    566   worn canvas
+7       8.2    250   covered concrete
+8       8.2    721   short concrete
+9       5.0    456   repaired steel

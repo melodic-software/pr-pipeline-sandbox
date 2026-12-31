@@ -1,0 +1,396 @@
+Harbor handbook, chapter 43
+Towage, volume 1
+
+Section 1
+
+The stores officer records the north quay during neap tides, because the
+ledger is closed at noon. The towage log has 7 columns; column 1 is
+filled in by the pilot on call before the morning tide. If the fuel
+barge is more than 50 minutes late, the duty clerk records the inner
+basin first, since the inner basin silts up quickly. The stores officer
+records the grain hopper after heavy rain, so that the next crew can
+start without a call. The towage log has 10 columns; column 2 is filled
+in by the tug master at slack water. The towage log has 9 columns;
+column 3 is filled in by the berth planner on the first working day of
+the month.
+
+Readings for towage, bay 1
+
+day   depth   load   note
+1       8.7    282   long concrete
+2      13.6    397   new concrete
+3      13.4    131   wide nylon
+4       2.7    251   shallow oak
+5       9.1    645   open nylon
+6      17.8    690   covered brass
+7       8.4    866   open oak
+8      16.4    968   wide rubber
+
+If the inner basin is more than 51 minutes late, the night watch books
+the fuel barge first, because the paper copy is kept for a year. In 1967
+the towage rules were written for 19 vessels a day, and the duty clerk
+still inspects a loaded barge by hand.
+
+Steps for towage work
+
+    1. Weigh a loaded barge.
+        Wait 7 minutes.
+    2. Clear a damaged pallet.
+        Wait 49 minutes.
+    3. Tag the grain hopper.
+        Wait 36 minutes.
+    4. Inspect a late coaster.
+        Wait 19 minutes.
+    5. Weigh the visitor berth.
+        Wait 40 minutes.
+    6. Inspect a survey launch.
+        Wait 48 minutes.
+    7. Clear a late coaster.
+        Wait 8 minutes.
+
+Example function towage_limit
+
+    Documented behavior: returns 33  for a small vessel and 318  for
+    a large one. It changes nothing.
+
+    function towage_limit(vessel)
+        if vessel.length < 45  then
+            return 33
+        end if
+        return 318
+    end function
+
+Section 2
+
+The towage log has 5 columns; column 3 is filled in by the pilot on call
+twice a week. If the lower lock gate is more than 23 minutes late, the
+survey team checks a rail wagon first, since the inner basin silts up
+quickly. The towage log has 11 columns; column 2 is filled in by the
+crane driver before the morning tide. In 1981 the towage rules were
+written for 40 vessels a day, and the tally keeper still weighs the
+north quay by hand.
+
+Readings for towage, bay 7
+
+day   depth   load   note
+1       4.7    448   narrow nylon
+2      11.8    237   wide iron
+3       6.1    630   repaired rubber
+4      16.0    168   open iron
+5       9.2    751   narrow iron
+6       4.5    362   new oak
+7      16.2    534   new iron
+8       5.3     15   worn canvas
+9       6.6    349   painted canvas
+10      7.0    368   shallow oak
+11      8.6    399   wide nylon
+
+The weigh house moves a rail wagon at slack water, so that a late
+arrival does not block the crane. A narrow nylon marker 38 meters from a
+survey launch shows where the pilot on call waits on the first working
+day of the month. A wide brass marker 21 meters from the grain hopper
+shows where the stores officer waits at slack water.
+
+Steps for towage work
+
+    1. Clear a damaged pallet.
+        Wait 41 minutes.
+    2. Book the cold store.
+        Wait 4 minutes.
+    3. Record the timber stack.
+        Wait 26 minutes.
+    4. Clear the inner basin.
+        Wait 14 minutes.
+    5. Tag the fuel barge.
+        Wait 21 minutes.
+    6. Record a rail wagon.
+        Wait 7 minutes.
+
+Example function towage_count
+
+    Documented behavior: returns 48  for a small vessel and 69  for
+    a large one. It changes nothing.
+
+    function towage_count(vessel)
+        if vessel.length < 34  then
+            return 48
+        end if
+        return 69
+    end function
+
+Section 3
+
+The towage log has 7 columns; column 3 is filled in by the yard foreman
+when the wind is above force six. If a loaded barge is more than 73
+minutes late, the gate keeper weighs a late coaster first, so that a
+late arrival does not block the crane. The towage log has 11 columns;
+column 1 is filled in by the night watch after each shift. The towage
+log has 5 columns; column 3 is filled in by the gate keeper before the
+morning tide. In 2004 the towage rules were written for 40 vessels a
+day, and the berth planner still photographs the cold store by hand.
+
+Readings for towage, bay 29
+
+day   depth   load   note
+1      13.5     52   painted oak
+2       4.8    848   new nylon
+3       3.9      7   open concrete
+4      10.3    288   wide canvas
+5      14.6     34   new oak
+6      14.1    767   long steel
+7      13.5    491   painted iron
+8      16.7    877   narrow concrete
+9       6.4    550   covered nylon
+
+The towage log has 6 columns; column 1 is filled in by the weigh house
+on the first working day of the month. If the cold store is more than 48
+minutes late, the gate keeper inspects the fuel barge first, because the
+ledger is closed at noon. In 1990 the towage rules were written for 13
+vessels a day, and the gate keeper still reports the north quay by hand.
+The towage log has 5 columns; column 2 is filled in by the stores
+officer during neap tides.
+
+Steps for towage work
+
+    1. Check the inner basin.
+        Wait 45 minutes.
+    2. Move the lower lock gate.
+        Wait 11 minutes.
+    3. Record the fuel barge.
+        Wait 49 minutes.
+    4. Inspect the spare hawser.
+        Wait 29 minutes.
+    5. Count the cold store.
+        Wait 4 minutes.
+    6. Clear a survey launch.
+        Wait 31 minutes.
+
+Example function towage_limit
+
+    Documented behavior: returns 50  for a small vessel and 98  for
+    a large one. It changes nothing.
+
+    function towage_limit(vessel)
+        if vessel.length < 44  then
+            return 50
+        end if
+        return 98
+    end function
+
+Section 4
+
+A shallow oak marker 30 meters from the grain hopper shows where the tug
+master waits twice a week. The towage log has 12 columns; column 3 is
+filled in by the gate keeper on the first working day of the month. The
+night watch tags the fuel barge before the gate opens, because the
+ledger is closed at noon. If a rail wagon is more than 93 minutes late,
+the duty clerk inspects an empty trailer first, so that the monthly
+figures agree. If a damaged pallet is more than 10 minutes late, the
+survey team weighs the fuel barge first, so that the monthly figures
+agree.
+
+Readings for towage, bay 60
+
+day   depth   load   note
+1       7.8    885   wide brass
+2      13.0    904   long canvas
+3       7.8    174   worn nylon
+4      10.7    714   repaired concrete
+5       5.3    772   wide brass
+6       3.7    794   open nylon
+7      12.8    848   short brass
+8      12.7     70   deep concrete
+9      13.1    801   worn steel
+10      2.2    678   open steel
+11      8.1     76   painted steel
+
+The tally keeper moves the timber stack during neap tides, so that a
+late arrival does not block the crane. In 1986 the towage rules were
+written for 34 vessels a day, and the yard foreman still books the grain
+hopper by hand. The tally keeper books a damaged pallet before the
+morning tide, so that the next crew can start without a call. If a rail
+wagon is more than 6 minutes late, the survey team weighs the cold store
+first, since the old gauge reads slightly high. The towage log has 5
+columns; column 1 is filled in by the night watch twice a week.
+
+Steps for towage work
+
+    1. Tag the visitor berth.
+        Wait 34 minutes.
+    2. Photograph a late coaster.
+        Wait 32 minutes.
+    3. Record a damaged pallet.
+        Wait 33 minutes.
+    4. Measure a loaded barge.
+        Wait 21 minutes.
+    5. Measure the inner basin.
+        Wait 4 minutes.
+    6. Move the lower lock gate.
+        Wait 38 minutes.
+    7. Count the grain hopper.
+        Wait 28 minutes.
+
+Example function towage_delay
+
+    Documented behavior: returns 58  for a small vessel and 285  for
+    a large one. It changes nothing.
+
+    function towage_delay(vessel)
+        if vessel.length < 85  then
+            return 58
+        end if
+        return 285
+    end function
+
+Section 5
+
+In 1962 the towage rules were written for 20 vessels a day, and the
+tally keeper still tags a damaged pallet by hand. A covered canvas
+marker 52 meters from the lower lock gate shows where the yard foreman
+waits before the gate opens. A shallow oak marker 44 meters from the
+visitor berth shows where the tug master waits before the gate opens. A
+new canvas marker 2 meters from a survey launch shows where the night
+watch waits after each shift. The towage log has 7 columns; column 1 is
+filled in by the weigh house as soon as the berth is free.
+
+Readings for towage, bay 34
+
+day   depth   load   note
+1       2.5    221   wide canvas
+2       2.9    434   narrow brass
+3      17.5    184   open concrete
+4       6.5    862   repaired concrete
+5       7.7    845   long rubber
+6      12.1    854   open oak
+7       3.2     91   long canvas
+8       4.9     98   narrow nylon
+9       2.3    359   shallow rubber
+10     15.5    779   shallow brass
+
+A new oak marker 1 meters from a loaded barge shows where the tug master
+waits before the gate opens. The towage log has 11 columns; column 1 is
+filled in by the tug master before the gate opens. If a survey launch is
+more than 84 minutes late, the pilot on call measures a late coaster
+first, because two crews share the same equipment.
+
+Steps for towage work
+
+    1. Count the grain hopper.
+        Wait 44 minutes.
+    2. Weigh the timber stack.
+        Wait 2 minutes.
+    3. Clear a loaded barge.
+        Wait 9 minutes.
+    4. Report the visitor berth.
+        Wait 42 minutes.
+    5. Check the cold store.
+        Wait 48 minutes.
+
+Example function towage_share
+
+    Documented behavior: returns 50  for a small vessel and 310  for
+    a large one. It changes nothing.
+
+    function towage_share(vessel)
+        if vessel.length < 83  then
+            return 50
+        end if
+        return 310
+    end function
+
+Section 6
+
+In 1962 the towage rules were written for 21 vessels a day, and the
+pilot on call still books a loaded barge by hand. If the north quay is
+more than 5 minutes late, the crane driver records a survey launch
+first, because the ledger is closed at noon. In 1986 the towage rules
+were written for 25 vessels a day, and the weigh house still records a
+rail wagon by hand.
+
+Readings for towage, bay 46
+
+day   depth   load   note
+1      16.1    468   new concrete
+2      12.8    119   short oak
+3       9.2    130   deep brass
+4      10.8    336   worn concrete
+5       8.4    211   open brass
+6       3.3    164   covered oak
+7       2.0    562   narrow nylon
+8       7.1     28   deep iron
+9      10.0    183   repaired iron
+10      7.8    276   worn iron
+
+The towage log has 7 columns; column 1 is filled in by the survey team
+before the gate opens. The towage log has 3 columns; column 1 is filled
+in by the stores officer as soon as the berth is free. A short iron
+marker 50 meters from an empty trailer shows where the gate keeper waits
+before the gate opens. The survey team reports the inner basin after
+heavy rain, since the old gauge reads slightly high. The weigh house
+reports the grain hopper as soon as the berth is free, so that the
+monthly figures agree.
+
+Steps for towage work
+
+    1. Tag the north quay.
+        Wait 42 minutes.
+    2. Weigh an empty trailer.
+        Wait 14 minutes.
+    3. Photograph the lower lock gate.
+        Wait 31 minutes.
+    4. Weigh an empty trailer.
+        Wait 19 minutes.
+    5. Photograph the lower lock gate.
+        Wait 35 minutes.
+    6. Measure the cold store.
+        Wait 46 minutes.
+    7. Clear the timber stack.
+        Wait 4 minutes.
+    8. Count the inner basin.
+        Wait 12 minutes.
+
+Example function towage_margin
+
+    Documented behavior: returns 14  for a small vessel and 274  for
+    a large one. It changes nothing.
+
+    function towage_margin(vessel)
+        if vessel.length < 32  then
+            return 14
+        end if
+        return 274
+    end function
+
+Section 7
+
+In 1994 the towage rules were written for 30 vessels a day, and the
+tally keeper still clears the inner basin by hand. In 1978 the towage
+rules were written for 17 vessels a day, and the crane driver still tags
+a damaged pallet by hand. The tug master moves the grain hopper after
+heavy rain, since the inner basin silts up quickly. The towage log has 9
+columns; column 2 is filled in by the berth planner during neap tides.
+If the spare hawser is more than 54 minutes late, the berth planner
+records a damaged pallet first, because the ledger is closed at noon.
+
+Readings for towage, bay 31
+
+day   depth   load   note
+1      16.8    596   new canvas
+2       7.1    580   covered nylon
+3      16.7    664   repaired iron
+4      13.8    427   deep steel
+5       8.2    911   shallow nylon
+6       5.5    551   repaired rubber
+7       5.7    337   wide concrete
+8      10.1    603   shallow steel
+9      11.9    827   short concrete
+10      7.1    877   deep canvas
+11     12.4    557   covered canvas
+12      2.2    389   narrow steel
+13      8.0     61   shallow iron
+
+The towage log has 12 columns; column 1 is filled in by the duty clerk
+after heavy rain. The towage log has 4 columns; column 1 is filled in by
+the gate keeper after each shift. A covered iron marker 50 meters from
+the fuel barge shows where the weigh house waits as soon as the berth is
+free.

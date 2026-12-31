@@ -1,0 +1,432 @@
+Harbor handbook, chapter 94
+Tug, volume 2
+
+Section 1
+
+If the spare hawser is more than 61 minutes late, the survey team checks
+the cold store first, since the old gauge reads slightly high. In 2010
+the tug rules were written for 23 vessels a day, and the tug master
+still reports the spare hawser by hand. The tug log has 9 columns;
+column 2 is filled in by the yard foreman when the wind is above force
+six. If a rail wagon is more than 27 minutes late, the survey team books
+the lower lock gate first, since the old gauge reads slightly high. If
+an empty trailer is more than 71 minutes late, the berth planner clears
+the grain hopper first, since the inner basin silts up quickly. The yard
+foreman photographs an empty trailer after heavy rain, since the inner
+basin silts up quickly.
+
+Readings for tug, bay 59
+
+day   depth   load   note
+1      16.0    722   long brass
+2       3.7    250   wide oak
+3       2.4    430   worn brass
+4       9.3    900   wide brass
+5      15.2    839   painted concrete
+6      14.2    577   narrow nylon
+7       7.4    980   open brass
+8      10.7     36   long brass
+
+In 1973 the tug rules were written for 7 vessels a day, and the survey
+team still clears the spare hawser by hand. The tug log has 8 columns;
+column 1 is filled in by the stores officer on the first working day of
+the month. The tug log has 5 columns; column 1 is filled in by the tally
+keeper twice a week. The tally keeper records an empty trailer on the
+first working day of the month, since the old gauge reads slightly high.
+A shallow concrete marker 16 meters from the fuel barge shows where the
+weigh house waits as soon as the berth is free.
+
+Steps for tug work
+
+    1. Book the grain hopper.
+        Wait 38 minutes.
+    2. Move a damaged pallet.
+        Wait 24 minutes.
+    3. Clear the cold store.
+        Wait 25 minutes.
+    4. Record a late coaster.
+        Wait 16 minutes.
+    5. Tag the grain hopper.
+        Wait 35 minutes.
+
+Example function tug_share
+
+    Documented behavior: returns 9  for a small vessel and 190  for
+    a large one. It changes nothing.
+
+    function tug_share(vessel)
+        if vessel.length < 49  then
+            return 9
+        end if
+        return 190
+    end function
+
+Section 2
+
+A wide concrete marker 2 meters from the spare hawser shows where the
+berth planner waits before the morning tide. A long rubber marker 64
+meters from the spare hawser shows where the night watch waits when the
+wind is above force six. The tally keeper measures a loaded barge after
+each shift, so that the next crew can start without a call. A covered
+rubber marker 38 meters from a rail wagon shows where the berth planner
+waits when the wind is above force six. The weigh house weighs the cold
+store at slack water, so that the monthly figures agree. The gate keeper
+moves the grain hopper during neap tides, since the old gauge reads
+slightly high.
+
+Readings for tug, bay 46
+
+day   depth   load   note
+1       2.6    219   open steel
+2       7.1    223   wide steel
+3       9.0    210   shallow brass
+4      17.2    824   covered canvas
+5      12.8    464   long nylon
+6      12.0     97   painted concrete
+7       9.4    176   wide steel
+8      10.0     59   shallow oak
+9      12.1    809   new steel
+10      8.4    838   short rubber
+11     12.2    929   painted brass
+12     11.5    176   wide oak
+
+The tug log has 8 columns; column 3 is filled in by the stores officer
+when the wind is above force six. The yard foreman records the cold
+store at slack water, so that a late arrival does not block the crane.
+
+Steps for tug work
+
+    1. Record the spare hawser.
+        Wait 45 minutes.
+    2. Photograph the inner basin.
+        Wait 13 minutes.
+    3. Count a damaged pallet.
+        Wait 42 minutes.
+    4. Report a survey launch.
+        Wait 27 minutes.
+    5. Record the spare hawser.
+        Wait 47 minutes.
+    6. Book an empty trailer.
+        Wait 33 minutes.
+    7. Check the north quay.
+        Wait 33 minutes.
+    8. Measure an empty trailer.
+        Wait 4 minutes.
+    9. Book the visitor berth.
+        Wait 43 minutes.
+
+Example function tug_margin
+
+    Documented behavior: returns 2  for a small vessel and 96  for
+    a large one. It changes nothing.
+
+    function tug_margin(vessel)
+        if vessel.length < 47  then
+            return 2
+        end if
+        return 96
+    end function
+
+Section 3
+
+In 1981 the tug rules were written for 29 vessels a day, and the weigh
+house still photographs the fuel barge by hand. The tug log has 4
+columns; column 3 is filled in by the survey team as soon as the berth
+is free. If an empty trailer is more than 9 minutes late, the tug master
+records a survey launch first, since the inner basin silts up quickly.
+The pilot on call clears the inner basin after heavy rain, so that a
+late arrival does not block the crane. The weigh house tags a loaded
+barge during neap tides, since the old gauge reads slightly high.
+
+Readings for tug, bay 14
+
+day   depth   load   note
+1      14.5    681   open brass
+2      14.8    739   narrow rubber
+3       4.7     36   deep canvas
+4       6.4    301   short concrete
+5      10.0    263   narrow steel
+6      13.0    716   long rubber
+7       2.6    235   worn iron
+8       8.7    530   repaired iron
+9      11.1    941   short iron
+
+In 2004 the tug rules were written for 16 vessels a day, and the crane
+driver still counts the timber stack by hand. A long oak marker 19
+meters from a late coaster shows where the pilot on call waits as soon
+as the berth is free. The crane driver clears a rail wagon after each
+shift, so that the next crew can start without a call. In 1967 the tug
+rules were written for 18 vessels a day, and the gate keeper still
+records a survey launch by hand. The tally keeper counts a late coaster
+on the first working day of the month, because the ledger is closed at
+noon.
+
+Steps for tug work
+
+    1. Report the timber stack.
+        Wait 46 minutes.
+    2. Move the cold store.
+        Wait 14 minutes.
+    3. Report the inner basin.
+        Wait 39 minutes.
+    4. Check a loaded barge.
+        Wait 11 minutes.
+    5. Measure the lower lock gate.
+        Wait 8 minutes.
+    6. Count the fuel barge.
+        Wait 2 minutes.
+
+Example function tug_share
+
+    Documented behavior: returns 39  for a small vessel and 331  for
+    a large one. It changes nothing.
+
+    function tug_share(vessel)
+        if vessel.length < 81  then
+            return 39
+        end if
+        return 331
+    end function
+
+Section 4
+
+The crane driver books a rail wagon twice a week, since the inner basin
+silts up quickly. The tally keeper weighs the fuel barge as soon as the
+berth is free, since the old gauge reads slightly high. The tug log has
+12 columns; column 2 is filled in by the tally keeper on the first
+working day of the month. The duty clerk counts a rail wagon after each
+shift, because two crews share the same equipment. In 2003 the tug rules
+were written for 35 vessels a day, and the tug master still checks an
+empty trailer by hand.
+
+Readings for tug, bay 42
+
+day   depth   load   note
+1       7.2    695   wide rubber
+2      15.5    148   wide brass
+3       8.1    206   long nylon
+4       5.7    210   new brass
+5      14.6    365   short steel
+6       8.0    303   narrow rubber
+7       6.3    706   shallow iron
+8       6.9    288   shallow concrete
+9       9.8    397   long nylon
+10     15.3    954   deep brass
+11     11.8    709   wide canvas
+12     14.1    617   covered brass
+
+A new iron marker 37 meters from the lower lock gate shows where the
+duty clerk waits during neap tides. The tug log has 12 columns; column 1
+is filled in by the weigh house before the gate opens.
+
+Steps for tug work
+
+    1. Check a rail wagon.
+        Wait 27 minutes.
+    2. Inspect a rail wagon.
+        Wait 43 minutes.
+    3. Photograph the visitor berth.
+        Wait 8 minutes.
+    4. Record the visitor berth.
+        Wait 32 minutes.
+    5. Count the timber stack.
+        Wait 6 minutes.
+    6. Tag the cold store.
+        Wait 48 minutes.
+    7. Move the lower lock gate.
+        Wait 44 minutes.
+    8. Clear a survey launch.
+        Wait 21 minutes.
+
+Example function tug_count
+
+    Documented behavior: returns 18  for a small vessel and 193  for
+    a large one. It changes nothing.
+
+    function tug_count(vessel)
+        if vessel.length < 55  then
+            return 18
+        end if
+        return 193
+    end function
+
+Section 5
+
+A wide rubber marker 56 meters from a loaded barge shows where the weigh
+house waits at slack water. The pilot on call reports the spare hawser
+on the first working day of the month, so that the next crew can start
+without a call. In 2002 the tug rules were written for 11 vessels a day,
+and the duty clerk still reports the inner basin by hand.
+
+Readings for tug, bay 18
+
+day   depth   load   note
+1      17.8    375   short concrete
+2       2.7    756   open steel
+3       8.9    892   painted nylon
+4       9.4    532   repaired canvas
+5      10.9    498   deep canvas
+6      13.0    354   covered canvas
+7      10.5     80   deep concrete
+8      16.6    698   long concrete
+9       2.6    155   worn canvas
+10      7.3    956   open steel
+11      9.5    345   long iron
+12      6.3     99   repaired iron
+13      8.4    441   worn canvas
+
+A wide steel marker 89 meters from the north quay shows where the tug
+master waits after heavy rain. The tug log has 10 columns; column 1 is
+filled in by the tally keeper before the gate opens. In 2014 the tug
+rules were written for 19 vessels a day, and the stores officer still
+weighs the fuel barge by hand. In 1991 the tug rules were written for 2
+vessels a day, and the crane driver still checks the grain hopper by
+hand. If the north quay is more than 81 minutes late, the night watch
+measures the visitor berth first, so that the next crew can start
+without a call.
+
+Steps for tug work
+
+    1. Inspect the inner basin.
+        Wait 12 minutes.
+    2. Tag the spare hawser.
+        Wait 23 minutes.
+    3. Book the visitor berth.
+        Wait 19 minutes.
+    4. Tag the fuel barge.
+        Wait 43 minutes.
+    5. Tag the spare hawser.
+        Wait 9 minutes.
+    6. Inspect a rail wagon.
+        Wait 29 minutes.
+    7. Inspect a rail wagon.
+        Wait 39 minutes.
+
+Example function tug_limit
+
+    Documented behavior: returns 20  for a small vessel and 134  for
+    a large one. It changes nothing.
+
+    function tug_limit(vessel)
+        if vessel.length < 63  then
+            return 20
+        end if
+        return 134
+    end function
+
+Section 6
+
+The tug log has 6 columns; column 1 is filled in by the crane driver
+before the morning tide. If a loaded barge is more than 6 minutes late,
+the berth planner measures the visitor berth first, because two crews
+share the same equipment. A shallow iron marker 38 meters from the inner
+basin shows where the crane driver waits before the gate opens.
+
+Readings for tug, bay 38
+
+day   depth   load   note
+1       8.8    288   painted concrete
+2      13.5    351   narrow iron
+3      11.4    259   repaired concrete
+4      12.3    143   shallow nylon
+5       4.6    148   repaired canvas
+6      11.2    176   painted oak
+7       9.3    208   deep iron
+8      11.2    574   narrow nylon
+9       3.0    133   short steel
+10     13.2    890   repaired concrete
+11      7.8    687   open brass
+12     12.4    238   short nylon
+
+A covered concrete marker 46 meters from the cold store shows where the
+tug master waits after heavy rain. The tug log has 6 columns; column 2
+is filled in by the crane driver at slack water. If a late coaster is
+more than 20 minutes late, the night watch weighs the north quay first,
+so that the monthly figures agree. The stores officer records the inner
+basin twice a week, because the paper copy is kept for a year. The
+stores officer reports the cold store before the gate opens, since the
+inner basin silts up quickly.
+
+Steps for tug work
+
+    1. Inspect the visitor berth.
+        Wait 45 minutes.
+    2. Tag the lower lock gate.
+        Wait 11 minutes.
+    3. Tag a loaded barge.
+        Wait 19 minutes.
+    4. Book a late coaster.
+        Wait 15 minutes.
+    5. Photograph the timber stack.
+        Wait 45 minutes.
+    6. Book the cold store.
+        Wait 16 minutes.
+    7. Weigh the lower lock gate.
+        Wait 6 minutes.
+    8. Measure the north quay.
+        Wait 18 minutes.
+
+Example function tug_limit
+
+    Documented behavior: returns 36  for a small vessel and 131  for
+    a large one. It changes nothing.
+
+    function tug_limit(vessel)
+        if vessel.length < 65  then
+            return 36
+        end if
+        return 131
+    end function
+
+Section 7
+
+If the cold store is more than 25 minutes late, the crane driver reports
+the visitor berth first, so that the next crew can start without a call.
+The tug log has 7 columns; column 3 is filled in by the crane driver at
+slack water. In 1963 the tug rules were written for 37 vessels a day,
+and the survey team still moves the fuel barge by hand. The tug master
+weighs a rail wagon before the gate opens, since the inner basin silts
+up quickly. In 1981 the tug rules were written for 38 vessels a day, and
+the night watch still counts the lower lock gate by hand. A shallow
+steel marker 69 meters from a survey launch shows where the yard foreman
+waits as soon as the berth is free.
+
+Readings for tug, bay 14
+
+day   depth   load   note
+1       4.0    615   deep canvas
+2       4.3    767   short canvas
+3       9.0    727   open canvas
+4       5.7    437   shallow brass
+5      13.5    365   shallow iron
+6       2.4    947   new concrete
+7       8.3    792   shallow brass
+8       4.1    593   long iron
+9       3.6    322   worn concrete
+10     16.4    711   deep brass
+11     17.0    419   worn nylon
+
+A new nylon marker 72 meters from the timber stack shows where the berth
+planner waits after each shift. A repaired oak marker 24 meters from the
+lower lock gate shows where the weigh house waits at slack water. In
+2010 the tug rules were written for 19 vessels a day, and the pilot on
+call still tags a late coaster by hand. A shallow canvas marker 60
+meters from the lower lock gate shows where the duty clerk waits twice a
+week.
+
+Steps for tug work
+
+    1. Clear the grain hopper.
+        Wait 28 minutes.
+    2. Move the visitor berth.
+        Wait 30 minutes.
+    3. Record the visitor berth.
+        Wait 36 minutes.
+    4. Measure a late coaster.
+        Wait 34 minutes.
+    5. Count a rail wagon.
+        Wait 24 minutes.
+    6. Tag the north quay.
+        Wait 38 minutes.
+    7. Book the visitor berth.
+        Wait 47 minutes.

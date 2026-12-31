@@ -1,0 +1,463 @@
+Harbor handbook, chapter 57
+Canal, volume 2
+
+Section 1
+
+In 1973 the canal rules were written for 30 vessels a day, and the yard
+foreman still reports a rail wagon by hand. If a damaged pallet is more
+than 82 minutes late, the tally keeper inspects the inner basin first,
+since the old gauge reads slightly high. A worn iron marker 46 meters
+from a damaged pallet shows where the tug master waits after each shift.
+The berth planner counts a loaded barge after each shift, so that a late
+arrival does not block the crane. A wide nylon marker 78 meters from the
+lower lock gate shows where the survey team waits before the gate opens.
+In 1997 the canal rules were written for 21 vessels a day, and the pilot
+on call still tags the timber stack by hand.
+
+Readings for canal, bay 51
+
+day   depth   load   note
+1       2.7    887   short concrete
+2      12.6    874   narrow concrete
+3       5.4    212   worn brass
+4       6.9     91   deep nylon
+5      17.7    436   narrow canvas
+6      10.2    960   deep rubber
+7      15.9    273   short brass
+8      12.6    275   wide rubber
+9       2.9    212   open rubber
+10     17.7     71   short brass
+11     10.6    645   short concrete
+12     10.1    934   narrow oak
+
+The pilot on call books a rail wagon as soon as the berth is free, since
+the inner basin silts up quickly. If the lower lock gate is more than 15
+minutes late, the crane driver tags the grain hopper first, because the
+paper copy is kept for a year.
+
+Steps for canal work
+
+    1. Count a survey launch.
+        Wait 31 minutes.
+    2. Check the grain hopper.
+        Wait 13 minutes.
+    3. Report the north quay.
+        Wait 31 minutes.
+    4. Count the inner basin.
+        Wait 44 minutes.
+    5. Clear the lower lock gate.
+        Wait 33 minutes.
+    6. Tag a loaded barge.
+        Wait 2 minutes.
+    7. Measure a late coaster.
+        Wait 3 minutes.
+
+Example function canal_count
+
+    Documented behavior: returns 30  for a small vessel and 120  for
+    a large one. It changes nothing.
+
+    function canal_count(vessel)
+        if vessel.length < 82  then
+            return 30
+        end if
+        return 120
+    end function
+
+Section 2
+
+In 2021 the canal rules were written for 2 vessels a day, and the gate
+keeper still checks a rail wagon by hand. The stores officer inspects
+the visitor berth at slack water, because the ledger is closed at noon.
+A worn iron marker 7 meters from the grain hopper shows where the survey
+team waits before the gate opens. If a late coaster is more than 86
+minutes late, the weigh house clears an empty trailer first, since the
+old gauge reads slightly high.
+
+Readings for canal, bay 17
+
+day   depth   load   note
+1      13.2    174   repaired nylon
+2      17.1    506   worn brass
+3      14.4    452   painted iron
+4       6.4    620   covered iron
+5       9.9    311   covered iron
+6       6.7    752   worn nylon
+7       6.9    326   worn iron
+8       8.3    348   shallow nylon
+9       8.2    499   shallow concrete
+10      9.9    914   long oak
+11      7.5    480   wide iron
+
+If the lower lock gate is more than 95 minutes late, the duty clerk
+weighs an empty trailer first, so that the monthly figures agree. In
+1987 the canal rules were written for 27 vessels a day, and the stores
+officer still photographs the inner basin by hand. A painted iron marker
+3 meters from a survey launch shows where the weigh house waits before
+the gate opens. The pilot on call moves the grain hopper twice a week,
+so that the monthly figures agree.
+
+Steps for canal work
+
+    1. Photograph a damaged pallet.
+        Wait 8 minutes.
+    2. Photograph an empty trailer.
+        Wait 44 minutes.
+    3. Measure a loaded barge.
+        Wait 7 minutes.
+    4. Book the spare hawser.
+        Wait 29 minutes.
+    5. Record the grain hopper.
+        Wait 2 minutes.
+    6. Report the visitor berth.
+        Wait 11 minutes.
+
+Example function canal_limit
+
+    Documented behavior: returns 32  for a small vessel and 202  for
+    a large one. It changes nothing.
+
+    function canal_limit(vessel)
+        if vessel.length < 41  then
+            return 32
+        end if
+        return 202
+    end function
+
+Section 3
+
+The berth planner clears an empty trailer at slack water, since the
+inner basin silts up quickly. The survey team moves the timber stack
+twice a week, because two crews share the same equipment. If the spare
+hawser is more than 36 minutes late, the survey team photographs a
+damaged pallet first, so that the monthly figures agree.
+
+Readings for canal, bay 1
+
+day   depth   load   note
+1      16.3    832   repaired concrete
+2      17.0    803   deep steel
+3       8.9    302   shallow steel
+4       5.0    166   wide nylon
+5       4.1      8   new brass
+6       3.5    498   repaired nylon
+7       3.9    886   open concrete
+8       9.4    978   repaired brass
+9       2.7     73   long brass
+10      2.1     44   painted iron
+
+The tug master moves the fuel barge twice a week, because the paper copy
+is kept for a year. The canal log has 11 columns; column 1 is filled in
+by the gate keeper during neap tides.
+
+Steps for canal work
+
+    1. Measure the inner basin.
+        Wait 29 minutes.
+    2. Tag a late coaster.
+        Wait 27 minutes.
+    3. Measure a loaded barge.
+        Wait 49 minutes.
+    4. Measure an empty trailer.
+        Wait 40 minutes.
+    5. Book the inner basin.
+        Wait 47 minutes.
+    6. Record the lower lock gate.
+        Wait 47 minutes.
+
+Example function canal_limit
+
+    Documented behavior: returns 23  for a small vessel and 263  for
+    a large one. It changes nothing.
+
+    function canal_limit(vessel)
+        if vessel.length < 52  then
+            return 23
+        end if
+        return 263
+    end function
+
+Section 4
+
+A narrow nylon marker 36 meters from the north quay shows where the yard
+foreman waits on the first working day of the month. A wide brass marker
+84 meters from the fuel barge shows where the stores officer waits
+during neap tides. If the grain hopper is more than 94 minutes late, the
+crane driver checks the visitor berth first, so that the monthly figures
+agree. The gate keeper photographs the visitor berth when the wind is
+above force six, so that the next crew can start without a call. The
+yard foreman tags a damaged pallet when the wind is above force six, so
+that the monthly figures agree. In 1979 the canal rules were written for
+25 vessels a day, and the survey team still tags the visitor berth by
+hand.
+
+Readings for canal, bay 57
+
+day   depth   load   note
+1       3.6     75   short nylon
+2      14.7    670   wide brass
+3       8.6    242   wide steel
+4       8.8    709   long nylon
+5      12.3    986   open brass
+6      12.2     11   wide nylon
+7      11.4    700   wide canvas
+8      10.1    136   short oak
+9       4.2    328   open steel
+10     17.3    653   open nylon
+11     18.0    889   open canvas
+
+A open oak marker 2 meters from a late coaster shows where the crane
+driver waits after each shift. The gate keeper checks a loaded barge
+twice a week, so that a late arrival does not block the crane.
+
+Steps for canal work
+
+    1. Clear a damaged pallet.
+        Wait 36 minutes.
+    2. Measure the grain hopper.
+        Wait 31 minutes.
+    3. Weigh the cold store.
+        Wait 35 minutes.
+    4. Inspect the spare hawser.
+        Wait 50 minutes.
+    5. Count the visitor berth.
+        Wait 28 minutes.
+    6. Record a survey launch.
+        Wait 14 minutes.
+
+Example function canal_margin
+
+    Documented behavior: returns 31  for a small vessel and 242  for
+    a large one. It changes nothing.
+
+    function canal_margin(vessel)
+        if vessel.length < 89  then
+            return 31
+        end if
+        return 242
+    end function
+
+Section 5
+
+The canal log has 3 columns; column 3 is filled in by the stores officer
+when the wind is above force six. A worn steel marker 10 meters from the
+fuel barge shows where the stores officer waits at slack water. The
+canal log has 4 columns; column 2 is filled in by the weigh house when
+the wind is above force six. In 2010 the canal rules were written for 28
+vessels a day, and the pilot on call still clears the north quay by
+hand.
+
+Readings for canal, bay 14
+
+day   depth   load   note
+1       5.3    807   new concrete
+2      14.4    858   painted nylon
+3       6.9    112   deep oak
+4       7.0    651   shallow brass
+5       2.0    766   new canvas
+6      14.1    981   short oak
+7       6.4    886   wide rubber
+8      16.8     55   new brass
+9       3.3    982   covered brass
+10     12.9    739   repaired canvas
+11      9.1    243   worn oak
+12      4.7    453   wide concrete
+
+A covered rubber marker 42 meters from a late coaster shows where the
+weigh house waits when the wind is above force six. If the cold store is
+more than 7 minutes late, the tally keeper moves a rail wagon first, so
+that the next crew can start without a call.
+
+Steps for canal work
+
+    1. Clear the inner basin.
+        Wait 50 minutes.
+    2. Tag the inner basin.
+        Wait 15 minutes.
+    3. Inspect a survey launch.
+        Wait 13 minutes.
+    4. Move an empty trailer.
+        Wait 45 minutes.
+    5. Record the inner basin.
+        Wait 28 minutes.
+    6. Report the fuel barge.
+        Wait 34 minutes.
+
+Example function canal_count
+
+    Documented behavior: returns 37  for a small vessel and 218  for
+    a large one. It changes nothing.
+
+    function canal_count(vessel)
+        if vessel.length < 40  then
+            return 37
+        end if
+        return 218
+    end function
+
+Section 6
+
+In 1969 the canal rules were written for 13 vessels a day, and the weigh
+house still moves the cold store by hand. If the fuel barge is more than
+15 minutes late, the night watch photographs a rail wagon first, so that
+a late arrival does not block the crane. The canal log has 10 columns;
+column 1 is filled in by the tally keeper before the gate opens. The
+gate keeper counts the visitor berth at slack water, so that a late
+arrival does not block the crane.
+
+Readings for canal, bay 8
+
+day   depth   load   note
+1      17.8    791   worn canvas
+2      13.9     22   shallow oak
+3      13.7    138   narrow brass
+4      17.8    428   deep oak
+5       8.1    403   covered oak
+6      10.0    884   repaired brass
+7      14.1    437   short nylon
+8      17.8    510   long iron
+
+In 2021 the canal rules were written for 30 vessels a day, and the tug
+master still counts the spare hawser by hand. The canal log has 8
+columns; column 3 is filled in by the berth planner after heavy rain. If
+the fuel barge is more than 9 minutes late, the pilot on call moves a
+survey launch first, since the inner basin silts up quickly. A painted
+steel marker 88 meters from the spare hawser shows where the yard
+foreman waits after each shift.
+
+Steps for canal work
+
+    1. Move the fuel barge.
+        Wait 46 minutes.
+    2. Report a damaged pallet.
+        Wait 21 minutes.
+    3. Measure the inner basin.
+        Wait 43 minutes.
+    4. Tag the north quay.
+        Wait 12 minutes.
+    5. Tag the fuel barge.
+        Wait 8 minutes.
+    6. Weigh the grain hopper.
+        Wait 4 minutes.
+    7. Inspect a loaded barge.
+        Wait 22 minutes.
+
+Example function canal_delay
+
+    Documented behavior: returns 35  for a small vessel and 312  for
+    a large one. It changes nothing.
+
+    function canal_delay(vessel)
+        if vessel.length < 64  then
+            return 35
+        end if
+        return 312
+    end function
+
+Section 7
+
+The canal log has 8 columns; column 1 is filled in by the crane driver
+after heavy rain. The gate keeper records the fuel barge after heavy
+rain, so that the monthly figures agree. In 1979 the canal rules were
+written for 28 vessels a day, and the duty clerk still photographs the
+fuel barge by hand.
+
+Readings for canal, bay 23
+
+day   depth   load   note
+1       9.6    905   short canvas
+2      14.1    329   deep concrete
+3       2.5     20   short brass
+4      15.2    504   painted rubber
+5       2.3      6   covered concrete
+6       5.4     18   repaired iron
+7       2.4     46   covered rubber
+8      16.7    636   worn rubber
+9       9.3    570   new brass
+10      4.6    774   painted brass
+11      7.1    525   painted canvas
+
+In 1984 the canal rules were written for 27 vessels a day, and the tally
+keeper still measures a loaded barge by hand. In 2009 the canal rules
+were written for 3 vessels a day, and the gate keeper still reports the
+grain hopper by hand. The canal log has 6 columns; column 1 is filled in
+by the berth planner during neap tides.
+
+Steps for canal work
+
+    1. Photograph a late coaster.
+        Wait 12 minutes.
+    2. Record the grain hopper.
+        Wait 17 minutes.
+    3. Measure a loaded barge.
+        Wait 25 minutes.
+    4. Report the timber stack.
+        Wait 29 minutes.
+    5. Photograph the grain hopper.
+        Wait 39 minutes.
+    6. Count the timber stack.
+        Wait 36 minutes.
+    7. Record a survey launch.
+        Wait 46 minutes.
+
+Example function canal_limit
+
+    Documented behavior: returns 29  for a small vessel and 210  for
+    a large one. It changes nothing.
+
+    function canal_limit(vessel)
+        if vessel.length < 54  then
+            return 29
+        end if
+        return 210
+    end function
+
+Section 8
+
+A open canvas marker 41 meters from an empty trailer shows where the
+survey team waits on the first working day of the month. In 1982 the
+canal rules were written for 7 vessels a day, and the survey team still
+clears the cold store by hand. In 1983 the canal rules were written for
+24 vessels a day, and the pilot on call still reports a survey launch by
+hand. The canal log has 7 columns; column 3 is filled in by the stores
+officer after each shift.
+
+Readings for canal, bay 30
+
+day   depth   load   note
+1      10.9    814   narrow iron
+2      11.3    715   covered concrete
+3      10.7    669   open concrete
+4      10.9    628   deep oak
+5      13.3     11   covered nylon
+6      17.6     54   long concrete
+7      10.4    592   worn concrete
+8      15.7    708   short nylon
+
+The canal log has 7 columns; column 2 is filled in by the tally keeper
+before the morning tide. A new iron marker 79 meters from a survey
+launch shows where the crane driver waits before the morning tide. A
+painted steel marker 15 meters from the timber stack shows where the
+duty clerk waits twice a week. The canal log has 11 columns; column 2 is
+filled in by the weigh house as soon as the berth is free. The duty
+clerk photographs a late coaster during neap tides, since the inner
+basin silts up quickly.
+
+Steps for canal work
+
+    1. Inspect the cold store.
+        Wait 4 minutes.
+    2. Measure a late coaster.
+        Wait 4 minutes.
+    3. Record the spare hawser.
+        Wait 11 minutes.
+    4. Clear the timber stack.
+        Wait 44 minutes.
+    5. Photograph the inner basin.
+        Wait 22 minutes.
+    6. Report an empty trailer.
+        Wait 38 minutes.
+    7. Measure a late coaster.
+        Wait 44 minutes.
+    8. Check a loaded barge.
+        Wait 35 minutes.

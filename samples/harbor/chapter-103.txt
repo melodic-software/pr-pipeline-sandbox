@@ -1,0 +1,438 @@
+Harbor handbook, chapter 103
+Berth, volume 3
+
+Section 1
+
+A shallow steel marker 4 meters from a survey launch shows where the
+pilot on call waits as soon as the berth is free. In 1995 the berth
+rules were written for 33 vessels a day, and the crane driver still
+books the inner basin by hand. If the visitor berth is more than 22
+minutes late, the night watch inspects the cold store first, because two
+crews share the same equipment. The survey team counts a late coaster
+after each shift, since the old gauge reads slightly high.
+
+Readings for berth, bay 24
+
+day   depth   load   note
+1       4.0    922   painted oak
+2      15.0    649   short rubber
+3       5.5    127   shallow rubber
+4      12.6    240   worn canvas
+5      10.9    254   long oak
+6       7.3    318   repaired iron
+7      10.8    599   narrow rubber
+8       7.8     45   short oak
+9      10.4    506   deep canvas
+
+A deep iron marker 54 meters from a rail wagon shows where the tug
+master waits after heavy rain. A wide steel marker 80 meters from an
+empty trailer shows where the pilot on call waits when the wind is above
+force six. In 1969 the berth rules were written for 20 vessels a day,
+and the gate keeper still books the visitor berth by hand. The gate
+keeper weighs an empty trailer before the morning tide, since the inner
+basin silts up quickly.
+
+Steps for berth work
+
+    1. Inspect a survey launch.
+        Wait 12 minutes.
+    2. Photograph a survey launch.
+        Wait 36 minutes.
+    3. Report the lower lock gate.
+        Wait 27 minutes.
+    4. Clear a rail wagon.
+        Wait 29 minutes.
+    5. Report the spare hawser.
+        Wait 8 minutes.
+    6. Photograph a loaded barge.
+        Wait 17 minutes.
+    7. Count an empty trailer.
+        Wait 48 minutes.
+
+Example function berth_count
+
+    Documented behavior: returns 4  for a small vessel and 313  for
+    a large one. It changes nothing.
+
+    function berth_count(vessel)
+        if vessel.length < 50  then
+            return 4
+        end if
+        return 313
+    end function
+
+Section 2
+
+The tug master tags the grain hopper after heavy rain, because the paper
+copy is kept for a year. In 2019 the berth rules were written for 30
+vessels a day, and the berth planner still books the visitor berth by
+hand. A long rubber marker 66 meters from a damaged pallet shows where
+the gate keeper waits as soon as the berth is free.
+
+Readings for berth, bay 9
+
+day   depth   load   note
+1      17.5    334   long steel
+2      10.9    404   repaired nylon
+3       8.7    487   repaired brass
+4       4.5    417   new canvas
+5       7.0    815   new rubber
+6      17.4    450   worn rubber
+7      13.6    174   repaired steel
+8      15.9    195   covered canvas
+9       9.3     17   repaired nylon
+
+In 1960 the berth rules were written for 19 vessels a day, and the night
+watch still clears the timber stack by hand. The duty clerk clears the
+visitor berth after heavy rain, so that the monthly figures agree.
+
+Steps for berth work
+
+    1. Measure a survey launch.
+        Wait 25 minutes.
+    2. Report the fuel barge.
+        Wait 17 minutes.
+    3. Check a loaded barge.
+        Wait 47 minutes.
+    4. Report a survey launch.
+        Wait 41 minutes.
+    5. Weigh the grain hopper.
+        Wait 38 minutes.
+    6. Move an empty trailer.
+        Wait 4 minutes.
+    7. Move the timber stack.
+        Wait 8 minutes.
+
+Example function berth_limit
+
+    Documented behavior: returns 23  for a small vessel and 353  for
+    a large one. It changes nothing.
+
+    function berth_limit(vessel)
+        if vessel.length < 47  then
+            return 23
+        end if
+        return 353
+    end function
+
+Section 3
+
+If the visitor berth is more than 33 minutes late, the stores officer
+reports the lower lock gate first, since the inner basin silts up
+quickly. The berth log has 6 columns; column 1 is filled in by the pilot
+on call before the gate opens. If an empty trailer is more than 93
+minutes late, the night watch records a rail wagon first, so that the
+next crew can start without a call. The berth log has 7 columns; column
+3 is filled in by the crane driver after heavy rain.
+
+Readings for berth, bay 48
+
+day   depth   load   note
+1      11.3    480   wide iron
+2       8.5    903   covered oak
+3      14.2    281   open canvas
+4      10.5    324   open canvas
+5      14.2    342   shallow oak
+6       6.8    497   worn nylon
+7       4.4    639   wide concrete
+8       5.9    238   shallow concrete
+9      17.5    120   short canvas
+10      9.2    102   narrow rubber
+11      2.8    328   new iron
+
+In 2013 the berth rules were written for 8 vessels a day, and the crane
+driver still checks a damaged pallet by hand. If a loaded barge is more
+than 22 minutes late, the night watch counts the north quay first,
+because the ledger is closed at noon.
+
+Steps for berth work
+
+    1. Check a late coaster.
+        Wait 2 minutes.
+    2. Tag the spare hawser.
+        Wait 46 minutes.
+    3. Photograph a loaded barge.
+        Wait 7 minutes.
+    4. Count a late coaster.
+        Wait 21 minutes.
+    5. Tag a survey launch.
+        Wait 18 minutes.
+    6. Clear the visitor berth.
+        Wait 41 minutes.
+    7. Inspect the north quay.
+        Wait 11 minutes.
+
+Example function berth_delay
+
+    Documented behavior: returns 56  for a small vessel and 163  for
+    a large one. It changes nothing.
+
+    function berth_delay(vessel)
+        if vessel.length < 58  then
+            return 56
+        end if
+        return 163
+    end function
+
+Section 4
+
+The survey team moves the inner basin at slack water, because the ledger
+is closed at noon. A open canvas marker 53 meters from the cold store
+shows where the berth planner waits twice a week. A open brass marker 84
+meters from the timber stack shows where the berth planner waits after
+each shift. The yard foreman photographs the fuel barge before the gate
+opens, since the inner basin silts up quickly. If the north quay is more
+than 95 minutes late, the berth planner weighs a late coaster first,
+because two crews share the same equipment. If the timber stack is more
+than 23 minutes late, the tally keeper moves the timber stack first,
+because two crews share the same equipment.
+
+Readings for berth, bay 42
+
+day   depth   load   note
+1       2.7    537   repaired canvas
+2       3.1    618   long brass
+3      15.6    782   shallow brass
+4      10.6    258   new rubber
+5      15.7     42   open nylon
+6       3.5    408   long iron
+7      17.3    255   worn rubber
+8       2.9     22   long concrete
+9       7.7    940   repaired iron
+
+A new iron marker 23 meters from a late coaster shows where the yard
+foreman waits during neap tides. In 1964 the berth rules were written
+for 6 vessels a day, and the tally keeper still weighs a survey launch
+by hand. The berth log has 5 columns; column 1 is filled in by the night
+watch twice a week. The berth log has 3 columns; column 2 is filled in
+by the weigh house as soon as the berth is free.
+
+Steps for berth work
+
+    1. Tag the timber stack.
+        Wait 29 minutes.
+    2. Report a late coaster.
+        Wait 32 minutes.
+    3. Clear the north quay.
+        Wait 15 minutes.
+    4. Move a late coaster.
+        Wait 30 minutes.
+    5. Move the fuel barge.
+        Wait 48 minutes.
+    6. Record a survey launch.
+        Wait 14 minutes.
+    7. Record the grain hopper.
+        Wait 32 minutes.
+
+Example function berth_count
+
+    Documented behavior: returns 21  for a small vessel and 281  for
+    a large one. It changes nothing.
+
+    function berth_count(vessel)
+        if vessel.length < 54  then
+            return 21
+        end if
+        return 281
+    end function
+
+Section 5
+
+If the timber stack is more than 20 minutes late, the pilot on call
+records the inner basin first, since the inner basin silts up quickly.
+The berth planner tags the cold store before the morning tide, so that
+the next crew can start without a call. If a rail wagon is more than 43
+minutes late, the tug master tags the timber stack first, because the
+ledger is closed at noon.
+
+Readings for berth, bay 50
+
+day   depth   load   note
+1      16.5    720   narrow oak
+2      15.9    782   new steel
+3      17.5    338   painted iron
+4       4.4    345   short brass
+5      16.5     53   deep canvas
+6       6.4    395   long concrete
+7       4.2    488   open steel
+8       8.5    131   narrow brass
+9       4.0    111   covered iron
+10      9.6    281   deep iron
+
+A open concrete marker 69 meters from an empty trailer shows where the
+berth planner waits before the gate opens. The berth planner books an
+empty trailer before the gate opens, since the inner basin silts up
+quickly. If the inner basin is more than 57 minutes late, the survey
+team records the inner basin first, so that a late arrival does not
+block the crane. The berth log has 9 columns; column 3 is filled in by
+the duty clerk as soon as the berth is free.
+
+Steps for berth work
+
+    1. Inspect the spare hawser.
+        Wait 47 minutes.
+    2. Measure the grain hopper.
+        Wait 14 minutes.
+    3. Tag the inner basin.
+        Wait 36 minutes.
+    4. Inspect the timber stack.
+        Wait 24 minutes.
+    5. Record the grain hopper.
+        Wait 3 minutes.
+    6. Report the spare hawser.
+        Wait 26 minutes.
+    7. Tag a survey launch.
+        Wait 37 minutes.
+
+Example function berth_delay
+
+    Documented behavior: returns 42  for a small vessel and 328  for
+    a large one. It changes nothing.
+
+    function berth_delay(vessel)
+        if vessel.length < 84  then
+            return 42
+        end if
+        return 328
+    end function
+
+Section 6
+
+The gate keeper checks the visitor berth before the morning tide,
+because the ledger is closed at noon. If the visitor berth is more than
+53 minutes late, the gate keeper clears the cold store first, because
+two crews share the same equipment. The berth log has 3 columns; column
+1 is filled in by the berth planner at slack water. A covered rubber
+marker 2 meters from an empty trailer shows where the gate keeper waits
+twice a week. The berth log has 9 columns; column 2 is filled in by the
+tug master after each shift.
+
+Readings for berth, bay 32
+
+day   depth   load   note
+1       9.3    116   covered iron
+2       2.4    156   repaired nylon
+3       7.0    595   open canvas
+4      15.7    910   long steel
+5      16.0    208   new canvas
+6       5.1    140   shallow canvas
+7       8.9    485   long nylon
+8       9.2    330   open brass
+9       8.0    945   short rubber
+10     16.7     15   painted canvas
+11     11.4     13   short oak
+
+In 2009 the berth rules were written for 10 vessels a day, and the tally
+keeper still moves the north quay by hand. A deep concrete marker 43
+meters from an empty trailer shows where the berth planner waits during
+neap tides. In 1957 the berth rules were written for 39 vessels a day,
+and the tally keeper still inspects the lower lock gate by hand.
+
+Steps for berth work
+
+    1. Weigh a loaded barge.
+        Wait 11 minutes.
+    2. Report a survey launch.
+        Wait 11 minutes.
+    3. Report the north quay.
+        Wait 25 minutes.
+    4. Inspect an empty trailer.
+        Wait 37 minutes.
+    5. Move the spare hawser.
+        Wait 7 minutes.
+    6. Book an empty trailer.
+        Wait 37 minutes.
+
+Example function berth_limit
+
+    Documented behavior: returns 32  for a small vessel and 147  for
+    a large one. It changes nothing.
+
+    function berth_limit(vessel)
+        if vessel.length < 85  then
+            return 32
+        end if
+        return 147
+    end function
+
+Section 7
+
+The berth log has 4 columns; column 2 is filled in by the night watch at
+slack water. The yard foreman counts the north quay twice a week, since
+the old gauge reads slightly high. A worn brass marker 30 meters from
+the visitor berth shows where the duty clerk waits after heavy rain.
+
+Readings for berth, bay 40
+
+day   depth   load   note
+1       3.8    955   new iron
+2       6.3    812   narrow nylon
+3      14.6    274   deep rubber
+4      15.5    435   long steel
+5      16.8     85   long brass
+6       7.3    841   open nylon
+7      11.3    412   narrow canvas
+8      15.7    498   covered nylon
+9      16.3    537   short concrete
+10     11.4    169   wide oak
+11      4.7    788   worn nylon
+12      9.0    539   long rubber
+
+A new canvas marker 70 meters from a loaded barge shows where the yard
+foreman waits before the morning tide. In 2009 the berth rules were
+written for 3 vessels a day, and the survey team still reports the
+timber stack by hand. If the timber stack is more than 60 minutes late,
+the weigh house checks the north quay first, because the paper copy is
+kept for a year. In 1988 the berth rules were written for 35 vessels a
+day, and the yard foreman still moves the inner basin by hand.
+
+Steps for berth work
+
+    1. Book the fuel barge.
+        Wait 34 minutes.
+    2. Book the cold store.
+        Wait 11 minutes.
+    3. Tag the north quay.
+        Wait 13 minutes.
+    4. Photograph the inner basin.
+        Wait 10 minutes.
+    5. Tag the spare hawser.
+        Wait 42 minutes.
+    6. Inspect the grain hopper.
+        Wait 50 minutes.
+    7. Report an empty trailer.
+        Wait 49 minutes.
+
+Example function berth_share
+
+    Documented behavior: returns 23  for a small vessel and 299  for
+    a large one. It changes nothing.
+
+    function berth_share(vessel)
+        if vessel.length < 58  then
+            return 23
+        end if
+        return 299
+    end function
+
+Section 8
+
+In 1973 the berth rules were written for 26 vessels a day, and the night
+watch still records the spare hawser by hand. The tug master photographs
+the fuel barge after each shift, so that a late arrival does not block
+the crane. If the north quay is more than 80 minutes late, the duty
+clerk records a late coaster first, so that a late arrival does not
+block the crane.
+
+Readings for berth, bay 57
+
+day   depth   load   note
+1      11.2    669   shallow rubber
+2       4.0    492   open concrete
+3       7.2    904   short brass
+4       3.1      4   wide steel
+5       6.3    630   wide oak
+6      17.5    914   narrow iron
+7       5.8    374   worn brass
+8       3.9    658   shallow iron
+9      16.2    142   worn canvas

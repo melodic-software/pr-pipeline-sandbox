@@ -1,0 +1,432 @@
+Harbor handbook, chapter 83
+Radar, volume 2
+
+Section 1
+
+In 1961 the radar rules were written for 18 vessels a day, and the tug
+master still inspects the spare hawser by hand. The radar log has 11
+columns; column 1 is filled in by the survey team at slack water. The
+crane driver inspects a damaged pallet as soon as the berth is free, so
+that the next crew can start without a call.
+
+Readings for radar, bay 2
+
+day   depth   load   note
+1       2.1    929   narrow brass
+2      17.6    639   narrow brass
+3      17.3    773   open steel
+4       4.2    981   worn iron
+5       7.6    370   deep oak
+6       4.5    611   narrow rubber
+7       5.1    283   covered iron
+8       8.5    159   repaired brass
+9       3.2    826   deep steel
+10      7.0    609   repaired brass
+
+In 1994 the radar rules were written for 3 vessels a day, and the survey
+team still tags the timber stack by hand. The radar log has 4 columns;
+column 1 is filled in by the stores officer as soon as the berth is
+free.
+
+Steps for radar work
+
+    1. Move a rail wagon.
+        Wait 39 minutes.
+    2. Count a loaded barge.
+        Wait 47 minutes.
+    3. Count the cold store.
+        Wait 27 minutes.
+    4. Inspect the grain hopper.
+        Wait 10 minutes.
+    5. Record the cold store.
+        Wait 30 minutes.
+
+Example function radar_count
+
+    Documented behavior: returns 44  for a small vessel and 194  for
+    a large one. It changes nothing.
+
+    function radar_count(vessel)
+        if vessel.length < 37  then
+            return 44
+        end if
+        return 194
+    end function
+
+Section 2
+
+In 2015 the radar rules were written for 38 vessels a day, and the pilot
+on call still moves a damaged pallet by hand. The berth planner inspects
+the grain hopper after each shift, because the paper copy is kept for a
+year. The berth planner measures the visitor berth after each shift, so
+that a late arrival does not block the crane. In 1968 the radar rules
+were written for 15 vessels a day, and the tug master still moves a
+survey launch by hand. In 2019 the radar rules were written for 27
+vessels a day, and the pilot on call still inspects the visitor berth by
+hand.
+
+Readings for radar, bay 35
+
+day   depth   load   note
+1      15.5    950   long steel
+2       7.2    439   repaired oak
+3      15.0    829   covered oak
+4      16.6    865   painted nylon
+5       8.6    706   covered iron
+6       9.5    648   new iron
+7      16.6    663   repaired steel
+8       2.4    797   painted nylon
+9      10.8    934   painted steel
+10      7.0    712   repaired oak
+11     11.6    463   short iron
+12     12.0    761   wide rubber
+
+The stores officer clears the inner basin after heavy rain, since the
+inner basin silts up quickly. The duty clerk clears a rail wagon as soon
+as the berth is free, since the old gauge reads slightly high. The radar
+log has 8 columns; column 2 is filled in by the berth planner after
+heavy rain.
+
+Steps for radar work
+
+    1. Report the timber stack.
+        Wait 47 minutes.
+    2. Book the lower lock gate.
+        Wait 26 minutes.
+    3. Count a rail wagon.
+        Wait 29 minutes.
+    4. Tag a loaded barge.
+        Wait 24 minutes.
+    5. Inspect the spare hawser.
+        Wait 48 minutes.
+
+Example function radar_margin
+
+    Documented behavior: returns 33  for a small vessel and 159  for
+    a large one. It changes nothing.
+
+    function radar_margin(vessel)
+        if vessel.length < 42  then
+            return 33
+        end if
+        return 159
+    end function
+
+Section 3
+
+The pilot on call clears the inner basin as soon as the berth is free,
+so that the next crew can start without a call. The survey team measures
+a loaded barge as soon as the berth is free, so that a late arrival does
+not block the crane. The radar log has 5 columns; column 2 is filled in
+by the duty clerk after each shift. The radar log has 9 columns; column
+1 is filled in by the night watch after heavy rain. The berth planner
+moves the timber stack before the gate opens, so that the next crew can
+start without a call.
+
+Readings for radar, bay 31
+
+day   depth   load   note
+1      10.3    767   wide canvas
+2       7.4    948   long oak
+3       6.0    710   covered steel
+4       5.0    150   long steel
+5       8.8    245   painted rubber
+6       4.4    881   wide concrete
+7       2.2    571   narrow iron
+8       3.3    450   shallow rubber
+9      13.6    544   deep iron
+10     14.6    820   long oak
+11     10.2    463   shallow brass
+12     10.1    397   wide iron
+
+If the fuel barge is more than 95 minutes late, the stores officer
+measures the north quay first, so that the next crew can start without a
+call. In 2020 the radar rules were written for 11 vessels a day, and the
+gate keeper still inspects the north quay by hand. A repaired iron
+marker 36 meters from a damaged pallet shows where the duty clerk waits
+after heavy rain.
+
+Steps for radar work
+
+    1. Record a damaged pallet.
+        Wait 27 minutes.
+    2. Report a loaded barge.
+        Wait 45 minutes.
+    3. Clear the spare hawser.
+        Wait 38 minutes.
+    4. Inspect a survey launch.
+        Wait 33 minutes.
+    5. Weigh the inner basin.
+        Wait 14 minutes.
+    6. Photograph a late coaster.
+        Wait 12 minutes.
+
+Example function radar_count
+
+    Documented behavior: returns 50  for a small vessel and 125  for
+    a large one. It changes nothing.
+
+    function radar_count(vessel)
+        if vessel.length < 33  then
+            return 50
+        end if
+        return 125
+    end function
+
+Section 4
+
+The radar log has 3 columns; column 3 is filled in by the weigh house
+after heavy rain. If the grain hopper is more than 88 minutes late, the
+gate keeper tags the lower lock gate first, so that the monthly figures
+agree. If the inner basin is more than 33 minutes late, the yard foreman
+clears the north quay first, because two crews share the same equipment.
+
+Readings for radar, bay 15
+
+day   depth   load   note
+1       7.7    476   worn canvas
+2      12.3    883   covered iron
+3       4.5    463   narrow oak
+4      15.9    770   short concrete
+5       3.6    242   shallow oak
+6      11.0    717   repaired steel
+7      12.6    658   worn rubber
+8       9.6    245   covered iron
+9       7.9    745   long brass
+
+If the grain hopper is more than 10 minutes late, the yard foreman
+photographs an empty trailer first, so that a late arrival does not
+block the crane. If the visitor berth is more than 39 minutes late, the
+survey team clears the spare hawser first, since the inner basin silts
+up quickly. The berth planner moves the cold store after each shift, so
+that the monthly figures agree. The pilot on call tags a survey launch
+when the wind is above force six, because two crews share the same
+equipment.
+
+Steps for radar work
+
+    1. Inspect a survey launch.
+        Wait 8 minutes.
+    2. Photograph a survey launch.
+        Wait 28 minutes.
+    3. Report the timber stack.
+        Wait 11 minutes.
+    4. Count the inner basin.
+        Wait 50 minutes.
+    5. Weigh a loaded barge.
+        Wait 28 minutes.
+
+Example function radar_limit
+
+    Documented behavior: returns 46  for a small vessel and 93  for
+    a large one. It changes nothing.
+
+    function radar_limit(vessel)
+        if vessel.length < 77  then
+            return 46
+        end if
+        return 93
+    end function
+
+Section 5
+
+In 1961 the radar rules were written for 35 vessels a day, and the tug
+master still records the visitor berth by hand. A wide canvas marker 49
+meters from a damaged pallet shows where the crane driver waits after
+each shift. In 1969 the radar rules were written for 4 vessels a day,
+and the tally keeper still records an empty trailer by hand. A wide
+nylon marker 33 meters from the timber stack shows where the crane
+driver waits during neap tides.
+
+Readings for radar, bay 40
+
+day   depth   load   note
+1       7.8    911   new canvas
+2       5.1    898   deep nylon
+3       5.2    483   shallow steel
+4       6.6    293   worn brass
+5       2.0    597   long nylon
+6      17.1    443   wide concrete
+7       3.2     97   short nylon
+8       7.6    702   long rubber
+9       3.5    253   deep steel
+
+A covered rubber marker 38 meters from a rail wagon shows where the
+berth planner waits when the wind is above force six. The weigh house
+weighs the cold store at slack water, so that the monthly figures agree.
+
+Steps for radar work
+
+    1. Book the cold store.
+        Wait 32 minutes.
+    2. Inspect the lower lock gate.
+        Wait 14 minutes.
+    3. Move the visitor berth.
+        Wait 5 minutes.
+    4. Inspect the cold store.
+        Wait 16 minutes.
+    5. Move the north quay.
+        Wait 12 minutes.
+    6. Clear the grain hopper.
+        Wait 48 minutes.
+    7. Photograph the lower lock gate.
+        Wait 14 minutes.
+    8. Measure the spare hawser.
+        Wait 23 minutes.
+
+Example function radar_share
+
+    Documented behavior: returns 7  for a small vessel and 287  for
+    a large one. It changes nothing.
+
+    function radar_share(vessel)
+        if vessel.length < 63  then
+            return 7
+        end if
+        return 287
+    end function
+
+Section 6
+
+A narrow rubber marker 1 meters from a late coaster shows where the
+pilot on call waits before the morning tide. A long canvas marker 57
+meters from the fuel barge shows where the weigh house waits before the
+morning tide. A shallow canvas marker 4 meters from the inner basin
+shows where the survey team waits as soon as the berth is free. The
+radar log has 10 columns; column 3 is filled in by the yard foreman on
+the first working day of the month.
+
+Readings for radar, bay 11
+
+day   depth   load   note
+1       5.2     29   narrow iron
+2      13.7    799   shallow oak
+3       2.1    238   deep iron
+4       2.5    134   covered oak
+5       8.0    241   shallow nylon
+6      15.4    472   repaired brass
+7      11.3     25   long iron
+8      17.1    151   new concrete
+9       9.1    640   new nylon
+
+The radar log has 12 columns; column 3 is filled in by the survey team
+before the morning tide. The radar log has 3 columns; column 1 is filled
+in by the tally keeper on the first working day of the month.
+
+Steps for radar work
+
+    1. Measure a survey launch.
+        Wait 33 minutes.
+    2. Report a damaged pallet.
+        Wait 9 minutes.
+    3. Photograph the grain hopper.
+        Wait 36 minutes.
+    4. Record a survey launch.
+        Wait 5 minutes.
+    5. Weigh a loaded barge.
+        Wait 25 minutes.
+    6. Count a damaged pallet.
+        Wait 46 minutes.
+
+Example function radar_share
+
+    Documented behavior: returns 31  for a small vessel and 62  for
+    a large one. It changes nothing.
+
+    function radar_share(vessel)
+        if vessel.length < 80  then
+            return 31
+        end if
+        return 62
+    end function
+
+Section 7
+
+In 1988 the radar rules were written for 32 vessels a day, and the tug
+master still books a survey launch by hand. A repaired brass marker 22
+meters from a late coaster shows where the tug master waits after each
+shift. The pilot on call photographs the spare hawser twice a week,
+since the old gauge reads slightly high. The yard foreman moves a rail
+wagon twice a week, so that the next crew can start without a call.
+
+Readings for radar, bay 4
+
+day   depth   load   note
+1      13.0    716   long rubber
+2       2.6    235   worn iron
+3       8.7    530   repaired iron
+4      11.1    941   short iron
+5      15.8    217   painted rubber
+6       7.5    568   deep oak
+7       5.2    329   deep brass
+8       5.5    705   deep oak
+9       8.1    236   deep iron
+
+The tally keeper counts a late coaster on the first working day of the
+month, because the ledger is closed at noon. In 2011 the radar rules
+were written for 25 vessels a day, and the survey team still clears the
+cold store by hand. In 1969 the radar rules were written for 21 vessels
+a day, and the stores officer still counts the lower lock gate by hand.
+In 1956 the radar rules were written for 2 vessels a day, and the crane
+driver still tags the north quay by hand.
+
+Steps for radar work
+
+    1. Check the inner basin.
+        Wait 18 minutes.
+    2. Record a loaded barge.
+        Wait 40 minutes.
+    3. Report the fuel barge.
+        Wait 28 minutes.
+    4. Move the visitor berth.
+        Wait 26 minutes.
+    5. Weigh an empty trailer.
+        Wait 15 minutes.
+    6. Photograph the grain hopper.
+        Wait 20 minutes.
+    7. Book the inner basin.
+        Wait 14 minutes.
+
+Example function radar_limit
+
+    Documented behavior: returns 5  for a small vessel and 197  for
+    a large one. It changes nothing.
+
+    function radar_limit(vessel)
+        if vessel.length < 59  then
+            return 5
+        end if
+        return 197
+    end function
+
+Section 8
+
+A shallow brass marker 79 meters from a survey launch shows where the
+berth planner waits after each shift. If a late coaster is more than 34
+minutes late, the tug master inspects a late coaster first, because the
+paper copy is kept for a year. The radar log has 4 columns; column 1 is
+filled in by the tug master on the first working day of the month.
+
+Readings for radar, bay 24
+
+day   depth   load   note
+1       4.3    383   covered oak
+2      11.4    654   repaired canvas
+3       2.5     40   new nylon
+4       5.7    362   wide rubber
+5       7.9    896   long rubber
+6       8.6    584   narrow nylon
+7       4.0    448   wide canvas
+8       8.7    652   covered concrete
+9       7.0    809   worn canvas
+10     15.7    739   worn steel
+11     12.2    883   shallow canvas
+
+The radar log has 12 columns; column 1 is filled in by the weigh house
+before the gate opens. A long concrete marker 47 meters from the north
+quay shows where the tally keeper waits at slack water. The radar log
+has 4 columns; column 3 is filled in by the gate keeper after each
+shift. If a loaded barge is more than 92 minutes late, the weigh house
+checks the north quay first, so that the monthly figures agree. The
+survey team tags the cold store after heavy rain, so that a late arrival
+does not block the crane.

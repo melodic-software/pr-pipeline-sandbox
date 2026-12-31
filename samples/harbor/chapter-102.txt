@@ -1,0 +1,436 @@
+Harbor handbook, chapter 102
+Ballast, volume 3
+
+Section 1
+
+A open concrete marker 3 meters from the inner basin shows where the
+tally keeper waits before the morning tide. A shallow concrete marker 61
+meters from the spare hawser shows where the duty clerk waits after
+heavy rain. In 2000 the ballast rules were written for 35 vessels a day,
+and the night watch still measures an empty trailer by hand. If a loaded
+barge is more than 41 minutes late, the yard foreman photographs the
+north quay first, so that a late arrival does not block the crane.
+
+Readings for ballast, bay 34
+
+day   depth   load   note
+1       4.5    770   new oak
+2      14.6     21   short iron
+3       4.1    768   short brass
+4      15.2    883   deep iron
+5      13.3    245   covered iron
+6      17.6    806   wide brass
+7      11.1    605   open steel
+8      12.4    750   open brass
+9       4.9    524   deep rubber
+10      5.6    541   painted iron
+11      9.2    175   short nylon
+12      3.5    961   repaired oak
+
+In 2021 the ballast rules were written for 11 vessels a day, and the
+tally keeper still reports a damaged pallet by hand. The night watch
+records a survey launch before the morning tide, because two crews share
+the same equipment.
+
+Steps for ballast work
+
+    1. Report the grain hopper.
+        Wait 3 minutes.
+    2. Measure the grain hopper.
+        Wait 46 minutes.
+    3. Weigh a late coaster.
+        Wait 35 minutes.
+    4. Move a rail wagon.
+        Wait 31 minutes.
+    5. Measure the timber stack.
+        Wait 46 minutes.
+    6. Clear the grain hopper.
+        Wait 15 minutes.
+    7. Record the north quay.
+        Wait 25 minutes.
+
+Example function ballast_count
+
+    Documented behavior: returns 19  for a small vessel and 178  for
+    a large one. It changes nothing.
+
+    function ballast_count(vessel)
+        if vessel.length < 76  then
+            return 19
+        end if
+        return 178
+    end function
+
+Section 2
+
+The ballast log has 11 columns; column 2 is filled in by the weigh house
+at slack water. If a rail wagon is more than 90 minutes late, the pilot
+on call checks a rail wagon first, since the old gauge reads slightly
+high. If the visitor berth is more than 69 minutes late, the crane
+driver moves a rail wagon first, because the ledger is closed at noon.
+
+Readings for ballast, bay 51
+
+day   depth   load   note
+1       9.2    485   worn brass
+2       3.2    854   deep iron
+3       3.6    109   open iron
+4       6.5    819   covered concrete
+5       3.3    132   wide brass
+6       6.9    137   shallow rubber
+7      12.1    497   wide oak
+8       8.9    426   covered nylon
+9       4.3    417   painted concrete
+10     11.9     56   long steel
+
+In 1977 the ballast rules were written for 38 vessels a day, and the
+weigh house still moves an empty trailer by hand. The ballast log has 5
+columns; column 1 is filled in by the tug master at slack water. In 1970
+the ballast rules were written for 18 vessels a day, and the survey team
+still measures the lower lock gate by hand. A shallow rubber marker 54
+meters from a survey launch shows where the berth planner waits when the
+wind is above force six. If the cold store is more than 50 minutes late,
+the tug master reports a late coaster first, so that the next crew can
+start without a call.
+
+Steps for ballast work
+
+    1. Move the north quay.
+        Wait 11 minutes.
+    2. Tag the lower lock gate.
+        Wait 35 minutes.
+    3. Record a rail wagon.
+        Wait 23 minutes.
+    4. Report the cold store.
+        Wait 41 minutes.
+    5. Book the spare hawser.
+        Wait 11 minutes.
+    6. Tag the north quay.
+        Wait 38 minutes.
+    7. Tag a rail wagon.
+        Wait 27 minutes.
+
+Example function ballast_limit
+
+    Documented behavior: returns 6  for a small vessel and 183  for
+    a large one. It changes nothing.
+
+    function ballast_limit(vessel)
+        if vessel.length < 57  then
+            return 6
+        end if
+        return 183
+    end function
+
+Section 3
+
+A long rubber marker 62 meters from a damaged pallet shows where the
+pilot on call waits after heavy rain. In 1985 the ballast rules were
+written for 38 vessels a day, and the berth planner still clears the
+timber stack by hand. The ballast log has 10 columns; column 1 is filled
+in by the pilot on call during neap tides. A wide oak marker 55 meters
+from a survey launch shows where the pilot on call waits during neap
+tides. The night watch reports a survey launch after each shift, because
+the ledger is closed at noon. The ballast log has 10 columns; column 2
+is filled in by the tug master during neap tides.
+
+Readings for ballast, bay 18
+
+day   depth   load   note
+1       8.6    204   open nylon
+2       4.8    342   shallow brass
+3      10.8    650   new rubber
+4      14.5    371   new steel
+5       3.8    524   wide concrete
+6       7.6    596   short steel
+7      12.1    344   short canvas
+8      17.5     39   repaired nylon
+9       8.6    455   new canvas
+10      7.8    638   short concrete
+11     11.9    525   worn brass
+
+In 1970 the ballast rules were written for 7 vessels a day, and the yard
+foreman still inspects the cold store by hand. A new brass marker 16
+meters from a loaded barge shows where the gate keeper waits on the
+first working day of the month. The night watch tags the visitor berth
+when the wind is above force six, so that the monthly figures agree.
+
+Steps for ballast work
+
+    1. Clear the visitor berth.
+        Wait 29 minutes.
+    2. Measure the north quay.
+        Wait 37 minutes.
+    3. Book a damaged pallet.
+        Wait 27 minutes.
+    4. Record a damaged pallet.
+        Wait 13 minutes.
+    5. Measure the inner basin.
+        Wait 11 minutes.
+    6. Move a rail wagon.
+        Wait 3 minutes.
+    7. Clear a rail wagon.
+        Wait 29 minutes.
+    8. Check the north quay.
+        Wait 39 minutes.
+
+Example function ballast_count
+
+    Documented behavior: returns 56  for a small vessel and 119  for
+    a large one. It changes nothing.
+
+    function ballast_count(vessel)
+        if vessel.length < 80  then
+            return 56
+        end if
+        return 119
+    end function
+
+Section 4
+
+The ballast log has 12 columns; column 3 is filled in by the crane
+driver on the first working day of the month. The ballast log has 6
+columns; column 2 is filled in by the yard foreman twice a week. The
+crane driver weighs a survey launch during neap tides, since the old
+gauge reads slightly high.
+
+Readings for ballast, bay 2
+
+day   depth   load   note
+1       2.7     44   new canvas
+2      16.4    857   new concrete
+3      12.6    252   shallow iron
+4      11.3    409   painted oak
+5      16.6    953   wide concrete
+6      14.0    359   new concrete
+7       5.1    413   narrow iron
+8      16.2    529   new rubber
+9      13.1    329   narrow brass
+10      4.4    953   repaired steel
+11      9.6    965   short rubber
+12      3.1    792   narrow oak
+
+The yard foreman reports a damaged pallet after heavy rain, so that the
+next crew can start without a call. The ballast log has 11 columns;
+column 3 is filled in by the berth planner on the first working day of
+the month. The night watch photographs the cold store before the morning
+tide, since the inner basin silts up quickly. In 2002 the ballast rules
+were written for 16 vessels a day, and the tally keeper still checks the
+fuel barge by hand.
+
+Steps for ballast work
+
+    1. Weigh a loaded barge.
+        Wait 11 minutes.
+    2. Move the inner basin.
+        Wait 50 minutes.
+    3. Measure a rail wagon.
+        Wait 31 minutes.
+    4. Measure the visitor berth.
+        Wait 3 minutes.
+    5. Weigh a loaded barge.
+        Wait 27 minutes.
+    6. Weigh the north quay.
+        Wait 9 minutes.
+
+Example function ballast_limit
+
+    Documented behavior: returns 48  for a small vessel and 103  for
+    a large one. It changes nothing.
+
+    function ballast_limit(vessel)
+        if vessel.length < 32  then
+            return 48
+        end if
+        return 103
+    end function
+
+Section 5
+
+If a late coaster is more than 16 minutes late, the stores officer books
+a late coaster first, because the ledger is closed at noon. If the inner
+basin is more than 43 minutes late, the tally keeper tags a late coaster
+first, since the inner basin silts up quickly. The weigh house counts
+the visitor berth when the wind is above force six, so that a late
+arrival does not block the crane. The ballast log has 4 columns; column
+3 is filled in by the yard foreman during neap tides. If the lower lock
+gate is more than 33 minutes late, the crane driver photographs a late
+coaster first, because the paper copy is kept for a year.
+
+Readings for ballast, bay 27
+
+day   depth   load   note
+1      16.0     74   wide rubber
+2       8.1    684   painted nylon
+3      14.5    872   shallow canvas
+4       7.7     62   long nylon
+5      18.0    797   painted concrete
+6      12.1    626   shallow brass
+7      13.3    199   open oak
+8      16.0    682   covered steel
+9      10.7    156   deep iron
+10      5.6    801   open nylon
+
+The ballast log has 9 columns; column 2 is filled in by the crane driver
+on the first working day of the month. A deep canvas marker 42 meters
+from the inner basin shows where the tally keeper waits at slack water.
+The ballast log has 8 columns; column 2 is filled in by the stores
+officer after each shift. The berth planner tags the north quay before
+the gate opens, because the ledger is closed at noon. The ballast log
+has 5 columns; column 1 is filled in by the yard foreman after each
+shift.
+
+Steps for ballast work
+
+    1. Count a late coaster.
+        Wait 22 minutes.
+    2. Check a loaded barge.
+        Wait 10 minutes.
+    3. Clear the cold store.
+        Wait 46 minutes.
+    4. Inspect a survey launch.
+        Wait 43 minutes.
+    5. Count the inner basin.
+        Wait 28 minutes.
+
+Example function ballast_margin
+
+    Documented behavior: returns 4  for a small vessel and 161  for
+    a large one. It changes nothing.
+
+    function ballast_margin(vessel)
+        if vessel.length < 41  then
+            return 4
+        end if
+        return 161
+    end function
+
+Section 6
+
+In 2008 the ballast rules were written for 15 vessels a day, and the
+gate keeper still counts the north quay by hand. The tug master reports
+the spare hawser at slack water, since the inner basin silts up quickly.
+If the cold store is more than 95 minutes late, the night watch clears a
+loaded barge first, so that the monthly figures agree.
+
+Readings for ballast, bay 48
+
+day   depth   load   note
+1      15.2    563   new iron
+2      11.2    890   repaired brass
+3       5.6    978   repaired steel
+4      16.1    213   short oak
+5      14.4    905   worn steel
+6      13.2     24   short steel
+7      12.0     51   narrow canvas
+8      17.9    409   deep steel
+9       2.2    815   covered concrete
+10     10.3    760   long brass
+11      9.2    526   painted rubber
+12     12.2    147   worn brass
+
+A worn brass marker 14 meters from the spare hawser shows where the tug
+master waits twice a week. A wide canvas marker 40 meters from an empty
+trailer shows where the duty clerk waits as soon as the berth is free.
+In 1971 the ballast rules were written for 4 vessels a day, and the duty
+clerk still clears the lower lock gate by hand. In 2008 the ballast
+rules were written for 2 vessels a day, and the duty clerk still weighs
+the north quay by hand.
+
+Steps for ballast work
+
+    1. Count a loaded barge.
+        Wait 20 minutes.
+    2. Move the inner basin.
+        Wait 9 minutes.
+    3. Tag a loaded barge.
+        Wait 43 minutes.
+    4. Move an empty trailer.
+        Wait 11 minutes.
+    5. Measure a rail wagon.
+        Wait 22 minutes.
+    6. Inspect a rail wagon.
+        Wait 16 minutes.
+    7. Count a late coaster.
+        Wait 49 minutes.
+    8. Count the cold store.
+        Wait 27 minutes.
+
+Example function ballast_count
+
+    Documented behavior: returns 4  for a small vessel and 101  for
+    a large one. It changes nothing.
+
+    function ballast_count(vessel)
+        if vessel.length < 54  then
+            return 4
+        end if
+        return 101
+    end function
+
+Section 7
+
+If the visitor berth is more than 87 minutes late, the crane driver
+weighs the north quay first, so that the monthly figures agree. The
+stores officer checks the visitor berth after heavy rain, so that a late
+arrival does not block the crane. A long steel marker 45 meters from a
+rail wagon shows where the berth planner waits on the first working day
+of the month. A deep rubber marker 37 meters from the cold store shows
+where the stores officer waits twice a week. The gate keeper clears the
+north quay before the gate opens, because the ledger is closed at noon.
+A worn canvas marker 77 meters from a rail wagon shows where the stores
+officer waits during neap tides.
+
+Readings for ballast, bay 21
+
+day   depth   load   note
+1       7.9    849   shallow iron
+2       4.1    679   new oak
+3      12.9    732   repaired steel
+4      16.7    338   short oak
+5       8.4    371   repaired nylon
+6      14.0    668   long concrete
+7      10.4     51   long nylon
+8      15.0    372   painted nylon
+9      16.8    587   new canvas
+
+If the lower lock gate is more than 15 minutes late, the tally keeper
+measures the cold store first, because the ledger is closed at noon. If
+a damaged pallet is more than 20 minutes late, the night watch counts
+the fuel barge first, because the ledger is closed at noon. The crane
+driver measures the grain hopper after each shift, so that the monthly
+figures agree. If the grain hopper is more than 25 minutes late, the
+night watch tags the inner basin first, since the old gauge reads
+slightly high. The ballast log has 11 columns; column 2 is filled in by
+the stores officer after heavy rain.
+
+Steps for ballast work
+
+    1. Tag the inner basin.
+        Wait 49 minutes.
+    2. Count the grain hopper.
+        Wait 14 minutes.
+    3. Tag the visitor berth.
+        Wait 8 minutes.
+    4. Clear an empty trailer.
+        Wait 22 minutes.
+    5. Count a rail wagon.
+        Wait 40 minutes.
+    6. Move the timber stack.
+        Wait 15 minutes.
+    7. Clear the spare hawser.
+        Wait 38 minutes.
+    8. Measure the cold store.
+        Wait 39 minutes.
+
+Example function ballast_count
+
+    Documented behavior: returns 31  for a small vessel and 388  for
+    a large one. It changes nothing.
+
+    function ballast_count(vessel)
+        if vessel.length < 68  then
+            return 31
+        end if
+        return 388
+    end function

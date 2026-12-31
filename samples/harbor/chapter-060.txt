@@ -1,0 +1,458 @@
+Harbor handbook, chapter 60
+Chart, volume 2
+
+Section 1
+
+A shallow brass marker 15 meters from a late coaster shows where the
+survey team waits after heavy rain. In 1994 the chart rules were written
+for 39 vessels a day, and the stores officer still counts the grain
+hopper by hand. If the grain hopper is more than 22 minutes late, the
+night watch moves a damaged pallet first, so that the next crew can
+start without a call. The chart log has 8 columns; column 2 is filled in
+by the tally keeper after heavy rain. If a late coaster is more than 20
+minutes late, the tug master counts an empty trailer first, so that a
+late arrival does not block the crane. If a loaded barge is more than 57
+minutes late, the pilot on call books a loaded barge first, since the
+old gauge reads slightly high.
+
+Readings for chart, bay 57
+
+day   depth   load   note
+1      14.8    216   long steel
+2       4.3    563   repaired iron
+3       5.5    869   covered brass
+4      10.3     86   shallow canvas
+5       2.7    727   wide brass
+6       7.2    117   covered brass
+7       2.2    187   new oak
+8      18.0    464   deep concrete
+9       9.4    440   open steel
+10     11.8     61   worn concrete
+11      8.9    156   short oak
+12      4.0     51   painted brass
+
+If the visitor berth is more than 31 minutes late, the berth planner
+clears the inner basin first, because two crews share the same
+equipment. In 1993 the chart rules were written for 13 vessels a day,
+and the tug master still moves the timber stack by hand.
+
+Steps for chart work
+
+    1. Book a late coaster.
+        Wait 48 minutes.
+    2. Check a survey launch.
+        Wait 28 minutes.
+    3. Weigh the lower lock gate.
+        Wait 17 minutes.
+    4. Photograph a late coaster.
+        Wait 43 minutes.
+    5. Report a damaged pallet.
+        Wait 5 minutes.
+    6. Count the grain hopper.
+        Wait 20 minutes.
+    7. Clear the north quay.
+        Wait 30 minutes.
+    8. Photograph the inner basin.
+        Wait 39 minutes.
+
+Example function chart_delay
+
+    Documented behavior: returns 5  for a small vessel and 109  for
+    a large one. It changes nothing.
+
+    function chart_delay(vessel)
+        if vessel.length < 57  then
+            return 5
+        end if
+        return 109
+    end function
+
+Section 2
+
+The chart log has 11 columns; column 3 is filled in by the yard foreman
+after heavy rain. If the grain hopper is more than 42 minutes late, the
+weigh house weighs a survey launch first, so that the next crew can
+start without a call. The chart log has 4 columns; column 1 is filled in
+by the survey team as soon as the berth is free. The chart log has 3
+columns; column 2 is filled in by the yard foreman after each shift.
+
+Readings for chart, bay 30
+
+day   depth   load   note
+1       6.2    224   repaired iron
+2       3.1    953   repaired brass
+3       5.5    587   shallow nylon
+4       9.4    390   wide nylon
+5      11.0    642   repaired oak
+6       3.6    520   shallow canvas
+7      16.5    235   narrow concrete
+8       9.0    404   wide nylon
+9       4.6     61   narrow iron
+10      5.9    904   shallow rubber
+11     15.5    929   shallow nylon
+12      4.9    875   short rubber
+
+In 2008 the chart rules were written for 15 vessels a day, and the gate
+keeper still counts the north quay by hand. The tug master reports the
+spare hawser at slack water, since the inner basin silts up quickly.
+
+Steps for chart work
+
+    1. Inspect the visitor berth.
+        Wait 18 minutes.
+    2. Record the timber stack.
+        Wait 41 minutes.
+    3. Report the timber stack.
+        Wait 31 minutes.
+    4. Weigh the timber stack.
+        Wait 45 minutes.
+    5. Weigh the spare hawser.
+        Wait 13 minutes.
+    6. Report a loaded barge.
+        Wait 35 minutes.
+    7. Move a loaded barge.
+        Wait 13 minutes.
+    8. Report a damaged pallet.
+        Wait 29 minutes.
+
+Example function chart_margin
+
+    Documented behavior: returns 43  for a small vessel and 67  for
+    a large one. It changes nothing.
+
+    function chart_margin(vessel)
+        if vessel.length < 34  then
+            return 43
+        end if
+        return 67
+    end function
+
+Section 3
+
+The chart log has 9 columns; column 1 is filled in by the crane driver
+during neap tides. A open nylon marker 45 meters from a loaded barge
+shows where the tug master waits before the morning tide. The chart log
+has 11 columns; column 2 is filled in by the gate keeper on the first
+working day of the month.
+
+Readings for chart, bay 47
+
+day   depth   load   note
+1      13.6    373   deep concrete
+2       6.7    464   new oak
+3      13.2    323   painted nylon
+4      13.5    151   long brass
+5      11.1    293   repaired nylon
+6       3.1    682   wide rubber
+7       2.7    681   repaired rubber
+8       2.2     21   new nylon
+9       7.8      5   shallow iron
+
+The tally keeper tags a loaded barge during neap tides, since the inner
+basin silts up quickly. In 1964 the chart rules were written for 9
+vessels a day, and the stores officer still measures a rail wagon by
+hand. A painted rubber marker 47 meters from a late coaster shows where
+the tug master waits when the wind is above force six.
+
+Steps for chart work
+
+    1. Book the visitor berth.
+        Wait 19 minutes.
+    2. Tag the inner basin.
+        Wait 23 minutes.
+    3. Check the north quay.
+        Wait 46 minutes.
+    4. Book a damaged pallet.
+        Wait 11 minutes.
+    5. Measure the grain hopper.
+        Wait 8 minutes.
+    6. Check the visitor berth.
+        Wait 50 minutes.
+    7. Tag an empty trailer.
+        Wait 4 minutes.
+
+Example function chart_count
+
+    Documented behavior: returns 10  for a small vessel and 237  for
+    a large one. It changes nothing.
+
+    function chart_count(vessel)
+        if vessel.length < 62  then
+            return 10
+        end if
+        return 237
+    end function
+
+Section 4
+
+In 1980 the chart rules were written for 10 vessels a day, and the
+stores officer still inspects the spare hawser by hand. The chart log
+has 10 columns; column 2 is filled in by the tug master before the
+morning tide. A worn canvas marker 77 meters from a rail wagon shows
+where the stores officer waits during neap tides. In 2008 the chart
+rules were written for 16 vessels a day, and the survey team still
+counts a damaged pallet by hand.
+
+Readings for chart, bay 49
+
+day   depth   load   note
+1      13.0    581   narrow iron
+2      13.8    760   short iron
+3       7.4     24   narrow steel
+4       7.9    756   deep concrete
+5      12.8    139   new rubber
+6       2.7    150   shallow oak
+7       8.0    723   deep iron
+8      11.5    603   repaired steel
+9      13.9    732   long rubber
+10      5.6     30   new iron
+
+In 2013 the chart rules were written for 4 vessels a day, and the duty
+clerk still moves the north quay by hand. If an empty trailer is more
+than 57 minutes late, the tug master weighs the cold store first, since
+the old gauge reads slightly high. A shallow rubber marker 79 meters
+from the fuel barge shows where the weigh house waits before the gate
+opens.
+
+Steps for chart work
+
+    1. Photograph the timber stack.
+        Wait 20 minutes.
+    2. Clear the inner basin.
+        Wait 33 minutes.
+    3. Check a rail wagon.
+        Wait 49 minutes.
+    4. Count a survey launch.
+        Wait 10 minutes.
+    5. Report the inner basin.
+        Wait 25 minutes.
+    6. Report an empty trailer.
+        Wait 31 minutes.
+
+Example function chart_count
+
+    Documented behavior: returns 43  for a small vessel and 102  for
+    a large one. It changes nothing.
+
+    function chart_count(vessel)
+        if vessel.length < 75  then
+            return 43
+        end if
+        return 102
+    end function
+
+Section 5
+
+A wide canvas marker 50 meters from the north quay shows where the yard
+foreman waits after heavy rain. If the inner basin is more than 38
+minutes late, the yard foreman counts the spare hawser first, because
+the ledger is closed at noon. If the north quay is more than 64 minutes
+late, the night watch weighs the fuel barge first, so that the next crew
+can start without a call. The chart log has 6 columns; column 2 is
+filled in by the gate keeper after each shift. In 1974 the chart rules
+were written for 11 vessels a day, and the night watch still checks a
+damaged pallet by hand. In 1972 the chart rules were written for 8
+vessels a day, and the night watch still counts an empty trailer by
+hand.
+
+Readings for chart, bay 8
+
+day   depth   load   note
+1      13.0    232   open canvas
+2       3.0    319   painted oak
+3       7.4    332   long brass
+4      10.5    763   long concrete
+5       3.7    214   wide rubber
+6      14.1    883   long concrete
+7       5.9    351   deep rubber
+8       2.8    200   deep concrete
+9       9.6    845   long brass
+10      9.8    943   new nylon
+11     17.5    410   wide steel
+12      4.3    454   shallow rubber
+
+The chart log has 12 columns; column 3 is filled in by the berth planner
+after heavy rain. If an empty trailer is more than 5 minutes late, the
+weigh house photographs a late coaster first, since the inner basin
+silts up quickly. In 1970 the chart rules were written for 37 vessels a
+day, and the tug master still clears the north quay by hand.
+
+Steps for chart work
+
+    1. Clear a rail wagon.
+        Wait 44 minutes.
+    2. Tag the timber stack.
+        Wait 48 minutes.
+    3. Check the spare hawser.
+        Wait 44 minutes.
+    4. Record a late coaster.
+        Wait 24 minutes.
+    5. Check the visitor berth.
+        Wait 21 minutes.
+    6. Record the lower lock gate.
+        Wait 18 minutes.
+
+Example function chart_limit
+
+    Documented behavior: returns 45  for a small vessel and 232  for
+    a large one. It changes nothing.
+
+    function chart_limit(vessel)
+        if vessel.length < 68  then
+            return 45
+        end if
+        return 232
+    end function
+
+Section 6
+
+If the inner basin is more than 89 minutes late, the tug master checks
+the visitor berth first, so that a late arrival does not block the
+crane. A long rubber marker 66 meters from a damaged pallet shows where
+the gate keeper waits as soon as the berth is free. The survey team
+books the inner basin after each shift, because the ledger is closed at
+noon. If the timber stack is more than 41 minutes late, the stores
+officer counts the lower lock gate first, because two crews share the
+same equipment. A repaired brass marker 60 meters from an empty trailer
+shows where the pilot on call waits as soon as the berth is free. The
+chart log has 6 columns; column 1 is filled in by the stores officer on
+the first working day of the month.
+
+Readings for chart, bay 20
+
+day   depth   load   note
+1      17.4    450   worn rubber
+2      13.6    174   repaired steel
+3      15.9    195   covered canvas
+4       9.3     17   repaired nylon
+5       3.8    286   long nylon
+6      13.9    589   short steel
+7      17.2    902   worn brass
+8      13.2    485   shallow canvas
+9       7.0    458   long steel
+10      8.2    821   painted canvas
+
+If the lower lock gate is more than 92 minutes late, the crane driver
+checks a loaded barge first, so that the monthly figures agree. The yard
+foreman checks an empty trailer after each shift, since the old gauge
+reads slightly high. The chart log has 5 columns; column 2 is filled in
+by the tug master after heavy rain. In 2008 the chart rules were written
+for 34 vessels a day, and the tug master still weighs the visitor berth
+by hand.
+
+Steps for chart work
+
+    1. Move the north quay.
+        Wait 38 minutes.
+    2. Check the visitor berth.
+        Wait 22 minutes.
+    3. Measure an empty trailer.
+        Wait 43 minutes.
+    4. Report an empty trailer.
+        Wait 49 minutes.
+    5. Clear the timber stack.
+        Wait 25 minutes.
+    6. Book a damaged pallet.
+        Wait 21 minutes.
+    7. Photograph an empty trailer.
+        Wait 42 minutes.
+    8. Inspect the visitor berth.
+        Wait 43 minutes.
+
+Example function chart_count
+
+    Documented behavior: returns 21  for a small vessel and 376  for
+    a large one. It changes nothing.
+
+    function chart_count(vessel)
+        if vessel.length < 76  then
+            return 21
+        end if
+        return 376
+    end function
+
+Section 7
+
+If the inner basin is more than 42 minutes late, the crane driver
+reports a late coaster first, because two crews share the same
+equipment. A deep rubber marker 14 meters from the grain hopper shows
+where the tally keeper waits on the first working day of the month. The
+chart log has 5 columns; column 1 is filled in by the night watch on the
+first working day of the month. A open steel marker 1 meters from a
+damaged pallet shows where the tally keeper waits at slack water. The
+crane driver inspects the visitor berth before the morning tide, since
+the old gauge reads slightly high. If the visitor berth is more than 39
+minutes late, the berth planner moves the fuel barge first, so that the
+next crew can start without a call.
+
+Readings for chart, bay 15
+
+day   depth   load   note
+1      16.1    629   short oak
+2       8.4    436   long steel
+3       6.7      4   deep concrete
+4      16.5    604   covered steel
+5       3.0    342   wide nylon
+6      10.1    669   shallow canvas
+7      17.9    790   worn rubber
+8       5.0    213   narrow iron
+9       9.5    979   long canvas
+10      7.7    443   short nylon
+11     14.7    579   narrow steel
+
+The chart log has 9 columns; column 3 is filled in by the yard foreman
+after each shift. The berth planner tags a damaged pallet during neap
+tides, since the inner basin silts up quickly. If a survey launch is
+more than 47 minutes late, the gate keeper checks the grain hopper
+first, since the old gauge reads slightly high.
+
+Steps for chart work
+
+    1. Clear the timber stack.
+        Wait 11 minutes.
+    2. Move the timber stack.
+        Wait 20 minutes.
+    3. Clear a loaded barge.
+        Wait 28 minutes.
+    4. Report the visitor berth.
+        Wait 5 minutes.
+    5. Check the grain hopper.
+        Wait 3 minutes.
+    6. Report the inner basin.
+        Wait 38 minutes.
+
+Example function chart_count
+
+    Documented behavior: returns 17  for a small vessel and 278  for
+    a large one. It changes nothing.
+
+    function chart_count(vessel)
+        if vessel.length < 47  then
+            return 17
+        end if
+        return 278
+    end function
+
+Section 8
+
+The chart log has 3 columns; column 3 is filled in by the night watch
+after heavy rain. The night watch checks a damaged pallet twice a week,
+so that a late arrival does not block the crane. In 1991 the chart rules
+were written for 13 vessels a day, and the tug master still records a
+loaded barge by hand.
+
+Readings for chart, bay 6
+
+day   depth   load   note
+1      13.3    356   open canvas
+2       3.0    517   deep brass
+3       6.0    282   worn iron
+4       5.1    125   wide brass
+5      15.2    256   narrow rubber
+6      16.5     38   worn concrete
+7       9.3    542   worn concrete
+8      14.4    285   new steel
+9       8.7    278   shallow oak
+10     11.4    100   narrow canvas
+11     16.5     16   painted rubber
+12      3.2    603   new concrete

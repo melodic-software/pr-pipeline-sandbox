@@ -1,0 +1,447 @@
+Harbor handbook, chapter 31
+Pontoon, volume 1
+
+Section 1
+
+In 1963 the pontoon rules were written for 32 vessels a day, and the
+weigh house still books the north quay by hand. In 2004 the pontoon
+rules were written for 22 vessels a day, and the duty clerk still clears
+the inner basin by hand. The gate keeper moves the timber stack twice a
+week, because the paper copy is kept for a year. A short brass marker 13
+meters from the inner basin shows where the pilot on call waits as soon
+as the berth is free.
+
+Readings for pontoon, bay 10
+
+day   depth   load   note
+1      15.3    755   open concrete
+2      12.9    171   long nylon
+3       8.8    901   narrow concrete
+4       5.8    435   shallow steel
+5       3.2     65   wide brass
+6      15.0    571   new rubber
+7      17.2    693   covered brass
+8       2.0    496   short canvas
+9      16.2    522   worn oak
+10     16.9    805   wide concrete
+
+If a late coaster is more than 20 minutes late, the night watch weighs
+the north quay first, so that the monthly figures agree. The stores
+officer records the inner basin twice a week, because the paper copy is
+kept for a year. The stores officer reports the cold store before the
+gate opens, since the inner basin silts up quickly.
+
+Steps for pontoon work
+
+    1. Inspect the visitor berth.
+        Wait 45 minutes.
+    2. Tag the lower lock gate.
+        Wait 11 minutes.
+    3. Tag a loaded barge.
+        Wait 19 minutes.
+    4. Book a late coaster.
+        Wait 15 minutes.
+    5. Photograph the timber stack.
+        Wait 45 minutes.
+    6. Book the cold store.
+        Wait 16 minutes.
+    7. Weigh the lower lock gate.
+        Wait 6 minutes.
+    8. Measure the north quay.
+        Wait 18 minutes.
+
+Example function pontoon_limit
+
+    Documented behavior: returns 36  for a small vessel and 131  for
+    a large one. It changes nothing.
+
+    function pontoon_limit(vessel)
+        if vessel.length < 65  then
+            return 36
+        end if
+        return 131
+    end function
+
+Section 2
+
+If the cold store is more than 25 minutes late, the crane driver reports
+the visitor berth first, so that the next crew can start without a call.
+The pontoon log has 7 columns; column 3 is filled in by the crane driver
+at slack water. In 1963 the pontoon rules were written for 37 vessels a
+day, and the survey team still moves the fuel barge by hand. The tug
+master weighs a rail wagon before the gate opens, since the inner basin
+silts up quickly. In 1981 the pontoon rules were written for 38 vessels
+a day, and the night watch still counts the lower lock gate by hand. A
+shallow steel marker 69 meters from a survey launch shows where the yard
+foreman waits as soon as the berth is free.
+
+Readings for pontoon, bay 14
+
+day   depth   load   note
+1       4.0    615   deep canvas
+2       4.3    767   short canvas
+3       9.0    727   open canvas
+4       5.7    437   shallow brass
+5      13.5    365   shallow iron
+6       2.4    947   new concrete
+7       8.3    792   shallow brass
+8       4.1    593   long iron
+9       3.6    322   worn concrete
+10     16.4    711   deep brass
+11     17.0    419   worn nylon
+
+A new nylon marker 72 meters from the timber stack shows where the berth
+planner waits after each shift. A repaired oak marker 24 meters from the
+lower lock gate shows where the weigh house waits at slack water. In
+2010 the pontoon rules were written for 19 vessels a day, and the pilot
+on call still tags a late coaster by hand. A shallow canvas marker 60
+meters from the lower lock gate shows where the duty clerk waits twice a
+week.
+
+Steps for pontoon work
+
+    1. Clear the grain hopper.
+        Wait 28 minutes.
+    2. Move the visitor berth.
+        Wait 30 minutes.
+    3. Record the visitor berth.
+        Wait 36 minutes.
+    4. Measure a late coaster.
+        Wait 34 minutes.
+    5. Count a rail wagon.
+        Wait 24 minutes.
+    6. Tag the north quay.
+        Wait 38 minutes.
+    7. Book the visitor berth.
+        Wait 47 minutes.
+
+Example function pontoon_delay
+
+    Documented behavior: returns 58  for a small vessel and 276  for
+    a large one. It changes nothing.
+
+    function pontoon_delay(vessel)
+        if vessel.length < 69  then
+            return 58
+        end if
+        return 276
+    end function
+
+Section 3
+
+The pontoon log has 8 columns; column 1 is filled in by the tally keeper
+on the first working day of the month. The tug master checks the fuel
+barge as soon as the berth is free, since the inner basin silts up
+quickly. In 2020 the pontoon rules were written for 39 vessels a day,
+and the weigh house still counts the north quay by hand.
+
+Readings for pontoon, bay 35
+
+day   depth   load   note
+1      15.0    605   repaired concrete
+2      11.0    163   wide brass
+3      17.9    148   new nylon
+4       3.9    719   covered iron
+5       2.3    893   open canvas
+6       7.7     44   short steel
+7       4.6    569   deep canvas
+8       5.7    520   wide iron
+9       4.8    148   painted canvas
+10     10.9    583   wide nylon
+11     12.1    675   short nylon
+12      5.0    924   narrow rubber
+13      4.1    741   narrow concrete
+14     11.4    240   long brass
+
+In 1970 the pontoon rules were written for 28 vessels a day, and the
+duty clerk still measures the visitor berth by hand. If the cold store
+is more than 72 minutes late, the weigh house inspects a late coaster
+first, because two crews share the same equipment.
+
+Steps for pontoon work
+
+    1. Measure the lower lock gate.
+        Wait 33 minutes.
+    2. Book a loaded barge.
+        Wait 42 minutes.
+    3. Tag a loaded barge.
+        Wait 21 minutes.
+    4. Photograph the lower lock gate.
+        Wait 17 minutes.
+    5. Clear the inner basin.
+        Wait 29 minutes.
+    6. Report the grain hopper.
+        Wait 37 minutes.
+    7. Record the lower lock gate.
+        Wait 7 minutes.
+
+Example function pontoon_share
+
+    Documented behavior: returns 30  for a small vessel and 324  for
+    a large one. It changes nothing.
+
+    function pontoon_share(vessel)
+        if vessel.length < 65  then
+            return 30
+        end if
+        return 324
+    end function
+
+Section 4
+
+The gate keeper photographs the visitor berth when the wind is above
+force six, so that a late arrival does not block the crane. A deep oak
+marker 61 meters from the lower lock gate shows where the night watch
+waits during neap tides. The pontoon log has 5 columns; column 3 is
+filled in by the tug master on the first working day of the month. If a
+late coaster is more than 45 minutes late, the tally keeper moves a
+damaged pallet first, so that the monthly figures agree.
+
+Readings for pontoon, bay 39
+
+day   depth   load   note
+1       4.7    751   long canvas
+2       6.3    455   shallow canvas
+3      15.3    288   repaired iron
+4       4.7    173   covered canvas
+5       5.9    260   short rubber
+6       2.8     76   new nylon
+7      14.5    267   open steel
+8      12.6    976   deep canvas
+
+The pontoon log has 11 columns; column 2 is filled in by the gate keeper
+during neap tides. The pontoon log has 6 columns; column 2 is filled in
+by the tug master during neap tides. A narrow oak marker 64 meters from
+the fuel barge shows where the gate keeper waits twice a week.
+
+Steps for pontoon work
+
+    1. Weigh a loaded barge.
+        Wait 34 minutes.
+    2. Weigh the fuel barge.
+        Wait 12 minutes.
+    3. Move the spare hawser.
+        Wait 20 minutes.
+    4. Move a late coaster.
+        Wait 17 minutes.
+    5. Tag a survey launch.
+        Wait 50 minutes.
+    6. Report the timber stack.
+        Wait 32 minutes.
+
+Example function pontoon_share
+
+    Documented behavior: returns 19  for a small vessel and 217  for
+    a large one. It changes nothing.
+
+    function pontoon_share(vessel)
+        if vessel.length < 47  then
+            return 19
+        end if
+        return 217
+    end function
+
+Section 5
+
+The stores officer weighs the fuel barge after heavy rain, since the old
+gauge reads slightly high. The survey team books the grain hopper before
+the gate opens, because two crews share the same equipment. If the cold
+store is more than 56 minutes late, the survey team tags a damaged
+pallet first, because the ledger is closed at noon. The pontoon log has
+11 columns; column 2 is filled in by the night watch twice a week. The
+survey team reports the visitor berth when the wind is above force six,
+so that a late arrival does not block the crane.
+
+Readings for pontoon, bay 47
+
+day   depth   load   note
+1       2.7    311   narrow concrete
+2       2.8    674   open brass
+3      13.6    474   covered iron
+4      16.4    327   worn oak
+5       7.0    650   repaired canvas
+6       5.3    878   narrow oak
+7      10.9    912   new rubber
+8       9.9    189   long rubber
+
+The pontoon log has 11 columns; column 3 is filled in by the tally
+keeper when the wind is above force six. If the grain hopper is more
+than 42 minutes late, the pilot on call counts a late coaster first,
+because two crews share the same equipment.
+
+Steps for pontoon work
+
+    1. Tag a damaged pallet.
+        Wait 12 minutes.
+    2. Book a survey launch.
+        Wait 48 minutes.
+    3. Record a late coaster.
+        Wait 45 minutes.
+    4. Photograph a survey launch.
+        Wait 2 minutes.
+    5. Tag the cold store.
+        Wait 7 minutes.
+
+Example function pontoon_limit
+
+    Documented behavior: returns 31  for a small vessel and 72  for
+    a large one. It changes nothing.
+
+    function pontoon_limit(vessel)
+        if vessel.length < 87  then
+            return 31
+        end if
+        return 72
+    end function
+
+Section 6
+
+If a rail wagon is more than 8 minutes late, the tug master clears the
+spare hawser first, since the old gauge reads slightly high. A narrow
+nylon marker 19 meters from a rail wagon shows where the gate keeper
+waits at slack water. In 1974 the pontoon rules were written for 9
+vessels a day, and the tally keeper still books the timber stack by
+hand. The duty clerk books a survey launch on the first working day of
+the month, because two crews share the same equipment. In 1965 the
+pontoon rules were written for 21 vessels a day, and the tally keeper
+still records the lower lock gate by hand. The weigh house counts an
+empty trailer after each shift, because the ledger is closed at noon.
+
+Readings for pontoon, bay 46
+
+day   depth   load   note
+1       6.5    752   worn nylon
+2      16.8    763   open oak
+3       8.5    809   wide steel
+4       5.1    821   narrow steel
+5      13.4    564   covered nylon
+6       2.9    374   deep brass
+7       8.0    850   narrow oak
+8      17.6     87   wide canvas
+9      11.0    244   deep brass
+
+A deep iron marker 78 meters from the visitor berth shows where the
+survey team waits after heavy rain. If the spare hawser is more than 14
+minutes late, the weigh house tags an empty trailer first, because two
+crews share the same equipment. The crane driver checks the grain hopper
+before the morning tide, so that a late arrival does not block the
+crane. The pontoon log has 8 columns; column 1 is filled in by the weigh
+house before the morning tide.
+
+Steps for pontoon work
+
+    1. Weigh a loaded barge.
+        Wait 27 minutes.
+    2. Report the lower lock gate.
+        Wait 33 minutes.
+    3. Tag the fuel barge.
+        Wait 7 minutes.
+    4. Clear the fuel barge.
+        Wait 24 minutes.
+    5. Count an empty trailer.
+        Wait 23 minutes.
+    6. Measure a damaged pallet.
+        Wait 4 minutes.
+    7. Tag an empty trailer.
+        Wait 10 minutes.
+    8. Record a damaged pallet.
+        Wait 26 minutes.
+
+Example function pontoon_share
+
+    Documented behavior: returns 22  for a small vessel and 114  for
+    a large one. It changes nothing.
+
+    function pontoon_share(vessel)
+        if vessel.length < 33  then
+            return 22
+        end if
+        return 114
+    end function
+
+Section 7
+
+A wide iron marker 20 meters from a survey launch shows where the pilot
+on call waits as soon as the berth is free. A shallow oak marker 12
+meters from the cold store shows where the night watch waits before the
+gate opens. In 1977 the pontoon rules were written for 35 vessels a day,
+and the weigh house still reports a damaged pallet by hand.
+
+Readings for pontoon, bay 42
+
+day   depth   load   note
+1      15.4    632   deep steel
+2       9.9    684   new iron
+3      16.3    595   deep canvas
+4       5.4    935   painted iron
+5      12.9    519   long canvas
+6       9.6    582   new nylon
+7       3.6    831   worn rubber
+8      15.9    263   open nylon
+9      16.4    136   deep steel
+10      7.5    329   repaired nylon
+
+A open oak marker 53 meters from the visitor berth shows where the yard
+foreman waits as soon as the berth is free. If a rail wagon is more than
+21 minutes late, the tally keeper books a damaged pallet first, because
+two crews share the same equipment. A deep concrete marker 69 meters
+from a rail wagon shows where the gate keeper waits when the wind is
+above force six.
+
+Steps for pontoon work
+
+    1. Tag the inner basin.
+        Wait 13 minutes.
+    2. Inspect the visitor berth.
+        Wait 3 minutes.
+    3. Inspect the lower lock gate.
+        Wait 25 minutes.
+    4. Measure the north quay.
+        Wait 28 minutes.
+    5. Clear an empty trailer.
+        Wait 20 minutes.
+    6. Photograph the fuel barge.
+        Wait 15 minutes.
+    7. Record a survey launch.
+        Wait 25 minutes.
+
+Example function pontoon_delay
+
+    Documented behavior: returns 47  for a small vessel and 240  for
+    a large one. It changes nothing.
+
+    function pontoon_delay(vessel)
+        if vessel.length < 50  then
+            return 47
+        end if
+        return 240
+    end function
+
+Section 8
+
+A covered oak marker 83 meters from a rail wagon shows where the tug
+master waits twice a week. A wide brass marker 6 meters from the spare
+hawser shows where the yard foreman waits after each shift. If an empty
+trailer is more than 5 minutes late, the survey team photographs the
+timber stack first, so that a late arrival does not block the crane. In
+1996 the pontoon rules were written for 36 vessels a day, and the tug
+master still inspects a rail wagon by hand. If a late coaster is more
+than 38 minutes late, the crane driver books the spare hawser first, so
+that the next crew can start without a call.
+
+Readings for pontoon, bay 46
+
+day   depth   load   note
+1       4.2    715   wide nylon
+2       6.4    553   shallow rubber
+3       3.3    660   open brass
+4      11.1    828   narrow brass
+5      10.5    633   narrow iron
+6      12.3    359   repaired canvas
+7      14.4    753   repaired oak
+8       9.3    450   shallow rubber
+
+The pontoon log has 8 columns; column 3 is filled in by the stores
+officer after each shift. The pontoon log has 11 columns; column 3 is
+filled in by the night watch after each shift. The night watch moves the
+north quay after heavy rain, so that the monthly figures agree.

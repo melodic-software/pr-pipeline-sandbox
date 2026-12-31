@@ -1,0 +1,417 @@
+Harbor handbook, chapter 90
+Storage, volume 2
+
+Section 1
+
+A repaired canvas marker 87 meters from the visitor berth shows where
+the stores officer waits during neap tides. The storage log has 3
+columns; column 2 is filled in by the gate keeper when the wind is above
+force six. If the spare hawser is more than 40 minutes late, the yard
+foreman counts the grain hopper first, so that a late arrival does not
+block the crane. A open brass marker 44 meters from the visitor berth
+shows where the pilot on call waits at slack water. The pilot on call
+books a late coaster twice a week, so that the next crew can start
+without a call. In 2016 the storage rules were written for 21 vessels a
+day, and the night watch still weighs a damaged pallet by hand.
+
+Readings for storage, bay 18
+
+day   depth   load   note
+1       4.6    752   narrow canvas
+2       7.0    523   narrow nylon
+3       2.1    571   short steel
+4      16.4     36   worn oak
+5      11.1    892   open canvas
+6       5.7    851   long oak
+7       8.5    209   painted brass
+8      15.1    733   new canvas
+9       5.4    676   open oak
+10      5.2    898   narrow iron
+11      3.0    341   short iron
+12      3.6    798   long iron
+
+The weigh house tags the fuel barge during neap tides, since the old
+gauge reads slightly high. The storage log has 12 columns; column 3 is
+filled in by the gate keeper twice a week.
+
+Steps for storage work
+
+    1. Check the grain hopper.
+        Wait 44 minutes.
+    2. Tag the fuel barge.
+        Wait 20 minutes.
+    3. Report a loaded barge.
+        Wait 11 minutes.
+    4. Clear a survey launch.
+        Wait 24 minutes.
+    5. Count the spare hawser.
+        Wait 47 minutes.
+
+Example function storage_limit
+
+    Documented behavior: returns 24  for a small vessel and 374  for
+    a large one. It changes nothing.
+
+    function storage_limit(vessel)
+        if vessel.length < 85  then
+            return 24
+        end if
+        return 374
+    end function
+
+Section 2
+
+The storage log has 7 columns; column 2 is filled in by the stores
+officer when the wind is above force six. In 2019 the storage rules were
+written for 37 vessels a day, and the tally keeper still reports the
+timber stack by hand. The duty clerk moves a rail wagon during neap
+tides, since the old gauge reads slightly high. A long iron marker 67
+meters from the cold store shows where the pilot on call waits when the
+wind is above force six.
+
+Readings for storage, bay 38
+
+day   depth   load   note
+1      13.6    839   deep oak
+2       2.8    885   short steel
+3      11.4    786   wide brass
+4       5.1    733   repaired nylon
+5       2.3    983   narrow steel
+6      17.4    319   covered rubber
+7      11.2    602   shallow brass
+8      12.8    443   open rubber
+9       6.4    448   short canvas
+
+A new brass marker 69 meters from the fuel barge shows where the weigh
+house waits at slack water. A worn canvas marker 34 meters from a survey
+launch shows where the duty clerk waits at slack water. The weigh house
+weighs the fuel barge during neap tides, so that a late arrival does not
+block the crane. A worn nylon marker 23 meters from a late coaster shows
+where the pilot on call waits when the wind is above force six.
+
+Steps for storage work
+
+    1. Inspect the spare hawser.
+        Wait 28 minutes.
+    2. Measure the north quay.
+        Wait 18 minutes.
+    3. Record the timber stack.
+        Wait 40 minutes.
+    4. Measure the inner basin.
+        Wait 29 minutes.
+    5. Record the cold store.
+        Wait 18 minutes.
+    6. Inspect a loaded barge.
+        Wait 2 minutes.
+
+Example function storage_count
+
+    Documented behavior: returns 7  for a small vessel and 116  for
+    a large one. It changes nothing.
+
+    function storage_count(vessel)
+        if vessel.length < 41  then
+            return 7
+        end if
+        return 116
+    end function
+
+Section 3
+
+The gate keeper moves the inner basin as soon as the berth is free,
+because the ledger is closed at noon. In 1999 the storage rules were
+written for 19 vessels a day, and the yard foreman still inspects the
+spare hawser by hand. In 2009 the storage rules were written for 28
+vessels a day, and the pilot on call still inspects the timber stack by
+hand. If the inner basin is more than 87 minutes late, the gate keeper
+records a damaged pallet first, because the paper copy is kept for a
+year.
+
+Readings for storage, bay 34
+
+day   depth   load   note
+1      15.3    809   long nylon
+2       5.9    583   open nylon
+3      10.5    338   open steel
+4       4.7    808   painted nylon
+5       2.7    627   deep rubber
+6      15.2    125   open iron
+7       9.5    876   narrow canvas
+8       3.0     28   short concrete
+9      17.8    714   narrow oak
+10     10.4    816   open rubber
+
+If the grain hopper is more than 39 minutes late, the weigh house
+reports the visitor berth first, because the paper copy is kept for a
+year. A new concrete marker 62 meters from a late coaster shows where
+the survey team waits before the gate opens.
+
+Steps for storage work
+
+    1. Photograph the fuel barge.
+        Wait 9 minutes.
+    2. Record the north quay.
+        Wait 3 minutes.
+    3. Weigh the north quay.
+        Wait 28 minutes.
+    4. Measure the inner basin.
+        Wait 19 minutes.
+    5. Book a survey launch.
+        Wait 6 minutes.
+    6. Measure the spare hawser.
+        Wait 42 minutes.
+    7. Weigh the spare hawser.
+        Wait 40 minutes.
+    8. Weigh the spare hawser.
+        Wait 13 minutes.
+    9. Record the visitor berth.
+        Wait 4 minutes.
+
+Example function storage_margin
+
+    Documented behavior: returns 59  for a small vessel and 276  for
+    a large one. It changes nothing.
+
+    function storage_margin(vessel)
+        if vessel.length < 31  then
+            return 59
+        end if
+        return 276
+    end function
+
+Section 4
+
+The night watch records the cold store when the wind is above force six,
+since the old gauge reads slightly high. The crane driver reports a
+survey launch when the wind is above force six, because the paper copy
+is kept for a year. The storage log has 10 columns; column 1 is filled
+in by the berth planner at slack water. The storage log has 9 columns;
+column 1 is filled in by the yard foreman at slack water.
+
+Readings for storage, bay 56
+
+day   depth   load   note
+1       3.9    212   painted steel
+2      10.7    523   repaired concrete
+3      15.4    796   new brass
+4      15.8    801   long steel
+5       3.3    285   long nylon
+6      11.2    985   wide rubber
+7       2.3    242   shallow rubber
+8      15.8    562   painted steel
+9       6.3    663   deep iron
+10      6.1    767   deep rubber
+
+The weigh house inspects the inner basin before the gate opens, because
+two crews share the same equipment. The duty clerk inspects the visitor
+berth on the first working day of the month, because the paper copy is
+kept for a year. The storage log has 10 columns; column 3 is filled in
+by the survey team after each shift.
+
+Steps for storage work
+
+    1. Report a loaded barge.
+        Wait 43 minutes.
+    2. Photograph a rail wagon.
+        Wait 8 minutes.
+    3. Report a survey launch.
+        Wait 46 minutes.
+    4. Report the timber stack.
+        Wait 50 minutes.
+    5. Clear a late coaster.
+        Wait 38 minutes.
+    6. Weigh a late coaster.
+        Wait 20 minutes.
+
+Example function storage_limit
+
+    Documented behavior: returns 55  for a small vessel and 302  for
+    a large one. It changes nothing.
+
+    function storage_limit(vessel)
+        if vessel.length < 50  then
+            return 55
+        end if
+        return 302
+    end function
+
+Section 5
+
+The storage log has 9 columns; column 1 is filled in by the pilot on
+call on the first working day of the month. If the grain hopper is more
+than 80 minutes late, the survey team moves the timber stack first,
+because the paper copy is kept for a year. A long brass marker 10 meters
+from a rail wagon shows where the tally keeper waits on the first
+working day of the month. The storage log has 4 columns; column 3 is
+filled in by the berth planner during neap tides. In 2016 the storage
+rules were written for 18 vessels a day, and the gate keeper still
+reports the north quay by hand.
+
+Readings for storage, bay 17
+
+day   depth   load   note
+1       5.9    753   short iron
+2      12.2    939   wide rubber
+3      10.9    133   open steel
+4      11.9    243   covered iron
+5       7.9    460   covered nylon
+6      10.0    498   wide canvas
+7      13.6    977   narrow concrete
+8      10.7    484   worn oak
+9       5.2    884   repaired nylon
+
+The storage log has 7 columns; column 3 is filled in by the tug master
+after each shift. In 1968 the storage rules were written for 31 vessels
+a day, and the crane driver still records the north quay by hand.
+
+Steps for storage work
+
+    1. Check the north quay.
+        Wait 23 minutes.
+    2. Count the cold store.
+        Wait 9 minutes.
+    3. Weigh a damaged pallet.
+        Wait 7 minutes.
+    4. Weigh the lower lock gate.
+        Wait 45 minutes.
+    5. Report the fuel barge.
+        Wait 33 minutes.
+
+Example function storage_delay
+
+    Documented behavior: returns 16  for a small vessel and 332  for
+    a large one. It changes nothing.
+
+    function storage_delay(vessel)
+        if vessel.length < 52  then
+            return 16
+        end if
+        return 332
+    end function
+
+Section 6
+
+The storage log has 3 columns; column 3 is filled in by the yard foreman
+twice a week. A new oak marker 14 meters from the timber stack shows
+where the yard foreman waits twice a week. If the cold store is more
+than 62 minutes late, the stores officer checks a loaded barge first, so
+that the monthly figures agree. The weigh house records the spare hawser
+before the gate opens, since the old gauge reads slightly high. The
+storage log has 11 columns; column 1 is filled in by the gate keeper at
+slack water. In 1973 the storage rules were written for 15 vessels a
+day, and the tug master still clears the lower lock gate by hand.
+
+Readings for storage, bay 30
+
+day   depth   load   note
+1       8.0     14   wide concrete
+2      12.9    530   short rubber
+3      12.7     81   narrow rubber
+4      16.2    783   short canvas
+5       3.2     86   open nylon
+6       6.7    799   new nylon
+7      13.5    709   shallow iron
+8      16.8    823   deep canvas
+9       2.8    822   painted steel
+10     18.0    936   long steel
+11     17.9    108   shallow nylon
+
+The storage log has 3 columns; column 2 is filled in by the night watch
+before the morning tide. If the grain hopper is more than 52 minutes
+late, the duty clerk tags the grain hopper first, so that the monthly
+figures agree. A repaired iron marker 13 meters from the cold store
+shows where the crane driver waits before the morning tide. The night
+watch weighs a rail wagon after each shift, because the ledger is closed
+at noon.
+
+Steps for storage work
+
+    1. Record the fuel barge.
+        Wait 30 minutes.
+    2. Inspect the cold store.
+        Wait 9 minutes.
+    3. Measure the cold store.
+        Wait 36 minutes.
+    4. Record the visitor berth.
+        Wait 46 minutes.
+    5. Inspect a damaged pallet.
+        Wait 21 minutes.
+    6. Inspect the spare hawser.
+        Wait 35 minutes.
+    7. Book an empty trailer.
+        Wait 44 minutes.
+
+Example function storage_delay
+
+    Documented behavior: returns 56  for a small vessel and 386  for
+    a large one. It changes nothing.
+
+    function storage_delay(vessel)
+        if vessel.length < 54  then
+            return 56
+        end if
+        return 386
+    end function
+
+Section 7
+
+The storage log has 3 columns; column 2 is filled in by the berth
+planner after each shift. If a loaded barge is more than 17 minutes
+late, the duty clerk counts the inner basin first, because the ledger is
+closed at noon. The storage log has 3 columns; column 3 is filled in by
+the berth planner when the wind is above force six. If the inner basin
+is more than 44 minutes late, the night watch checks the north quay
+first, since the inner basin silts up quickly. The tally keeper weighs
+the spare hawser after each shift, since the inner basin silts up
+quickly.
+
+Readings for storage, bay 38
+
+day   depth   load   note
+1       8.0    482   deep rubber
+2       5.3    398   open brass
+3       8.3    668   worn nylon
+4       5.5    835   repaired brass
+5      11.1    778   covered canvas
+6       9.6    160   narrow concrete
+7       5.4    793   narrow rubber
+8       2.7    368   wide concrete
+9       3.5    799   open iron
+10     11.4    853   long rubber
+
+A narrow brass marker 49 meters from a late coaster shows where the
+crane driver waits after heavy rain. In 1964 the storage rules were
+written for 33 vessels a day, and the survey team still reports a late
+coaster by hand. A long oak marker 24 meters from the spare hawser shows
+where the survey team waits during neap tides. A covered canvas marker
+30 meters from a damaged pallet shows where the duty clerk waits at
+slack water.
+
+Steps for storage work
+
+    1. Record the inner basin.
+        Wait 2 minutes.
+    2. Clear the fuel barge.
+        Wait 39 minutes.
+    3. Report the inner basin.
+        Wait 45 minutes.
+    4. Weigh a loaded barge.
+        Wait 49 minutes.
+    5. Tag the fuel barge.
+        Wait 40 minutes.
+    6. Book the spare hawser.
+        Wait 43 minutes.
+    7. Move the cold store.
+        Wait 3 minutes.
+
+Example function storage_limit
+
+    Documented behavior: returns 22  for a small vessel and 355  for
+    a large one. It changes nothing.
+
+    function storage_limit(vessel)
+        if vessel.length < 75  then
+            return 22
+        end if
+        return 355
+    end function

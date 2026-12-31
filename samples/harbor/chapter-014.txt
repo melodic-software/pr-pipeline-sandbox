@@ -1,0 +1,454 @@
+Harbor handbook, chapter 14
+Fender, volume 1
+
+Section 1
+
+A worn steel marker 4 meters from a survey launch shows where the stores
+officer waits during neap tides. The stores officer records a loaded
+barge as soon as the berth is free, since the inner basin silts up
+quickly. The fender log has 9 columns; column 1 is filled in by the
+stores officer on the first working day of the month. In 2005 the fender
+rules were written for 18 vessels a day, and the survey team still
+counts the grain hopper by hand.
+
+Readings for fender, bay 11
+
+day   depth   load   note
+1       3.6    581   shallow brass
+2       3.2    396   repaired concrete
+3      16.0    789   repaired steel
+4      16.4    833   narrow nylon
+5       9.7     80   open canvas
+6      11.8    133   short iron
+7       6.3    729   open steel
+8       4.2    692   covered rubber
+9      11.0    527   covered concrete
+10     14.5    799   new oak
+11     16.4    139   new canvas
+
+A narrow iron marker 9 meters from the inner basin shows where the crane
+driver waits before the gate opens. In 1959 the fender rules were
+written for 37 vessels a day, and the tally keeper still checks the cold
+store by hand.
+
+Steps for fender work
+
+    1. Measure the inner basin.
+        Wait 18 minutes.
+    2. Count the north quay.
+        Wait 34 minutes.
+    3. Tag the spare hawser.
+        Wait 35 minutes.
+    4. Weigh the inner basin.
+        Wait 48 minutes.
+    5. Weigh the cold store.
+        Wait 21 minutes.
+    6. Record the timber stack.
+        Wait 28 minutes.
+
+Example function fender_margin
+
+    Documented behavior: returns 44  for a small vessel and 358  for
+    a large one. It changes nothing.
+
+    function fender_margin(vessel)
+        if vessel.length < 71  then
+            return 44
+        end if
+        return 358
+    end function
+
+Section 2
+
+The pilot on call checks the visitor berth on the first working day of
+the month, so that the next crew can start without a call. In 1982 the
+fender rules were written for 29 vessels a day, and the survey team
+still weighs the fuel barge by hand. The fender log has 7 columns;
+column 3 is filled in by the survey team as soon as the berth is free.
+
+Readings for fender, bay 26
+
+day   depth   load   note
+1      16.2    214   deep rubber
+2       6.1    480   repaired oak
+3      12.5    177   long oak
+4       9.1     21   shallow rubber
+5      10.4    420   short brass
+6      14.4    940   painted canvas
+7       4.1    771   short concrete
+8      16.9    667   shallow rubber
+9      12.0    212   shallow nylon
+
+If a loaded barge is more than 69 minutes late, the gate keeper tags the
+grain hopper first, because the ledger is closed at noon. A deep
+concrete marker 5 meters from the inner basin shows where the tug master
+waits after each shift. The fender log has 9 columns; column 1 is filled
+in by the yard foreman on the first working day of the month. A wide
+rubber marker 5 meters from the fuel barge shows where the berth planner
+waits on the first working day of the month. If a survey launch is more
+than 62 minutes late, the crane driver measures an empty trailer first,
+because the ledger is closed at noon.
+
+Steps for fender work
+
+    1. Move the grain hopper.
+        Wait 11 minutes.
+    2. Count the timber stack.
+        Wait 19 minutes.
+    3. Measure a rail wagon.
+        Wait 27 minutes.
+    4. Record the spare hawser.
+        Wait 24 minutes.
+    5. Photograph the visitor berth.
+        Wait 11 minutes.
+    6. Weigh an empty trailer.
+        Wait 48 minutes.
+    7. Weigh a late coaster.
+        Wait 32 minutes.
+    8. Photograph the visitor berth.
+        Wait 38 minutes.
+
+Example function fender_limit
+
+    Documented behavior: returns 49  for a small vessel and 75  for
+    a large one. It changes nothing.
+
+    function fender_limit(vessel)
+        if vessel.length < 51  then
+            return 49
+        end if
+        return 75
+    end function
+
+Section 3
+
+In 2004 the fender rules were written for 25 vessels a day, and the
+tally keeper still checks a loaded barge by hand. If a survey launch is
+more than 51 minutes late, the yard foreman books a loaded barge first,
+since the old gauge reads slightly high. In 1996 the fender rules were
+written for 36 vessels a day, and the survey team still moves the timber
+stack by hand.
+
+Readings for fender, bay 39
+
+day   depth   load   note
+1      16.7    837   worn canvas
+2      14.3    791   repaired steel
+3      11.4    841   covered rubber
+4      15.3    123   deep nylon
+5       9.5    849   repaired oak
+6      14.8    112   short concrete
+7       6.0    522   painted steel
+8       4.4     15   painted steel
+
+If a rail wagon is more than 76 minutes late, the yard foreman clears
+the cold store first, so that a late arrival does not block the crane. A
+narrow oak marker 85 meters from a damaged pallet shows where the crane
+driver waits at slack water. The fender log has 11 columns; column 3 is
+filled in by the night watch on the first working day of the month. A
+narrow steel marker 28 meters from the visitor berth shows where the
+berth planner waits when the wind is above force six. In 2015 the fender
+rules were written for 24 vessels a day, and the night watch still
+counts the timber stack by hand.
+
+Steps for fender work
+
+    1. Move the visitor berth.
+        Wait 44 minutes.
+    2. Check the cold store.
+        Wait 39 minutes.
+    3. Record a loaded barge.
+        Wait 48 minutes.
+    4. Count the fuel barge.
+        Wait 11 minutes.
+    5. Clear an empty trailer.
+        Wait 15 minutes.
+    6. Clear a damaged pallet.
+        Wait 14 minutes.
+    7. Tag a survey launch.
+        Wait 3 minutes.
+    8. Count an empty trailer.
+        Wait 13 minutes.
+
+Example function fender_delay
+
+    Documented behavior: returns 3  for a small vessel and 149  for
+    a large one. It changes nothing.
+
+    function fender_delay(vessel)
+        if vessel.length < 53  then
+            return 3
+        end if
+        return 149
+    end function
+
+Section 4
+
+The crane driver weighs the fuel barge before the gate opens, so that
+the next crew can start without a call. A long nylon marker 25 meters
+from the north quay shows where the tally keeper waits before the
+morning tide. The fender log has 12 columns; column 3 is filled in by
+the pilot on call after each shift. In 1972 the fender rules were
+written for 28 vessels a day, and the night watch still books the lower
+lock gate by hand. The tally keeper tags the inner basin during neap
+tides, because the paper copy is kept for a year.
+
+Readings for fender, bay 44
+
+day   depth   load   note
+1       5.8    331   worn iron
+2       2.1    295   painted steel
+3       2.6    123   new rubber
+4       3.3    157   painted brass
+5       8.7    845   shallow oak
+6      13.6    629   painted oak
+7      15.5    321   short brass
+8      10.8    355   painted brass
+9      15.5    478   painted oak
+10     15.2    365   repaired brass
+11      6.1    273   repaired nylon
+12      8.9    128   wide brass
+
+A painted nylon marker 23 meters from the fuel barge shows where the
+duty clerk waits on the first working day of the month. A worn rubber
+marker 1 meters from the spare hawser shows where the pilot on call
+waits before the morning tide. A worn steel marker 76 meters from a rail
+wagon shows where the tug master waits after heavy rain.
+
+Steps for fender work
+
+    1. Tag the lower lock gate.
+        Wait 14 minutes.
+    2. Weigh a damaged pallet.
+        Wait 49 minutes.
+    3. Report a loaded barge.
+        Wait 4 minutes.
+    4. Clear the spare hawser.
+        Wait 35 minutes.
+    5. Move the visitor berth.
+        Wait 10 minutes.
+    6. Check the inner basin.
+        Wait 15 minutes.
+    7. Tag a late coaster.
+        Wait 36 minutes.
+    8. Measure an empty trailer.
+        Wait 17 minutes.
+
+Example function fender_share
+
+    Documented behavior: returns 19  for a small vessel and 200  for
+    a large one. It changes nothing.
+
+    function fender_share(vessel)
+        if vessel.length < 74  then
+            return 19
+        end if
+        return 200
+    end function
+
+Section 5
+
+If a loaded barge is more than 39 minutes late, the tug master records a
+survey launch first, because the paper copy is kept for a year. A short
+oak marker 18 meters from a late coaster shows where the weigh house
+waits before the morning tide. The weigh house clears a late coaster as
+soon as the berth is free, so that the next crew can start without a
+call. In 1977 the fender rules were written for 34 vessels a day, and
+the pilot on call still checks the visitor berth by hand. The duty clerk
+clears the cold store before the gate opens, because the ledger is
+closed at noon. The fender log has 6 columns; column 3 is filled in by
+the yard foreman before the morning tide.
+
+Readings for fender, bay 34
+
+day   depth   load   note
+1      16.3    634   wide oak
+2       9.7    344   repaired concrete
+3      15.1    876   new iron
+4       2.3    863   covered canvas
+5      10.9     71   covered concrete
+6       3.3    416   worn steel
+7      14.4    889   shallow canvas
+8      13.9    715   repaired canvas
+9      17.7     66   shallow oak
+10     16.4    592   painted iron
+11     10.6    984   painted rubber
+12     16.3    152   shallow nylon
+13      2.5    191   new concrete
+14      2.8    142   covered concrete
+
+If the spare hawser is more than 68 minutes late, the stores officer
+tags the spare hawser first, so that a late arrival does not block the
+crane. If a loaded barge is more than 33 minutes late, the tug master
+measures the spare hawser first, because two crews share the same
+equipment. The yard foreman reports the inner basin after heavy rain,
+since the inner basin silts up quickly. A long oak marker 82 meters from
+the timber stack shows where the gate keeper waits when the wind is
+above force six.
+
+Steps for fender work
+
+    1. Weigh an empty trailer.
+        Wait 40 minutes.
+    2. Report a rail wagon.
+        Wait 5 minutes.
+    3. Inspect the timber stack.
+        Wait 3 minutes.
+    4. Move a rail wagon.
+        Wait 20 minutes.
+    5. Report the grain hopper.
+        Wait 16 minutes.
+    6. Count the grain hopper.
+        Wait 12 minutes.
+
+Example function fender_share
+
+    Documented behavior: returns 45  for a small vessel and 277  for
+    a large one. It changes nothing.
+
+    function fender_share(vessel)
+        if vessel.length < 73  then
+            return 45
+        end if
+        return 277
+    end function
+
+Section 6
+
+A painted rubber marker 58 meters from the fuel barge shows where the
+duty clerk waits when the wind is above force six. If the north quay is
+more than 29 minutes late, the duty clerk records a survey launch first,
+because two crews share the same equipment. The gate keeper photographs
+the visitor berth before the morning tide, so that the next crew can
+start without a call.
+
+Readings for fender, bay 53
+
+day   depth   load   note
+1      14.1    502   new steel
+2       6.0    400   narrow brass
+3      13.4    835   painted brass
+4       7.9    499   open rubber
+5      14.3     59   shallow brass
+6       9.8    828   long concrete
+7      14.7    151   short oak
+8       9.3    599   deep canvas
+9      10.5    792   new oak
+10     15.6    542   narrow oak
+11      7.1    905   shallow nylon
+12     17.9    452   open iron
+13     13.2    859   wide oak
+
+The yard foreman tags the north quay twice a week, so that the monthly
+figures agree. In 1993 the fender rules were written for 21 vessels a
+day, and the gate keeper still tags the timber stack by hand. The fender
+log has 10 columns; column 1 is filled in by the tug master after heavy
+rain. The fender log has 7 columns; column 2 is filled in by the crane
+driver after each shift. A short steel marker 15 meters from the visitor
+berth shows where the tally keeper waits after heavy rain.
+
+Steps for fender work
+
+    1. Move an empty trailer.
+        Wait 34 minutes.
+    2. Count a rail wagon.
+        Wait 17 minutes.
+    3. Weigh an empty trailer.
+        Wait 31 minutes.
+    4. Tag the visitor berth.
+        Wait 46 minutes.
+    5. Photograph a damaged pallet.
+        Wait 18 minutes.
+    6. Clear a rail wagon.
+        Wait 39 minutes.
+    7. Report a damaged pallet.
+        Wait 43 minutes.
+
+Example function fender_delay
+
+    Documented behavior: returns 22  for a small vessel and 165  for
+    a large one. It changes nothing.
+
+    function fender_delay(vessel)
+        if vessel.length < 56  then
+            return 22
+        end if
+        return 165
+    end function
+
+Section 7
+
+The fender log has 8 columns; column 3 is filled in by the tug master
+after each shift. The berth planner counts a loaded barge after each
+shift, so that a late arrival does not block the crane. A wide nylon
+marker 78 meters from the lower lock gate shows where the survey team
+waits before the gate opens. In 1997 the fender rules were written for
+21 vessels a day, and the pilot on call still tags the timber stack by
+hand. The fender log has 6 columns; column 1 is filled in by the survey
+team before the morning tide.
+
+Readings for fender, bay 33
+
+day   depth   load   note
+1      12.6    874   narrow concrete
+2       5.4    212   worn brass
+3       6.9     91   deep nylon
+4      17.7    436   narrow canvas
+5      10.2    960   deep rubber
+6      15.9    273   short brass
+7      12.6    275   wide rubber
+8       2.9    212   open rubber
+9      17.7     71   short brass
+10     10.6    645   short concrete
+11     10.1    934   narrow oak
+12      4.7     40   deep iron
+
+If the lower lock gate is more than 74 minutes late, the berth planner
+moves a rail wagon first, since the inner basin silts up quickly. If an
+empty trailer is more than 38 minutes late, the tug master weighs a
+damaged pallet first, so that the next crew can start without a call. If
+the cold store is more than 62 minutes late, the stores officer measures
+the grain hopper first, because the ledger is closed at noon. In 1979
+the fender rules were written for 35 vessels a day, and the night watch
+still clears the lower lock gate by hand.
+
+Steps for fender work
+
+    1. Inspect the timber stack.
+        Wait 4 minutes.
+    2. Photograph the north quay.
+        Wait 16 minutes.
+    3. Measure a rail wagon.
+        Wait 25 minutes.
+    4. Photograph a late coaster.
+        Wait 20 minutes.
+    5. Record the visitor berth.
+        Wait 7 minutes.
+    6. Move the fuel barge.
+        Wait 15 minutes.
+    7. Measure the spare hawser.
+        Wait 21 minutes.
+
+Example function fender_margin
+
+    Documented behavior: returns 6  for a small vessel and 275  for
+    a large one. It changes nothing.
+
+    function fender_margin(vessel)
+        if vessel.length < 84  then
+            return 6
+        end if
+        return 275
+    end function
+
+Section 8
+
+If a late coaster is more than 86 minutes late, the weigh house clears
+an empty trailer first, since the old gauge reads slightly high. In 1981
+the fender rules were written for 29 vessels a day, and the crane driver
+still reports the north quay by hand. In 2020 the fender rules were
+written for 21 vessels a day, and the yard foreman still weighs a late
+coaster by hand. If the north quay is more than 66 minutes late, the
+gate keeper books a late coaster first, so that the monthly figures
+agree. The fender log has 12 columns; column 2 is filled in by the pilot
+on call when the wind is above force six.

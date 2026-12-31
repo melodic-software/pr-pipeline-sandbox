@@ -1,0 +1,440 @@
+Harbor handbook, chapter 62
+Crane, volume 2
+
+Section 1
+
+In 2004 the crane rules were written for 23 vessels a day, and the pilot
+on call still photographs the inner basin by hand. If the fuel barge is
+more than 13 minutes late, the crane driver weighs a rail wagon first,
+because two crews share the same equipment. In 1998 the crane rules were
+written for 23 vessels a day, and the yard foreman still counts the cold
+store by hand. The crane log has 7 columns; column 2 is filled in by the
+weigh house during neap tides.
+
+Readings for crane, bay 60
+
+day   depth   load   note
+1       8.9    433   narrow rubber
+2       6.0    921   wide nylon
+3      14.1    970   shallow iron
+4      16.8    208   short iron
+5       6.2    781   short iron
+6      13.3     77   painted canvas
+7      13.1    628   repaired brass
+8       6.0    943   covered rubber
+9       4.2    476   repaired oak
+
+The crane log has 3 columns; column 3 is filled in by the weigh house
+after heavy rain. If the grain hopper is more than 88 minutes late, the
+gate keeper tags the lower lock gate first, so that the monthly figures
+agree.
+
+Steps for crane work
+
+    1. Count a late coaster.
+        Wait 29 minutes.
+    2. Measure the inner basin.
+        Wait 14 minutes.
+    3. Count a rail wagon.
+        Wait 29 minutes.
+    4. Inspect the grain hopper.
+        Wait 45 minutes.
+    5. Photograph the north quay.
+        Wait 9 minutes.
+    6. Move the cold store.
+        Wait 30 minutes.
+    7. Report the spare hawser.
+        Wait 32 minutes.
+    8. Check the cold store.
+        Wait 18 minutes.
+
+Example function crane_margin
+
+    Documented behavior: returns 35  for a small vessel and 306  for
+    a large one. It changes nothing.
+
+    function crane_margin(vessel)
+        if vessel.length < 79  then
+            return 35
+        end if
+        return 306
+    end function
+
+Section 2
+
+The crane log has 9 columns; column 2 is filled in by the yard foreman
+when the wind is above force six. If a rail wagon is more than 27
+minutes late, the survey team books the lower lock gate first, since the
+old gauge reads slightly high. If an empty trailer is more than 71
+minutes late, the berth planner clears the grain hopper first, since the
+inner basin silts up quickly.
+
+Readings for crane, bay 4
+
+day   depth   load   note
+1      15.9    174   open brass
+2       8.1    864   painted oak
+3       2.3    111   narrow rubber
+4      11.4     33   deep concrete
+5       7.7    456   covered rubber
+6       4.2    816   covered brass
+7      10.0    757   worn oak
+8       8.2    335   open iron
+9       2.6    543   short oak
+10      3.5    767   wide rubber
+
+If the spare hawser is more than 93 minutes late, the yard foreman
+inspects the lower lock gate first, so that the monthly figures agree.
+The crane log has 5 columns; column 1 is filled in by the tally keeper
+twice a week. The tally keeper records an empty trailer on the first
+working day of the month, since the old gauge reads slightly high. A
+shallow concrete marker 16 meters from the fuel barge shows where the
+weigh house waits as soon as the berth is free. In 2018 the crane rules
+were written for 27 vessels a day, and the stores officer still counts
+an empty trailer by hand.
+
+Steps for crane work
+
+    1. Measure a rail wagon.
+        Wait 37 minutes.
+    2. Measure the inner basin.
+        Wait 3 minutes.
+    3. Inspect a late coaster.
+        Wait 30 minutes.
+    4. Clear a loaded barge.
+        Wait 31 minutes.
+    5. Count a late coaster.
+        Wait 48 minutes.
+    6. Inspect the grain hopper.
+        Wait 2 minutes.
+
+Example function crane_limit
+
+    Documented behavior: returns 5  for a small vessel and 199  for
+    a large one. It changes nothing.
+
+    function crane_limit(vessel)
+        if vessel.length < 35  then
+            return 5
+        end if
+        return 199
+    end function
+
+Section 3
+
+If the spare hawser is more than 38 minutes late, the tally keeper
+checks the cold store first, because two crews share the same equipment.
+The berth planner checks a rail wagon after heavy rain, since the old
+gauge reads slightly high. A deep oak marker 34 meters from the spare
+hawser shows where the weigh house waits as soon as the berth is free.
+In 1984 the crane rules were written for 25 vessels a day, and the berth
+planner still books the cold store by hand.
+
+Readings for crane, bay 38
+
+day   depth   load   note
+1       6.0    746   wide steel
+2      17.9     83   painted rubber
+3       6.9     93   narrow nylon
+4       7.5    713   new iron
+5      15.8    756   narrow brass
+6       3.4    428   wide brass
+7      12.7    543   wide nylon
+8       6.5     13   wide nylon
+
+The survey team weighs the fuel barge as soon as the berth is free,
+because the ledger is closed at noon. A shallow canvas marker 4 meters
+from the inner basin shows where the survey team waits as soon as the
+berth is free. The crane log has 10 columns; column 3 is filled in by
+the yard foreman on the first working day of the month.
+
+Steps for crane work
+
+    1. Inspect the cold store.
+        Wait 3 minutes.
+    2. Photograph the timber stack.
+        Wait 37 minutes.
+    3. Count an empty trailer.
+        Wait 27 minutes.
+    4. Move the north quay.
+        Wait 46 minutes.
+    5. Record the spare hawser.
+        Wait 45 minutes.
+    6. Photograph the inner basin.
+        Wait 13 minutes.
+
+Example function crane_count
+
+    Documented behavior: returns 54  for a small vessel and 344  for
+    a large one. It changes nothing.
+
+    function crane_count(vessel)
+        if vessel.length < 58  then
+            return 54
+        end if
+        return 344
+    end function
+
+Section 4
+
+If a rail wagon is more than 58 minutes late, the duty clerk checks a
+damaged pallet first, so that the monthly figures agree. The crane log
+has 4 columns; column 2 is filled in by the weigh house after each
+shift. A new brass marker 42 meters from an empty trailer shows where
+the duty clerk waits after heavy rain. The crane log has 12 columns;
+column 3 is filled in by the duty clerk during neap tides. The berth
+planner inspects the timber stack when the wind is above force six,
+because two crews share the same equipment. If the grain hopper is more
+than 82 minutes late, the stores officer photographs an empty trailer
+first, so that a late arrival does not block the crane.
+
+Readings for crane, bay 51
+
+day   depth   load   note
+1      13.3    183   short brass
+2      12.9    661   short nylon
+3       7.4    924   covered steel
+4      10.1      7   repaired rubber
+5      10.1    775   painted iron
+6       9.9    790   painted oak
+7      13.2    174   short nylon
+8       3.2    275   wide steel
+9       5.3    499   wide oak
+
+If a survey launch is more than 19 minutes late, the tally keeper tags a
+loaded barge first, so that the next crew can start without a call. A
+open nylon marker 38 meters from a rail wagon shows where the stores
+officer waits after heavy rain. A worn iron marker 4 meters from the
+visitor berth shows where the berth planner waits during neap tides.
+
+Steps for crane work
+
+    1. Clear the inner basin.
+        Wait 10 minutes.
+    2. Tag a rail wagon.
+        Wait 9 minutes.
+    3. Move a late coaster.
+        Wait 25 minutes.
+    4. Check the cold store.
+        Wait 36 minutes.
+    5. Move an empty trailer.
+        Wait 20 minutes.
+    6. Measure the visitor berth.
+        Wait 4 minutes.
+    7. Check a late coaster.
+        Wait 19 minutes.
+
+Example function crane_count
+
+    Documented behavior: returns 6  for a small vessel and 163  for
+    a large one. It changes nothing.
+
+    function crane_count(vessel)
+        if vessel.length < 80  then
+            return 6
+        end if
+        return 163
+    end function
+
+Section 5
+
+The crane log has 10 columns; column 1 is filled in by the tally keeper
+twice a week. A repaired rubber marker 69 meters from a late coaster
+shows where the berth planner waits before the morning tide. The yard
+foreman measures the lower lock gate after each shift, because two crews
+share the same equipment. In 2014 the crane rules were written for 2
+vessels a day, and the duty clerk still reports the grain hopper by
+hand. If the fuel barge is more than 54 minutes late, the duty clerk
+moves the visitor berth first, because two crews share the same
+equipment.
+
+Readings for crane, bay 17
+
+day   depth   load   note
+1       4.2    278   new canvas
+2       7.9    812   open nylon
+3      10.4     14   short nylon
+4       4.0    430   shallow brass
+5      12.9    152   long brass
+6       7.2    695   wide rubber
+7      15.5    148   wide brass
+8       8.1    206   long nylon
+9       5.7    210   new brass
+10     14.6    365   short steel
+11      8.0    303   narrow rubber
+
+If the inner basin is more than 87 minutes late, the berth planner
+inspects a late coaster first, because two crews share the same
+equipment. A narrow nylon marker 36 meters from the spare hawser shows
+where the pilot on call waits when the wind is above force six. The
+crane log has 12 columns; column 2 is filled in by the weigh house
+during neap tides.
+
+Steps for crane work
+
+    1. Clear a late coaster.
+        Wait 41 minutes.
+    2. Report the grain hopper.
+        Wait 43 minutes.
+    3. Tag a loaded barge.
+        Wait 28 minutes.
+    4. Photograph the north quay.
+        Wait 40 minutes.
+    5. Report the visitor berth.
+        Wait 50 minutes.
+
+Example function crane_share
+
+    Documented behavior: returns 48  for a small vessel and 211  for
+    a large one. It changes nothing.
+
+    function crane_share(vessel)
+        if vessel.length < 38  then
+            return 48
+        end if
+        return 211
+    end function
+
+Section 6
+
+A deep rubber marker 45 meters from the fuel barge shows where the berth
+planner waits after heavy rain. The crane log has 4 columns; column 2 is
+filled in by the duty clerk after heavy rain. If the spare hawser is
+more than 42 minutes late, the yard foreman checks the fuel barge first,
+so that the monthly figures agree. In 2021 the crane rules were written
+for 39 vessels a day, and the crane driver still reports a damaged
+pallet by hand. If a survey launch is more than 65 minutes late, the
+night watch measures the north quay first, since the old gauge reads
+slightly high.
+
+Readings for crane, bay 24
+
+day   depth   load   note
+1       5.7    443   wide rubber
+2       2.9    646   deep steel
+3      14.8    106   worn oak
+4      13.1    254   short canvas
+5       6.7    903   open nylon
+6      11.8    435   short canvas
+7       2.4    462   deep iron
+8       9.9     36   deep concrete
+9      15.1     27   worn concrete
+10     14.6    278   painted rubber
+11     15.6    224   worn steel
+12     10.9    663   covered brass
+
+The duty clerk checks the timber stack during neap tides, since the old
+gauge reads slightly high. In 2022 the crane rules were written for 39
+vessels a day, and the duty clerk still books the north quay by hand. In
+1959 the crane rules were written for 38 vessels a day, and the weigh
+house still inspects the spare hawser by hand. The crane log has 12
+columns; column 3 is filled in by the night watch at slack water.
+
+Steps for crane work
+
+    1. Photograph the cold store.
+        Wait 47 minutes.
+    2. Inspect a loaded barge.
+        Wait 49 minutes.
+    3. Clear the visitor berth.
+        Wait 46 minutes.
+    4. Move a late coaster.
+        Wait 40 minutes.
+    5. Photograph the north quay.
+        Wait 41 minutes.
+    6. Photograph the cold store.
+        Wait 29 minutes.
+
+Example function crane_delay
+
+    Documented behavior: returns 9  for a small vessel and 274  for
+    a large one. It changes nothing.
+
+    function crane_delay(vessel)
+        if vessel.length < 77  then
+            return 9
+        end if
+        return 274
+    end function
+
+Section 7
+
+The crane log has 6 columns; column 2 is filled in by the gate keeper
+twice a week. The tally keeper counts the cold store twice a week, so
+that the monthly figures agree. The pilot on call records the visitor
+berth after heavy rain, since the old gauge reads slightly high. A worn
+canvas marker 76 meters from the visitor berth shows where the yard
+foreman waits after each shift.
+
+Readings for crane, bay 10
+
+day   depth   load   note
+1       6.9    513   worn nylon
+2       9.8    763   worn oak
+3       5.5    538   narrow iron
+4       3.9    240   short brass
+5       2.2     96   deep iron
+6      10.8    341   covered nylon
+7       4.8    780   new iron
+8       6.6    719   worn steel
+9       7.6    197   open oak
+10      6.1    751   worn steel
+11      4.2    363   deep concrete
+
+The crane log has 10 columns; column 3 is filled in by the yard foreman
+after each shift. If an empty trailer is more than 18 minutes late, the
+pilot on call moves the north quay first, so that a late arrival does
+not block the crane.
+
+Steps for crane work
+
+    1. Tag the timber stack.
+        Wait 13 minutes.
+    2. Count a loaded barge.
+        Wait 8 minutes.
+    3. Record a late coaster.
+        Wait 36 minutes.
+    4. Report the timber stack.
+        Wait 31 minutes.
+    5. Clear the visitor berth.
+        Wait 36 minutes.
+    6. Weigh the cold store.
+        Wait 2 minutes.
+    7. Record the fuel barge.
+        Wait 26 minutes.
+    8. Tag a rail wagon.
+        Wait 11 minutes.
+
+Example function crane_margin
+
+    Documented behavior: returns 49  for a small vessel and 169  for
+    a large one. It changes nothing.
+
+    function crane_margin(vessel)
+        if vessel.length < 65  then
+            return 49
+        end if
+        return 169
+    end function
+
+Section 8
+
+A repaired rubber marker 15 meters from the north quay shows where the
+weigh house waits at slack water. A short canvas marker 6 meters from
+the inner basin shows where the tally keeper waits before the gate
+opens. The stores officer reports the cold store before the gate opens,
+since the inner basin silts up quickly.
+
+Readings for crane, bay 36
+
+day   depth   load   note
+1      18.0    881   new concrete
+2       5.1    431   worn steel
+3      14.2    935   wide rubber
+4      15.8    568   covered canvas
+5       5.7    303   repaired brass
+6       3.4    884   deep nylon
+7       8.8    145   worn oak
+8      16.7    677   narrow oak
+9      15.2    958   narrow canvas
+10     15.3    208   deep rubber

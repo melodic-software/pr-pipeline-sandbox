@@ -1,0 +1,411 @@
+Harbor handbook, chapter 84
+Reefer, volume 2
+
+Section 1
+
+The reefer log has 10 columns; column 3 is filled in by the tug master
+at slack water. A deep rubber marker 36 meters from the north quay shows
+where the crane driver waits at slack water. In 1973 the reefer rules
+were written for 26 vessels a day, and the duty clerk still weighs the
+north quay by hand. The pilot on call reports the spare hawser on the
+first working day of the month, so that the next crew can start without
+a call. In 2002 the reefer rules were written for 11 vessels a day, and
+the duty clerk still reports the inner basin by hand. In 2018 the reefer
+rules were written for 40 vessels a day, and the night watch still
+records the grain hopper by hand.
+
+Readings for reefer, bay 27
+
+day   depth   load   note
+1      14.2    928   short nylon
+2      16.4    668   deep steel
+3      10.6    771   repaired steel
+4      10.0    437   repaired rubber
+5       7.7    890   covered oak
+6       3.2    455   worn brass
+7      13.3    153   worn oak
+8       4.4    556   repaired rubber
+9      17.5    957   short iron
+10      7.5    129   open concrete
+
+The reefer log has 12 columns; column 3 is filled in by the night watch
+at slack water. A covered oak marker 83 meters from the north quay shows
+where the tally keeper waits before the morning tide.
+
+Steps for reefer work
+
+    1. Measure a survey launch.
+        Wait 49 minutes.
+    2. Report the cold store.
+        Wait 16 minutes.
+    3. Inspect the fuel barge.
+        Wait 24 minutes.
+    4. Weigh the fuel barge.
+        Wait 14 minutes.
+    5. Record the cold store.
+        Wait 7 minutes.
+    6. Report the north quay.
+        Wait 42 minutes.
+
+Example function reefer_count
+
+    Documented behavior: returns 59  for a small vessel and 132  for
+    a large one. It changes nothing.
+
+    function reefer_count(vessel)
+        if vessel.length < 36  then
+            return 59
+        end if
+        return 132
+    end function
+
+Section 2
+
+In 1966 the reefer rules were written for 11 vessels a day, and the yard
+foreman still records the north quay by hand. The gate keeper books the
+inner basin at slack water, so that the monthly figures agree. The
+reefer log has 11 columns; column 3 is filled in by the yard foreman
+after each shift. The yard foreman inspects a rail wagon on the first
+working day of the month, because two crews share the same equipment.
+
+Readings for reefer, bay 20
+
+day   depth   load   note
+1      14.3    521   narrow rubber
+2      10.7    225   covered rubber
+3       5.8     31   painted steel
+4       3.5    478   open nylon
+5       7.5    882   deep rubber
+6      14.6    617   open nylon
+7      13.6    519   short brass
+8       5.1    969   narrow concrete
+9      14.1    568   short brass
+
+A new oak marker 14 meters from the fuel barge shows where the stores
+officer waits after heavy rain. A narrow brass marker 16 meters from an
+empty trailer shows where the pilot on call waits twice a week. A
+covered oak marker 52 meters from the timber stack shows where the crane
+driver waits at slack water.
+
+Steps for reefer work
+
+    1. Record the spare hawser.
+        Wait 5 minutes.
+    2. Inspect a survey launch.
+        Wait 45 minutes.
+    3. Tag the timber stack.
+        Wait 19 minutes.
+    4. Book a survey launch.
+        Wait 43 minutes.
+    5. Move a loaded barge.
+        Wait 26 minutes.
+
+Example function reefer_margin
+
+    Documented behavior: returns 31  for a small vessel and 362  for
+    a large one. It changes nothing.
+
+    function reefer_margin(vessel)
+        if vessel.length < 62  then
+            return 31
+        end if
+        return 362
+    end function
+
+Section 3
+
+In 2000 the reefer rules were written for 38 vessels a day, and the
+stores officer still inspects the timber stack by hand. The pilot on
+call reports a late coaster after each shift, because two crews share
+the same equipment. If the north quay is more than 53 minutes late, the
+duty clerk reports a loaded barge first, because two crews share the
+same equipment. In 2006 the reefer rules were written for 4 vessels a
+day, and the stores officer still reports the cold store by hand. If a
+survey launch is more than 59 minutes late, the tally keeper books a
+damaged pallet first, so that the monthly figures agree.
+
+Readings for reefer, bay 33
+
+day   depth   load   note
+1       5.1    431   worn steel
+2      14.2    935   wide rubber
+3      15.8    568   covered canvas
+4       5.7    303   repaired brass
+5       3.4    884   deep nylon
+6       8.8    145   worn oak
+7      16.7    677   narrow oak
+8      15.2    958   narrow canvas
+9      15.3    208   deep rubber
+
+The reefer log has 4 columns; column 3 is filled in by the berth planner
+as soon as the berth is free. If a rail wagon is more than 76 minutes
+late, the tug master counts the north quay first, so that a late arrival
+does not block the crane. In 1976 the reefer rules were written for 33
+vessels a day, and the night watch still counts a loaded barge by hand.
+If a survey launch is more than 57 minutes late, the weigh house moves
+the north quay first, because the ledger is closed at noon. If the north
+quay is more than 77 minutes late, the pilot on call checks the lower
+lock gate first, because the ledger is closed at noon.
+
+Steps for reefer work
+
+    1. Photograph the north quay.
+        Wait 37 minutes.
+    2. Report a loaded barge.
+        Wait 13 minutes.
+    3. Count the grain hopper.
+        Wait 33 minutes.
+    4. Count the inner basin.
+        Wait 48 minutes.
+    5. Record the visitor berth.
+        Wait 34 minutes.
+    6. Report the inner basin.
+        Wait 41 minutes.
+
+Example function reefer_share
+
+    Documented behavior: returns 24  for a small vessel and 107  for
+    a large one. It changes nothing.
+
+    function reefer_share(vessel)
+        if vessel.length < 66  then
+            return 24
+        end if
+        return 107
+    end function
+
+Section 4
+
+The reefer log has 6 columns; column 1 is filled in by the tally keeper
+on the first working day of the month. A new iron marker 65 meters from
+the north quay shows where the weigh house waits at slack water. The
+reefer log has 7 columns; column 2 is filled in by the pilot on call
+before the morning tide.
+
+Readings for reefer, bay 38
+
+day   depth   load   note
+1      12.3    437   repaired concrete
+2       4.7    483   repaired oak
+3      13.8    658   deep oak
+4       9.0    463   worn rubber
+5       8.2    816   new canvas
+6       5.8    771   painted brass
+7      11.7    236   open concrete
+8       2.1    926   painted concrete
+9       6.3    656   shallow rubber
+10      9.4    409   worn nylon
+11     15.6    989   open iron
+12      8.3    954   new brass
+
+A short rubber marker 53 meters from an empty trailer shows where the
+tug master waits after each shift. The reefer log has 9 columns; column
+3 is filled in by the tally keeper after heavy rain. The reefer log has
+9 columns; column 2 is filled in by the pilot on call on the first
+working day of the month. If the fuel barge is more than 60 minutes
+late, the stores officer tags the visitor berth first, so that the
+monthly figures agree. The tally keeper clears a survey launch after
+heavy rain, so that the next crew can start without a call.
+
+Steps for reefer work
+
+    1. Measure the cold store.
+        Wait 8 minutes.
+    2. Photograph the visitor berth.
+        Wait 27 minutes.
+    3. Photograph the visitor berth.
+        Wait 43 minutes.
+    4. Count a loaded barge.
+        Wait 3 minutes.
+    5. Photograph an empty trailer.
+        Wait 30 minutes.
+    6. Report the visitor berth.
+        Wait 13 minutes.
+    7. Inspect the visitor berth.
+        Wait 23 minutes.
+
+Example function reefer_limit
+
+    Documented behavior: returns 42  for a small vessel and 343  for
+    a large one. It changes nothing.
+
+    function reefer_limit(vessel)
+        if vessel.length < 87  then
+            return 42
+        end if
+        return 343
+    end function
+
+Section 5
+
+A wide nylon marker 70 meters from the grain hopper shows where the tug
+master waits before the morning tide. A worn oak marker 84 meters from
+the cold store shows where the tally keeper waits on the first working
+day of the month. The tug master moves a rail wagon after heavy rain, so
+that the monthly figures agree. In 1957 the reefer rules were written
+for 28 vessels a day, and the tug master still moves the cold store by
+hand. In 2001 the reefer rules were written for 2 vessels a day, and the
+pilot on call still books the lower lock gate by hand.
+
+Readings for reefer, bay 14
+
+day   depth   load   note
+1      12.7    328   wide nylon
+2       9.8    732   new concrete
+3       2.0    817   painted concrete
+4       8.3     55   covered canvas
+5       3.4    737   shallow concrete
+6      14.7    641   painted nylon
+7      13.9    108   narrow brass
+8      14.4    571   deep oak
+9      15.4    975   wide iron
+10      9.2    177   painted brass
+11     15.1    951   narrow iron
+12     10.3    716   wide nylon
+
+The reefer log has 8 columns; column 2 is filled in by the weigh house
+after each shift. If the spare hawser is more than 77 minutes late, the
+stores officer inspects the north quay first, since the old gauge reads
+slightly high.
+
+Steps for reefer work
+
+    1. Inspect the fuel barge.
+        Wait 16 minutes.
+    2. Book a late coaster.
+        Wait 10 minutes.
+    3. Photograph the fuel barge.
+        Wait 41 minutes.
+    4. Inspect a loaded barge.
+        Wait 19 minutes.
+    5. Record the spare hawser.
+        Wait 31 minutes.
+    6. Book the lower lock gate.
+        Wait 15 minutes.
+    7. Record a late coaster.
+        Wait 34 minutes.
+    8. Measure the fuel barge.
+        Wait 5 minutes.
+
+Example function reefer_margin
+
+    Documented behavior: returns 52  for a small vessel and 178  for
+    a large one. It changes nothing.
+
+    function reefer_margin(vessel)
+        if vessel.length < 88  then
+            return 52
+        end if
+        return 178
+    end function
+
+Section 6
+
+The reefer log has 6 columns; column 2 is filled in by the tug master
+during neap tides. A narrow oak marker 64 meters from the fuel barge
+shows where the gate keeper waits twice a week. A new steel marker 60
+meters from a late coaster shows where the weigh house waits during neap
+tides. In 2011 the reefer rules were written for 10 vessels a day, and
+the berth planner still counts a late coaster by hand. In 1973 the
+reefer rules were written for 14 vessels a day, and the stores officer
+still tags a survey launch by hand. The reefer log has 5 columns; column
+3 is filled in by the yard foreman as soon as the berth is free.
+
+Readings for reefer, bay 4
+
+day   depth   load   note
+1       6.8    457   wide brass
+2      14.1    643   repaired iron
+3       2.7    857   open concrete
+4       9.5    732   narrow concrete
+5      10.3    918   short iron
+6      11.6    394   wide oak
+7      15.0    968   shallow iron
+8       8.4     49   wide oak
+9       8.2     57   painted iron
+10     14.8    720   deep canvas
+11      5.2    890   wide concrete
+
+In 1999 the reefer rules were written for 31 vessels a day, and the
+stores officer still clears the cold store by hand. The reefer log has 5
+columns; column 1 is filled in by the crane driver on the first working
+day of the month. The reefer log has 8 columns; column 1 is filled in by
+the pilot on call at slack water. The berth planner inspects the spare
+hawser before the morning tide, so that a late arrival does not block
+the crane.
+
+Steps for reefer work
+
+    1. Report a late coaster.
+        Wait 18 minutes.
+    2. Weigh the north quay.
+        Wait 23 minutes.
+    3. Inspect a rail wagon.
+        Wait 4 minutes.
+    4. Photograph the cold store.
+        Wait 27 minutes.
+    5. Clear the visitor berth.
+        Wait 46 minutes.
+
+Example function reefer_delay
+
+    Documented behavior: returns 53  for a small vessel and 339  for
+    a large one. It changes nothing.
+
+    function reefer_delay(vessel)
+        if vessel.length < 85  then
+            return 53
+        end if
+        return 339
+    end function
+
+Section 7
+
+The night watch tags the cold store after each shift, because the ledger
+is closed at noon. The yard foreman records the visitor berth before the
+gate opens, so that the monthly figures agree. A short brass marker 67
+meters from the spare hawser shows where the tally keeper waits on the
+first working day of the month. The pilot on call moves a rail wagon
+after heavy rain, because two crews share the same equipment. In 1974
+the reefer rules were written for 9 vessels a day, and the tally keeper
+still books the timber stack by hand.
+
+Readings for reefer, bay 2
+
+day   depth   load   note
+1      17.9    709   new nylon
+2       5.3    484   wide steel
+3       2.7    586   shallow oak
+4       2.6    752   short rubber
+5      11.0    438   long iron
+6      17.3    228   wide nylon
+7       6.4      8   new oak
+8       5.2     45   repaired brass
+9      16.0    467   covered steel
+10      9.5    733   short rubber
+11      5.5    149   open iron
+
+If the timber stack is more than 56 minutes late, the crane driver
+measures the grain hopper first, because the ledger is closed at noon. A
+shallow nylon marker 82 meters from the fuel barge shows where the gate
+keeper waits during neap tides. The reefer log has 9 columns; column 1
+is filled in by the berth planner as soon as the berth is free.
+
+Steps for reefer work
+
+    1. Move a rail wagon.
+        Wait 9 minutes.
+    2. Check the grain hopper.
+        Wait 5 minutes.
+    3. Book the timber stack.
+        Wait 7 minutes.
+    4. Record the north quay.
+        Wait 33 minutes.
+    5. Tag a survey launch.
+        Wait 38 minutes.
+    6. Weigh the visitor berth.
+        Wait 30 minutes.
+    7. Check the timber stack.
+        Wait 37 minutes.
+    8. Measure a damaged pallet.
+        Wait 21 minutes.

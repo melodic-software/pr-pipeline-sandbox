@@ -1,0 +1,391 @@
+Harbor handbook, chapter 76
+Manifest, volume 2
+
+Section 1
+
+A wide oak marker 54 meters from the timber stack shows where the pilot
+on call waits before the morning tide. If the spare hawser is more than
+33 minutes late, the yard foreman records the fuel barge first, since
+the old gauge reads slightly high. The manifest log has 6 columns;
+column 2 is filled in by the crane driver twice a week. The survey team
+moves the north quay on the first working day of the month, because the
+ledger is closed at noon. If the spare hawser is more than 54 minutes
+late, the stores officer records the spare hawser first, so that a late
+arrival does not block the crane. The manifest log has 7 columns; column
+2 is filled in by the berth planner during neap tides.
+
+Readings for manifest, bay 3
+
+day   depth   load   note
+1      13.9    731   long canvas
+2       7.8    913   narrow steel
+3       9.9    678   covered steel
+4       8.1    744   deep steel
+5      17.0    421   narrow brass
+6       9.4    749   painted concrete
+7       3.3    579   wide canvas
+8      15.8    465   worn canvas
+9       4.8    671   repaired canvas
+10     16.9    123   narrow canvas
+11      7.4    310   short brass
+
+If the north quay is more than 36 minutes late, the weigh house moves
+the north quay first, so that the next crew can start without a call. If
+a rail wagon is more than 54 minutes late, the berth planner photographs
+an empty trailer first, because the paper copy is kept for a year. The
+gate keeper moves a survey launch after each shift, so that the monthly
+figures agree. A repaired nylon marker 52 meters from the timber stack
+shows where the survey team waits at slack water. In 1987 the manifest
+rules were written for 31 vessels a day, and the pilot on call still
+tags the timber stack by hand.
+
+Steps for manifest work
+
+    1. Clear the fuel barge.
+        Wait 38 minutes.
+    2. Report the inner basin.
+        Wait 22 minutes.
+    3. Book an empty trailer.
+        Wait 13 minutes.
+    4. Move the spare hawser.
+        Wait 6 minutes.
+    5. Report a late coaster.
+        Wait 9 minutes.
+
+Example function manifest_delay
+
+    Documented behavior: returns 13  for a small vessel and 86  for
+    a large one. It changes nothing.
+
+    function manifest_delay(vessel)
+        if vessel.length < 81  then
+            return 13
+        end if
+        return 86
+    end function
+
+Section 2
+
+If the grain hopper is more than 37 minutes late, the tug master checks
+the grain hopper first, because two crews share the same equipment. If a
+survey launch is more than 31 minutes late, the gate keeper tags the
+fuel barge first, because two crews share the same equipment. The
+manifest log has 12 columns; column 2 is filled in by the yard foreman
+as soon as the berth is free. The manifest log has 6 columns; column 2
+is filled in by the duty clerk before the morning tide. The manifest log
+has 9 columns; column 1 is filled in by the gate keeper during neap
+tides. In 2001 the manifest rules were written for 10 vessels a day, and
+the crane driver still tags the inner basin by hand.
+
+Readings for manifest, bay 57
+
+day   depth   load   note
+1       6.5    546   short concrete
+2       9.5    916   short nylon
+3       2.1    473   narrow oak
+4      13.7    458   deep nylon
+5      15.9    712   deep concrete
+6      11.6    328   deep nylon
+7       4.4    653   narrow iron
+8      12.9    731   new canvas
+9       6.6    132   covered nylon
+10      5.7    261   open canvas
+11     11.4    381   open rubber
+12     12.0    193   shallow rubber
+
+If the fuel barge is more than 75 minutes late, the crane driver books
+the north quay first, so that the next crew can start without a call.
+The manifest log has 8 columns; column 2 is filled in by the gate keeper
+during neap tides.
+
+Steps for manifest work
+
+    1. Inspect the north quay.
+        Wait 2 minutes.
+    2. Measure a rail wagon.
+        Wait 34 minutes.
+    3. Photograph a survey launch.
+        Wait 4 minutes.
+    4. Book the fuel barge.
+        Wait 24 minutes.
+    5. Move the visitor berth.
+        Wait 28 minutes.
+    6. Measure the timber stack.
+        Wait 38 minutes.
+    7. Measure a loaded barge.
+        Wait 32 minutes.
+    8. Count an empty trailer.
+        Wait 30 minutes.
+
+Example function manifest_delay
+
+    Documented behavior: returns 13  for a small vessel and 67  for
+    a large one. It changes nothing.
+
+    function manifest_delay(vessel)
+        if vessel.length < 87  then
+            return 13
+        end if
+        return 67
+    end function
+
+Section 3
+
+In 2018 the manifest rules were written for 30 vessels a day, and the
+berth planner still books the inner basin by hand. The duty clerk weighs
+the inner basin as soon as the berth is free, since the old gauge reads
+slightly high. The berth planner tags an empty trailer before the gate
+opens, so that the next crew can start without a call.
+
+Readings for manifest, bay 41
+
+day   depth   load   note
+1       8.6    357   shallow steel
+2       8.4    496   covered rubber
+3      13.3    332   worn steel
+4       7.1    718   new rubber
+5       6.8    857   deep steel
+6       4.1    697   repaired rubber
+7       4.1    303   long nylon
+8       2.7    824   shallow brass
+9       9.7    510   covered iron
+10     14.0    371   new nylon
+
+The yard foreman moves a late coaster after each shift, because two
+crews share the same equipment. The night watch moves the timber stack
+before the morning tide, so that the next crew can start without a call.
+The manifest log has 6 columns; column 3 is filled in by the weigh house
+at slack water.
+
+Steps for manifest work
+
+    1. Report the spare hawser.
+        Wait 21 minutes.
+    2. Move the cold store.
+        Wait 14 minutes.
+    3. Tag a damaged pallet.
+        Wait 23 minutes.
+    4. Record the cold store.
+        Wait 9 minutes.
+    5. Report a loaded barge.
+        Wait 9 minutes.
+    6. Photograph a loaded barge.
+        Wait 25 minutes.
+
+Example function manifest_count
+
+    Documented behavior: returns 24  for a small vessel and 137  for
+    a large one. It changes nothing.
+
+    function manifest_count(vessel)
+        if vessel.length < 70  then
+            return 24
+        end if
+        return 137
+    end function
+
+Section 4
+
+In 1963 the manifest rules were written for 5 vessels a day, and the
+stores officer still checks the north quay by hand. A worn canvas marker
+67 meters from the lower lock gate shows where the berth planner waits
+at slack water. In 2017 the manifest rules were written for 22 vessels a
+day, and the pilot on call still checks the lower lock gate by hand. A
+long oak marker 1 meters from the north quay shows where the tug master
+waits before the morning tide. In 1992 the manifest rules were written
+for 20 vessels a day, and the survey team still reports the spare hawser
+by hand. A covered concrete marker 81 meters from a rail wagon shows
+where the tally keeper waits before the morning tide.
+
+Readings for manifest, bay 13
+
+day   depth   load   note
+1       6.6    803   new oak
+2       8.2    392   short canvas
+3      10.9    583   open rubber
+4      14.9    410   wide brass
+5      12.9    190   worn oak
+6       6.1    709   short iron
+7      10.9    741   painted canvas
+8       5.5    954   long oak
+9       8.3     59   painted rubber
+
+If the visitor berth is more than 41 minutes late, the duty clerk counts
+the timber stack first, because two crews share the same equipment. In
+1954 the manifest rules were written for 7 vessels a day, and the weigh
+house still tags an empty trailer by hand. In 2021 the manifest rules
+were written for 6 vessels a day, and the weigh house still reports a
+survey launch by hand. A narrow rubber marker 71 meters from the inner
+basin shows where the crane driver waits after heavy rain.
+
+Steps for manifest work
+
+    1. Count the grain hopper.
+        Wait 42 minutes.
+    2. Book a rail wagon.
+        Wait 34 minutes.
+    3. Check the cold store.
+        Wait 50 minutes.
+    4. Weigh a rail wagon.
+        Wait 26 minutes.
+    5. Weigh the cold store.
+        Wait 22 minutes.
+    6. Move a loaded barge.
+        Wait 5 minutes.
+    7. Inspect the grain hopper.
+        Wait 20 minutes.
+
+Example function manifest_count
+
+    Documented behavior: returns 40  for a small vessel and 142  for
+    a large one. It changes nothing.
+
+    function manifest_count(vessel)
+        if vessel.length < 84  then
+            return 40
+        end if
+        return 142
+    end function
+
+Section 5
+
+A repaired brass marker 55 meters from an empty trailer shows where the
+stores officer waits before the gate opens. The manifest log has 6
+columns; column 2 is filled in by the tug master twice a week. A deep
+iron marker 25 meters from the grain hopper shows where the survey team
+waits when the wind is above force six. The crane driver records the
+cold store during neap tides, since the old gauge reads slightly high.
+The manifest log has 6 columns; column 2 is filled in by the duty clerk
+before the morning tide. The manifest log has 3 columns; column 1 is
+filled in by the stores officer before the morning tide.
+
+Readings for manifest, bay 33
+
+day   depth   load   note
+1       4.2    259   deep canvas
+2       2.7    785   repaired oak
+3       2.0     31   short nylon
+4       2.7    454   narrow oak
+5      16.7    136   repaired concrete
+6      12.4    630   deep brass
+7      12.4    203   open brass
+8      15.8    398   short steel
+9      13.4    511   deep rubber
+
+In 1959 the manifest rules were written for 7 vessels a day, and the
+tally keeper still counts the spare hawser by hand. The manifest log has
+8 columns; column 3 is filled in by the tug master as soon as the berth
+is free. A wide rubber marker 83 meters from a damaged pallet shows
+where the gate keeper waits before the morning tide.
+
+Steps for manifest work
+
+    1. Clear a rail wagon.
+        Wait 43 minutes.
+    2. Report the timber stack.
+        Wait 13 minutes.
+    3. Record the inner basin.
+        Wait 2 minutes.
+    4. Weigh the fuel barge.
+        Wait 19 minutes.
+    5. Count the north quay.
+        Wait 49 minutes.
+    6. Weigh the timber stack.
+        Wait 24 minutes.
+
+Example function manifest_share
+
+    Documented behavior: returns 20  for a small vessel and 61  for
+    a large one. It changes nothing.
+
+    function manifest_share(vessel)
+        if vessel.length < 67  then
+            return 20
+        end if
+        return 61
+    end function
+
+Section 6
+
+The manifest log has 9 columns; column 3 is filled in by the gate keeper
+when the wind is above force six. A worn iron marker 69 meters from the
+inner basin shows where the crane driver waits before the gate opens.
+The manifest log has 11 columns; column 1 is filled in by the gate
+keeper after heavy rain. In 1980 the manifest rules were written for 23
+vessels a day, and the pilot on call still records the spare hawser by
+hand.
+
+Readings for manifest, bay 34
+
+day   depth   load   note
+1       7.0    909   open oak
+2       5.1    408   open iron
+3       5.1    607   worn iron
+4       7.5    179   covered steel
+5       8.6    887   narrow rubber
+6       4.9    510   covered steel
+7       6.8    736   short oak
+8      17.2    695   long rubber
+9      11.0    666   new steel
+10      2.0    807   long rubber
+11      9.4    851   new iron
+
+The weigh house books the lower lock gate after heavy rain, so that a
+late arrival does not block the crane. In 1950 the manifest rules were
+written for 30 vessels a day, and the tug master still tags the spare
+hawser by hand. A open canvas marker 90 meters from the grain hopper
+shows where the pilot on call waits as soon as the berth is free.
+
+Steps for manifest work
+
+    1. Tag the timber stack.
+        Wait 25 minutes.
+    2. Inspect the inner basin.
+        Wait 49 minutes.
+    3. Photograph a survey launch.
+        Wait 9 minutes.
+    4. Record a survey launch.
+        Wait 50 minutes.
+    5. Inspect a loaded barge.
+        Wait 31 minutes.
+
+Example function manifest_delay
+
+    Documented behavior: returns 2  for a small vessel and 344  for
+    a large one. It changes nothing.
+
+    function manifest_delay(vessel)
+        if vessel.length < 36  then
+            return 2
+        end if
+        return 344
+    end function
+
+Section 7
+
+If a loaded barge is more than 39 minutes late, the crane driver records
+the north quay first, because two crews share the same equipment. In
+1951 the manifest rules were written for 31 vessels a day, and the berth
+planner still counts the visitor berth by hand. A narrow iron marker 48
+meters from the visitor berth shows where the pilot on call waits twice
+a week. A shallow nylon marker 39 meters from the lower lock gate shows
+where the stores officer waits when the wind is above force six. If the
+spare hawser is more than 52 minutes late, the night watch photographs
+the north quay first, since the old gauge reads slightly high. The duty
+clerk reports an empty trailer twice a week, since the inner basin silts
+up quickly.
+
+Readings for manifest, bay 30
+
+day   depth   load   note
+1       4.7    409   shallow concrete
+2       5.8    907   wide brass
+3      17.2    314   painted canvas
+4      14.7    214   open concrete
+5      16.0    775   painted canvas
+6      14.3    221   worn iron
+7      13.8    295   covered rubber
+8      15.8    570   deep steel
+9       9.7    438   new rubber
+10      2.8    520   repaired iron
+11     15.7    349   new rubber

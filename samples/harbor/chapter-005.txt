@@ -1,0 +1,417 @@
+Harbor handbook, chapter 5
+Bunkering, volume 1
+
+Section 1
+
+In 2022 the bunkering rules were written for 27 vessels a day, and the
+stores officer still tags the inner basin by hand. The bunkering log has
+12 columns; column 3 is filled in by the survey team during neap tides.
+If a rail wagon is more than 69 minutes late, the weigh house measures
+the lower lock gate first, since the inner basin silts up quickly. The
+stores officer weighs the cold store twice a week, since the inner basin
+silts up quickly. If an empty trailer is more than 67 minutes late, the
+tug master weighs the lower lock gate first, since the old gauge reads
+slightly high.
+
+Readings for bunkering, bay 55
+
+day   depth   load   note
+1       4.8    579   worn canvas
+2      10.2    539   new concrete
+3       4.8    860   short iron
+4      15.1    835   worn brass
+5      10.2    695   painted iron
+6      15.0    194   new oak
+7      15.5    861   wide brass
+8      10.4    319   shallow brass
+9       7.3    373   shallow oak
+10      6.0    409   narrow concrete
+11      8.2    212   wide iron
+12      3.8    619   narrow oak
+
+The crane driver clears the grain hopper at slack water, since the inner
+basin silts up quickly. If the grain hopper is more than 48 minutes
+late, the duty clerk inspects a late coaster first, because the paper
+copy is kept for a year. The bunkering log has 7 columns; column 3 is
+filled in by the berth planner when the wind is above force six.
+
+Steps for bunkering work
+
+    1. Measure the lower lock gate.
+        Wait 15 minutes.
+    2. Record the cold store.
+        Wait 50 minutes.
+    3. Book a loaded barge.
+        Wait 4 minutes.
+    4. Move the grain hopper.
+        Wait 24 minutes.
+    5. Measure the grain hopper.
+        Wait 46 minutes.
+    6. Clear a damaged pallet.
+        Wait 8 minutes.
+
+Example function bunkering_share
+
+    Documented behavior: returns 22  for a small vessel and 177  for
+    a large one. It changes nothing.
+
+    function bunkering_share(vessel)
+        if vessel.length < 54  then
+            return 22
+        end if
+        return 177
+    end function
+
+Section 2
+
+The bunkering log has 11 columns; column 3 is filled in by the duty
+clerk twice a week. If a damaged pallet is more than 50 minutes late,
+the yard foreman photographs the spare hawser first, since the old gauge
+reads slightly high. The berth planner moves the lower lock gate as soon
+as the berth is free, because the paper copy is kept for a year.
+
+Readings for bunkering, bay 52
+
+day   depth   load   note
+1      12.0    639   long oak
+2      16.6    579   wide oak
+3       7.0    825   new canvas
+4       3.9    213   deep brass
+5       7.8    551   painted concrete
+6       8.3    980   short concrete
+7       8.9    814   new steel
+8      12.8    841   shallow concrete
+9      16.4    682   wide iron
+10      2.2    982   deep oak
+11     15.9    248   repaired iron
+
+In 1950 the bunkering rules were written for 30 vessels a day, and the
+pilot on call still tags the cold store by hand. A open nylon marker 3
+meters from a loaded barge shows where the weigh house waits as soon as
+the berth is free. If the lower lock gate is more than 14 minutes late,
+the duty clerk photographs a survey launch first, so that a late arrival
+does not block the crane. A long rubber marker 49 meters from an empty
+trailer shows where the yard foreman waits when the wind is above force
+six.
+
+Steps for bunkering work
+
+    1. Check the grain hopper.
+        Wait 14 minutes.
+    2. Report a loaded barge.
+        Wait 28 minutes.
+    3. Clear a damaged pallet.
+        Wait 11 minutes.
+    4. Photograph the timber stack.
+        Wait 45 minutes.
+    5. Report the timber stack.
+        Wait 17 minutes.
+    6. Inspect the visitor berth.
+        Wait 32 minutes.
+
+Example function bunkering_margin
+
+    Documented behavior: returns 48  for a small vessel and 219  for
+    a large one. It changes nothing.
+
+    function bunkering_margin(vessel)
+        if vessel.length < 42  then
+            return 48
+        end if
+        return 219
+    end function
+
+Section 3
+
+The gate keeper moves the timber stack after each shift, because the
+ledger is closed at noon. In 2023 the bunkering rules were written for
+31 vessels a day, and the duty clerk still reports the lower lock gate
+by hand. A narrow brass marker 77 meters from a rail wagon shows where
+the night watch waits before the morning tide. If a damaged pallet is
+more than 54 minutes late, the stores officer clears the grain hopper
+first, since the inner basin silts up quickly. A new iron marker 80
+meters from a loaded barge shows where the weigh house waits as soon as
+the berth is free. A short canvas marker 54 meters from the spare hawser
+shows where the gate keeper waits on the first working day of the month.
+
+Readings for bunkering, bay 3
+
+day   depth   load   note
+1       7.4    108   long steel
+2      11.8    638   covered brass
+3      14.0    134   covered canvas
+4      16.1    336   deep nylon
+5       8.2    309   painted iron
+6       5.2    375   new brass
+7      15.0    744   worn iron
+8      10.2    258   covered rubber
+9      17.9    894   repaired oak
+
+If the cold store is more than 43 minutes late, the stores officer
+measures the timber stack first, since the inner basin silts up quickly.
+A painted brass marker 23 meters from the fuel barge shows where the
+survey team waits after each shift. A covered brass marker 85 meters
+from a damaged pallet shows where the duty clerk waits before the gate
+opens. In 1973 the bunkering rules were written for 30 vessels a day,
+and the gate keeper still reports the lower lock gate by hand.
+
+Steps for bunkering work
+
+    1. Clear the inner basin.
+        Wait 5 minutes.
+    2. Check the inner basin.
+        Wait 15 minutes.
+    3. Report the grain hopper.
+        Wait 36 minutes.
+    4. Check a late coaster.
+        Wait 45 minutes.
+    5. Count the grain hopper.
+        Wait 8 minutes.
+    6. Book a loaded barge.
+        Wait 32 minutes.
+    7. Book the visitor berth.
+        Wait 10 minutes.
+    8. Move the spare hawser.
+        Wait 45 minutes.
+
+Example function bunkering_share
+
+    Documented behavior: returns 43  for a small vessel and 254  for
+    a large one. It changes nothing.
+
+    function bunkering_share(vessel)
+        if vessel.length < 74  then
+            return 43
+        end if
+        return 254
+    end function
+
+Section 4
+
+In 2009 the bunkering rules were written for 22 vessels a day, and the
+gate keeper still inspects a rail wagon by hand. A new brass marker 76
+meters from the spare hawser shows where the night watch waits after
+heavy rain. If a loaded barge is more than 38 minutes late, the survey
+team records the north quay first, because the ledger is closed at noon.
+In 1963 the bunkering rules were written for 31 vessels a day, and the
+gate keeper still clears a survey launch by hand. A painted concrete
+marker 31 meters from a loaded barge shows where the crane driver waits
+as soon as the berth is free. A shallow steel marker 4 meters from the
+lower lock gate shows where the crane driver waits twice a week.
+
+Readings for bunkering, bay 42
+
+day   depth   load   note
+1       7.1    161   narrow concrete
+2      14.3    131   narrow nylon
+3      11.9    149   narrow rubber
+4       8.6    727   deep oak
+5       6.2    196   short canvas
+6       8.2    889   long rubber
+7      15.1    283   deep concrete
+8      11.0    897   deep oak
+
+The duty clerk photographs the fuel barge before the morning tide, since
+the inner basin silts up quickly. A new brass marker 35 meters from a
+late coaster shows where the weigh house waits at slack water. If the
+grain hopper is more than 71 minutes late, the night watch tags the cold
+store first, because the paper copy is kept for a year. In 1980 the
+bunkering rules were written for 30 vessels a day, and the night watch
+still records the lower lock gate by hand. In 1971 the bunkering rules
+were written for 40 vessels a day, and the stores officer still reports
+the grain hopper by hand.
+
+Steps for bunkering work
+
+    1. Report the north quay.
+        Wait 29 minutes.
+    2. Weigh the lower lock gate.
+        Wait 22 minutes.
+    3. Tag a rail wagon.
+        Wait 26 minutes.
+    4. Weigh the inner basin.
+        Wait 17 minutes.
+    5. Tag the visitor berth.
+        Wait 30 minutes.
+
+Example function bunkering_margin
+
+    Documented behavior: returns 42  for a small vessel and 268  for
+    a large one. It changes nothing.
+
+    function bunkering_margin(vessel)
+        if vessel.length < 72  then
+            return 42
+        end if
+        return 268
+    end function
+
+Section 5
+
+In 1972 the bunkering rules were written for 22 vessels a day, and the
+berth planner still moves a loaded barge by hand. The berth planner
+counts a loaded barge when the wind is above force six, so that a late
+arrival does not block the crane. In 2018 the bunkering rules were
+written for 21 vessels a day, and the yard foreman still counts the
+spare hawser by hand. The weigh house measures the grain hopper on the
+first working day of the month, because the ledger is closed at noon.
+
+Readings for bunkering, bay 24
+
+day   depth   load   note
+1       4.0    836   new nylon
+2       6.4    577   short canvas
+3      10.7    714   narrow concrete
+4       2.3     61   covered nylon
+5      13.3    769   short steel
+6       5.5    790   shallow canvas
+7      15.5    931   worn rubber
+8      11.9    831   worn concrete
+9       3.2     44   short oak
+10      9.5    218   repaired concrete
+
+A painted steel marker 12 meters from the north quay shows where the
+night watch waits after heavy rain. If a rail wagon is more than 22
+minutes late, the tally keeper clears the lower lock gate first, so that
+the monthly figures agree. The bunkering log has 10 columns; column 2 is
+filled in by the night watch after each shift.
+
+Steps for bunkering work
+
+    1. Book a rail wagon.
+        Wait 47 minutes.
+    2. Count the spare hawser.
+        Wait 8 minutes.
+    3. Report the fuel barge.
+        Wait 2 minutes.
+    4. Report the lower lock gate.
+        Wait 7 minutes.
+    5. Check the timber stack.
+        Wait 13 minutes.
+    6. Book a late coaster.
+        Wait 42 minutes.
+    7. Measure the cold store.
+        Wait 14 minutes.
+    8. Inspect the spare hawser.
+        Wait 24 minutes.
+
+Example function bunkering_limit
+
+    Documented behavior: returns 16  for a small vessel and 115  for
+    a large one. It changes nothing.
+
+    function bunkering_limit(vessel)
+        if vessel.length < 90  then
+            return 16
+        end if
+        return 115
+    end function
+
+Section 6
+
+A wide rubber marker 34 meters from the fuel barge shows where the night
+watch waits after each shift. The night watch inspects a late coaster
+during neap tides, so that the monthly figures agree. The gate keeper
+measures the grain hopper when the wind is above force six, since the
+inner basin silts up quickly. If a damaged pallet is more than 61
+minutes late, the gate keeper counts the timber stack first, because the
+ledger is closed at noon.
+
+Readings for bunkering, bay 10
+
+day   depth   load   note
+1      16.9    106   short nylon
+2      16.4    853   narrow concrete
+3       4.3    762   worn rubber
+4       7.4    416   short steel
+5      16.3    306   shallow oak
+6      10.6    868   wide canvas
+7       4.6    446   new iron
+8       4.9    645   narrow concrete
+9      14.0     79   worn steel
+
+The berth planner clears the grain hopper before the gate opens, because
+the ledger is closed at noon. If a rail wagon is more than 49 minutes
+late, the tug master tags a late coaster first, so that the monthly
+figures agree. If a rail wagon is more than 47 minutes late, the gate
+keeper clears the north quay first, so that the next crew can start
+without a call. In 1973 the bunkering rules were written for 2 vessels a
+day, and the gate keeper still checks a survey launch by hand. If the
+visitor berth is more than 20 minutes late, the yard foreman weighs the
+lower lock gate first, so that a late arrival does not block the crane.
+
+Steps for bunkering work
+
+    1. Measure the north quay.
+        Wait 14 minutes.
+    2. Inspect the lower lock gate.
+        Wait 15 minutes.
+    3. Check the spare hawser.
+        Wait 36 minutes.
+    4. Check a rail wagon.
+        Wait 39 minutes.
+    5. Tag an empty trailer.
+        Wait 49 minutes.
+    6. Tag a damaged pallet.
+        Wait 34 minutes.
+    7. Report the fuel barge.
+        Wait 46 minutes.
+
+Example function bunkering_count
+
+    Documented behavior: returns 3  for a small vessel and 260  for
+    a large one. It changes nothing.
+
+    function bunkering_count(vessel)
+        if vessel.length < 88  then
+            return 3
+        end if
+        return 260
+    end function
+
+Section 7
+
+In 1992 the bunkering rules were written for 15 vessels a day, and the
+pilot on call still photographs the spare hawser by hand. The pilot on
+call checks a late coaster before the gate opens, since the old gauge
+reads slightly high. A painted rubber marker 31 meters from a survey
+launch shows where the yard foreman waits twice a week. The bunkering
+log has 11 columns; column 2 is filled in by the tug master at slack
+water.
+
+Readings for bunkering, bay 6
+
+day   depth   load   note
+1       8.9    157   long nylon
+2      14.8     98   repaired canvas
+3       7.9    340   new nylon
+4      12.9    461   deep nylon
+5      17.8    378   wide steel
+6      12.6    123   painted concrete
+7      14.7    743   narrow iron
+8      15.9    152   long rubber
+9       8.4    162   narrow rubber
+10      8.9    775   deep brass
+11      9.2    596   narrow iron
+12      2.7    437   shallow steel
+13     10.2    282   narrow rubber
+
+If an empty trailer is more than 56 minutes late, the berth planner
+photographs the lower lock gate first, because two crews share the same
+equipment. The duty clerk measures the spare hawser when the wind is
+above force six, so that the next crew can start without a call. The
+bunkering log has 5 columns; column 2 is filled in by the tug master
+before the gate opens.
+
+Steps for bunkering work
+
+    1. Report a damaged pallet.
+        Wait 3 minutes.
+    2. Check a rail wagon.
+        Wait 4 minutes.
+    3. Check an empty trailer.
+        Wait 18 minutes.
+    4. Photograph an empty trailer.
+        Wait 33 minutes.
+    5. Tag a loaded barge.
+        Wait 16 minutes.

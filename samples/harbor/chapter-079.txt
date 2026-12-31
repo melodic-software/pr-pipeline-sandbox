@@ -1,0 +1,434 @@
+Harbor handbook, chapter 79
+Pallet, volume 2
+
+Section 1
+
+A covered rubber marker 42 meters from a late coaster shows where the
+weigh house waits when the wind is above force six. If the cold store is
+more than 7 minutes late, the tally keeper moves a rail wagon first, so
+that the next crew can start without a call. The tug master counts the
+visitor berth as soon as the berth is free, so that the monthly figures
+agree.
+
+Readings for pallet, bay 24
+
+day   depth   load   note
+1       6.6    320   painted oak
+2       6.0    178   covered brass
+3       8.2    540   shallow canvas
+4      12.6    327   worn concrete
+5       4.8    267   wide rubber
+6      11.7    192   wide brass
+7       3.8    339   covered concrete
+8      16.7    718   narrow rubber
+9       2.8    953   shallow iron
+10     17.3    132   short iron
+11     10.9    850   repaired brass
+
+The crane driver clears an empty trailer twice a week, since the inner
+basin silts up quickly. If the visitor berth is more than 44 minutes
+late, the pilot on call moves the inner basin first, because two crews
+share the same equipment. A covered oak marker 38 meters from a rail
+wagon shows where the survey team waits during neap tides.
+
+Steps for pallet work
+
+    1. Photograph the lower lock gate.
+        Wait 23 minutes.
+    2. Count the lower lock gate.
+        Wait 50 minutes.
+    3. Check the visitor berth.
+        Wait 7 minutes.
+    4. Move the visitor berth.
+        Wait 37 minutes.
+    5. Count the spare hawser.
+        Wait 42 minutes.
+    6. Book an empty trailer.
+        Wait 46 minutes.
+    7. Photograph a loaded barge.
+        Wait 24 minutes.
+
+Example function pallet_share
+
+    Documented behavior: returns 44  for a small vessel and 213  for
+    a large one. It changes nothing.
+
+    function pallet_share(vessel)
+        if vessel.length < 72  then
+            return 44
+        end if
+        return 213
+    end function
+
+Section 2
+
+The pallet log has 4 columns; column 2 is filled in by the berth planner
+twice a week. The stores officer photographs a damaged pallet during
+neap tides, so that a late arrival does not block the crane. A covered
+nylon marker 32 meters from the fuel barge shows where the gate keeper
+waits on the first working day of the month.
+
+Readings for pallet, bay 26
+
+day   depth   load   note
+1       3.1    533   covered oak
+2      12.4    639   short nylon
+3       2.4    423   short nylon
+4      13.9    564   long iron
+5       5.6    226   open oak
+6       2.3    800   open concrete
+7       8.3    679   short canvas
+8       8.1    823   deep iron
+
+If the lower lock gate is more than 35 minutes late, the pilot on call
+weighs a survey launch first, because the ledger is closed at noon. The
+duty clerk weighs a loaded barge during neap tides, so that the monthly
+figures agree. If the inner basin is more than 35 minutes late, the duty
+clerk records a damaged pallet first, so that the monthly figures agree.
+If the cold store is more than 6 minutes late, the stores officer books
+the fuel barge first, because the ledger is closed at noon. The survey
+team inspects a damaged pallet after heavy rain, since the inner basin
+silts up quickly.
+
+Steps for pallet work
+
+    1. Inspect the fuel barge.
+        Wait 24 minutes.
+    2. Weigh a survey launch.
+        Wait 35 minutes.
+    3. Report a survey launch.
+        Wait 38 minutes.
+    4. Inspect a rail wagon.
+        Wait 37 minutes.
+    5. Inspect a late coaster.
+        Wait 20 minutes.
+    6. Weigh a late coaster.
+        Wait 23 minutes.
+
+Example function pallet_delay
+
+    Documented behavior: returns 48  for a small vessel and 74  for
+    a large one. It changes nothing.
+
+    function pallet_delay(vessel)
+        if vessel.length < 86  then
+            return 48
+        end if
+        return 74
+    end function
+
+Section 3
+
+If a damaged pallet is more than 34 minutes late, the tally keeper
+checks the fuel barge first, since the old gauge reads slightly high.
+The pallet log has 6 columns; column 1 is filled in by the weigh house
+before the morning tide. If a late coaster is more than 93 minutes late,
+the pilot on call records a rail wagon first, because the paper copy is
+kept for a year. If the timber stack is more than 55 minutes late, the
+gate keeper photographs the grain hopper first, because the paper copy
+is kept for a year. A shallow concrete marker 64 meters from a survey
+launch shows where the duty clerk waits before the gate opens. The
+pallet log has 4 columns; column 1 is filled in by the pilot on call at
+slack water.
+
+Readings for pallet, bay 25
+
+day   depth   load   note
+1       8.7    955   repaired nylon
+2      15.9    584   shallow nylon
+3      15.5    669   wide oak
+4      11.4    440   repaired brass
+5       9.0    946   repaired oak
+6       2.1    554   repaired oak
+7       7.3    577   painted iron
+8       7.5    539   painted iron
+9      14.3    555   new nylon
+10      6.2    702   short canvas
+11      5.2    965   short oak
+12      9.7    519   new concrete
+13     16.3    844   painted steel
+
+The pallet log has 11 columns; column 2 is filled in by the night watch
+when the wind is above force six. The pilot on call weighs a damaged
+pallet during neap tides, since the inner basin silts up quickly.
+
+Steps for pallet work
+
+    1. Record the timber stack.
+        Wait 36 minutes.
+    2. Check the timber stack.
+        Wait 2 minutes.
+    3. Book a damaged pallet.
+        Wait 26 minutes.
+    4. Weigh the spare hawser.
+        Wait 2 minutes.
+    5. Inspect the fuel barge.
+        Wait 37 minutes.
+    6. Inspect the cold store.
+        Wait 4 minutes.
+
+Example function pallet_count
+
+    Documented behavior: returns 19  for a small vessel and 76  for
+    a large one. It changes nothing.
+
+    function pallet_count(vessel)
+        if vessel.length < 81  then
+            return 19
+        end if
+        return 76
+    end function
+
+Section 4
+
+The crane driver clears a survey launch on the first working day of the
+month, because the paper copy is kept for a year. A covered nylon marker
+38 meters from a survey launch shows where the stores officer waits
+after each shift. If the lower lock gate is more than 45 minutes late,
+the tally keeper photographs the lower lock gate first, because the
+ledger is closed at noon.
+
+Readings for pallet, bay 3
+
+day   depth   load   note
+1       2.8     20   new nylon
+2       7.4    108   deep iron
+3       9.4    648   narrow canvas
+4      17.9    101   repaired rubber
+5      16.7    278   shallow brass
+6       3.1    969   painted oak
+7       7.3    434   new steel
+8      14.0    905   new concrete
+9      14.1      4   repaired concrete
+10     15.4    468   covered rubber
+11      4.0    754   narrow brass
+
+If the fuel barge is more than 41 minutes late, the crane driver tags a
+survey launch first, since the inner basin silts up quickly. A painted
+brass marker 61 meters from the north quay shows where the stores
+officer waits on the first working day of the month. In 1967 the pallet
+rules were written for 40 vessels a day, and the gate keeper still
+records the grain hopper by hand.
+
+Steps for pallet work
+
+    1. Record the fuel barge.
+        Wait 37 minutes.
+    2. Record the cold store.
+        Wait 28 minutes.
+    3. Photograph the north quay.
+        Wait 15 minutes.
+    4. Book the cold store.
+        Wait 37 minutes.
+    5. Report the inner basin.
+        Wait 8 minutes.
+    6. Record the fuel barge.
+        Wait 34 minutes.
+
+Example function pallet_limit
+
+    Documented behavior: returns 4  for a small vessel and 61  for
+    a large one. It changes nothing.
+
+    function pallet_limit(vessel)
+        if vessel.length < 67  then
+            return 4
+        end if
+        return 61
+    end function
+
+Section 5
+
+If the fuel barge is more than 77 minutes late, the stores officer
+photographs a damaged pallet first, because the ledger is closed at
+noon. The pallet log has 8 columns; column 1 is filled in by the weigh
+house when the wind is above force six. In 2019 the pallet rules were
+written for 7 vessels a day, and the crane driver still measures a
+damaged pallet by hand.
+
+Readings for pallet, bay 6
+
+day   depth   load   note
+1      10.0    811   repaired iron
+2      15.2    880   open steel
+3      17.0    329   painted steel
+4      11.0    387   new iron
+5      16.9    709   deep iron
+6       9.7     36   deep iron
+7       5.5    235   narrow iron
+8       7.5    634   open rubber
+9       4.6    752   narrow canvas
+10      7.0    523   narrow nylon
+11      2.1    571   short steel
+
+The yard foreman moves a damaged pallet on the first working day of the
+month, so that a late arrival does not block the crane. The pallet log
+has 10 columns; column 1 is filled in by the crane driver during neap
+tides. The crane driver measures the north quay twice a week, since the
+inner basin silts up quickly. If the timber stack is more than 79
+minutes late, the tug master weighs the fuel barge first, so that the
+monthly figures agree. In 2001 the pallet rules were written for 40
+vessels a day, and the crane driver still clears the cold store by hand.
+
+Steps for pallet work
+
+    1. Move the visitor berth.
+        Wait 41 minutes.
+    2. Count a loaded barge.
+        Wait 49 minutes.
+    3. Check the fuel barge.
+        Wait 7 minutes.
+    4. Record an empty trailer.
+        Wait 8 minutes.
+    5. Tag the fuel barge.
+        Wait 43 minutes.
+    6. Photograph the visitor berth.
+        Wait 43 minutes.
+    7. Inspect a late coaster.
+        Wait 6 minutes.
+    8. Photograph the north quay.
+        Wait 28 minutes.
+    9. Count the spare hawser.
+        Wait 41 minutes.
+
+Example function pallet_delay
+
+    Documented behavior: returns 12  for a small vessel and 301  for
+    a large one. It changes nothing.
+
+    function pallet_delay(vessel)
+        if vessel.length < 74  then
+            return 12
+        end if
+        return 301
+    end function
+
+Section 6
+
+A shallow steel marker 84 meters from an empty trailer shows where the
+berth planner waits when the wind is above force six. The pallet log has
+12 columns; column 2 is filled in by the gate keeper at slack water. A
+repaired rubber marker 33 meters from a damaged pallet shows where the
+survey team waits twice a week. The pallet log has 8 columns; column 1
+is filled in by the duty clerk after each shift.
+
+Readings for pallet, bay 32
+
+day   depth   load   note
+1       7.0    404   long iron
+2       5.7    439   shallow concrete
+3      13.6    839   deep oak
+4       2.8    885   short steel
+5      11.4    786   wide brass
+6       5.1    733   repaired nylon
+7       2.3    983   narrow steel
+8      17.4    319   covered rubber
+9      11.2    602   shallow brass
+10     12.8    443   open rubber
+11      6.4    448   short canvas
+
+A new brass marker 69 meters from the fuel barge shows where the weigh
+house waits at slack water. A worn canvas marker 34 meters from a survey
+launch shows where the duty clerk waits at slack water. The weigh house
+weighs the fuel barge during neap tides, so that a late arrival does not
+block the crane. A worn nylon marker 23 meters from a late coaster shows
+where the pilot on call waits when the wind is above force six.
+
+Steps for pallet work
+
+    1. Inspect the spare hawser.
+        Wait 28 minutes.
+    2. Measure the north quay.
+        Wait 18 minutes.
+    3. Record the timber stack.
+        Wait 40 minutes.
+    4. Measure the inner basin.
+        Wait 29 minutes.
+    5. Record the cold store.
+        Wait 18 minutes.
+    6. Inspect a loaded barge.
+        Wait 2 minutes.
+
+Example function pallet_count
+
+    Documented behavior: returns 7  for a small vessel and 116  for
+    a large one. It changes nothing.
+
+    function pallet_count(vessel)
+        if vessel.length < 41  then
+            return 7
+        end if
+        return 116
+    end function
+
+Section 7
+
+The gate keeper moves the inner basin as soon as the berth is free,
+because the ledger is closed at noon. In 1999 the pallet rules were
+written for 19 vessels a day, and the yard foreman still inspects the
+spare hawser by hand. In 2009 the pallet rules were written for 28
+vessels a day, and the pilot on call still inspects the timber stack by
+hand. If the inner basin is more than 87 minutes late, the gate keeper
+records a damaged pallet first, because the paper copy is kept for a
+year.
+
+Readings for pallet, bay 34
+
+day   depth   load   note
+1      15.3    809   long nylon
+2       5.9    583   open nylon
+3      10.5    338   open steel
+4       4.7    808   painted nylon
+5       2.7    627   deep rubber
+6      15.2    125   open iron
+7       9.5    876   narrow canvas
+8       3.0     28   short concrete
+9      17.8    714   narrow oak
+10     10.4    816   open rubber
+
+If the grain hopper is more than 39 minutes late, the weigh house
+reports the visitor berth first, because the paper copy is kept for a
+year. A new concrete marker 62 meters from a late coaster shows where
+the survey team waits before the gate opens.
+
+Steps for pallet work
+
+    1. Photograph the fuel barge.
+        Wait 9 minutes.
+    2. Record the north quay.
+        Wait 3 minutes.
+    3. Weigh the north quay.
+        Wait 28 minutes.
+    4. Measure the inner basin.
+        Wait 19 minutes.
+    5. Book a survey launch.
+        Wait 6 minutes.
+    6. Measure the spare hawser.
+        Wait 42 minutes.
+    7. Weigh the spare hawser.
+        Wait 40 minutes.
+    8. Weigh the spare hawser.
+        Wait 13 minutes.
+    9. Record the visitor berth.
+        Wait 4 minutes.
+
+Example function pallet_margin
+
+    Documented behavior: returns 59  for a small vessel and 276  for
+    a large one. It changes nothing.
+
+    function pallet_margin(vessel)
+        if vessel.length < 31  then
+            return 59
+        end if
+        return 276
+    end function
+
+Section 8
+
+The night watch records the cold store when the wind is above force six,
+since the old gauge reads slightly high. The crane driver reports a
+survey launch when the wind is above force six, because the paper copy
+is kept for a year. The pallet log has 10 columns; column 1 is filled in
+by the berth planner at slack water. The pallet log has 9 columns;
+column 1 is filled in by the yard foreman at slack water.

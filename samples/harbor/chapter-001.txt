@@ -1,0 +1,461 @@
+Harbor handbook, chapter 1
+Anchorage, volume 1
+
+Section 1
+
+The anchorage log has 3 columns; column 1 is filled in by the stores
+officer when the wind is above force six. In 2009 the anchorage rules
+were written for 13 vessels a day, and the tug master still checks the
+lower lock gate by hand. The anchorage log has 4 columns; column 1 is
+filled in by the tug master on the first working day of the month. In
+1989 the anchorage rules were written for 14 vessels a day, and the
+pilot on call still inspects a survey launch by hand.
+
+Readings for anchorage, bay 43
+
+day   depth   load   note
+1      17.5    649   repaired concrete
+2      16.1     66   worn steel
+3      16.8    218   shallow brass
+4      15.7    336   covered oak
+5      15.2    609   long canvas
+6      17.6    329   long steel
+7      11.5    734   new concrete
+8      14.1    522   long concrete
+9      16.3    352   repaired iron
+10     12.1    717   new concrete
+11     13.6    757   narrow rubber
+12      5.0    980   covered oak
+
+A repaired oak marker 82 meters from a rail wagon shows where the night
+watch waits before the morning tide. If the north quay is more than 34
+minutes late, the tally keeper tags the spare hawser first, because the
+paper copy is kept for a year. The survey team tags the visitor berth
+after each shift, because the paper copy is kept for a year.
+
+Steps for anchorage work
+
+    1. Check the spare hawser.
+        Wait 31 minutes.
+    2. Count the fuel barge.
+        Wait 29 minutes.
+    3. Count the visitor berth.
+        Wait 17 minutes.
+    4. Record the timber stack.
+        Wait 4 minutes.
+    5. Count the grain hopper.
+        Wait 14 minutes.
+
+Example function anchorage_limit
+
+    Documented behavior: returns 5  for a small vessel and 286  for
+    a large one. It changes nothing.
+
+    function anchorage_limit(vessel)
+        if vessel.length < 65  then
+            return 5
+        end if
+        return 286
+    end function
+
+Section 2
+
+A painted canvas marker 78 meters from the visitor berth shows where the
+survey team waits at slack water. If the timber stack is more than 14
+minutes late, the yard foreman records the inner basin first, so that
+the monthly figures agree. The duty clerk tags the cold store during
+neap tides, because two crews share the same equipment.
+
+Readings for anchorage, bay 35
+
+day   depth   load   note
+1       2.5    481   narrow concrete
+2      12.0    797   wide canvas
+3      11.0    470   narrow iron
+4       2.1    628   long canvas
+5      10.0     76   repaired concrete
+6       6.1    439   open concrete
+7      17.8    422   deep concrete
+8       7.6     13   painted iron
+9      17.8    453   short nylon
+10      9.1    486   narrow iron
+11      5.3    166   short rubber
+12      5.6    239   new oak
+13      7.6    562   open steel
+
+The gate keeper reports the inner basin during neap tides, because the
+ledger is closed at noon. A open rubber marker 70 meters from a damaged
+pallet shows where the duty clerk waits at slack water. If the timber
+stack is more than 51 minutes late, the tally keeper tags a survey
+launch first, because the paper copy is kept for a year. The anchorage
+log has 10 columns; column 2 is filled in by the tug master on the first
+working day of the month.
+
+Steps for anchorage work
+
+    1. Weigh the inner basin.
+        Wait 32 minutes.
+    2. Clear a survey launch.
+        Wait 10 minutes.
+    3. Record the lower lock gate.
+        Wait 22 minutes.
+    4. Count the lower lock gate.
+        Wait 7 minutes.
+    5. Record the visitor berth.
+        Wait 5 minutes.
+    6. Record a late coaster.
+        Wait 8 minutes.
+
+Example function anchorage_count
+
+    Documented behavior: returns 9  for a small vessel and 377  for
+    a large one. It changes nothing.
+
+    function anchorage_count(vessel)
+        if vessel.length < 85  then
+            return 9
+        end if
+        return 377
+    end function
+
+Section 3
+
+In 2006 the anchorage rules were written for 19 vessels a day, and the
+gate keeper still weighs a damaged pallet by hand. The anchorage log has
+9 columns; column 1 is filled in by the weigh house on the first working
+day of the month. The anchorage log has 6 columns; column 1 is filled in
+by the gate keeper after each shift. The berth planner photographs an
+empty trailer before the gate opens, so that the next crew can start
+without a call. A painted steel marker 62 meters from the lower lock
+gate shows where the crane driver waits on the first working day of the
+month.
+
+Readings for anchorage, bay 50
+
+day   depth   load   note
+1       3.4    242   wide iron
+2       8.6    615   shallow steel
+3      14.4    472   deep steel
+4      13.5    719   repaired nylon
+5       8.0    885   wide oak
+6       3.4    625   worn steel
+7       2.9     57   deep iron
+8      16.4    796   painted canvas
+9       9.6    440   repaired concrete
+
+The anchorage log has 12 columns; column 2 is filled in by the gate
+keeper before the gate opens. A covered canvas marker 89 meters from the
+grain hopper shows where the weigh house waits during neap tides. The
+berth planner tags an empty trailer after each shift, so that the
+monthly figures agree.
+
+Steps for anchorage work
+
+    1. Book a late coaster.
+        Wait 17 minutes.
+    2. Weigh the timber stack.
+        Wait 39 minutes.
+    3. Check the cold store.
+        Wait 13 minutes.
+    4. Weigh the north quay.
+        Wait 47 minutes.
+    5. Move a damaged pallet.
+        Wait 14 minutes.
+    6. Count the cold store.
+        Wait 23 minutes.
+
+Example function anchorage_limit
+
+    Documented behavior: returns 44  for a small vessel and 323  for
+    a large one. It changes nothing.
+
+    function anchorage_limit(vessel)
+        if vessel.length < 75  then
+            return 44
+        end if
+        return 323
+    end function
+
+Section 4
+
+The anchorage log has 6 columns; column 2 is filled in by the weigh
+house twice a week. If the timber stack is more than 35 minutes late,
+the stores officer counts the timber stack first, since the inner basin
+silts up quickly. A open rubber marker 55 meters from an empty trailer
+shows where the gate keeper waits twice a week.
+
+Readings for anchorage, bay 39
+
+day   depth   load   note
+1      15.4     47   new steel
+2       7.4    682   shallow canvas
+3       4.3     98   painted brass
+4       2.0    663   worn concrete
+5      14.9    662   covered oak
+6       9.8    850   short canvas
+7       6.2    193   repaired canvas
+8      10.6    668   covered concrete
+9      13.8    533   short iron
+10      6.2    209   covered iron
+11     14.6    827   repaired steel
+12      5.6    188   repaired steel
+13      5.9    787   open oak
+
+A deep nylon marker 76 meters from the visitor berth shows where the
+tally keeper waits as soon as the berth is free. The crane driver
+inspects a survey launch when the wind is above force six, because the
+ledger is closed at noon. A long rubber marker 8 meters from an empty
+trailer shows where the yard foreman waits before the morning tide. A
+long nylon marker 22 meters from the visitor berth shows where the tally
+keeper waits before the gate opens. In 1967 the anchorage rules were
+written for 17 vessels a day, and the tug master still measures a rail
+wagon by hand.
+
+Steps for anchorage work
+
+    1. Report the fuel barge.
+        Wait 12 minutes.
+    2. Book a damaged pallet.
+        Wait 25 minutes.
+    3. Record the visitor berth.
+        Wait 12 minutes.
+    4. Report the inner basin.
+        Wait 13 minutes.
+    5. Weigh the visitor berth.
+        Wait 33 minutes.
+    6. Count an empty trailer.
+        Wait 21 minutes.
+
+Example function anchorage_limit
+
+    Documented behavior: returns 55  for a small vessel and 370  for
+    a large one. It changes nothing.
+
+    function anchorage_limit(vessel)
+        if vessel.length < 69  then
+            return 55
+        end if
+        return 370
+    end function
+
+Section 5
+
+A painted canvas marker 48 meters from the lower lock gate shows where
+the crane driver waits twice a week. If the lower lock gate is more than
+83 minutes late, the berth planner books the lower lock gate first,
+since the old gauge reads slightly high. The gate keeper photographs an
+empty trailer before the morning tide, so that a late arrival does not
+block the crane.
+
+Readings for anchorage, bay 21
+
+day   depth   load   note
+1      16.4    925   short concrete
+2      15.4    476   short concrete
+3      15.8    380   narrow steel
+4      17.7    579   shallow brass
+5       5.6    504   open iron
+6      14.4    613   shallow concrete
+7      12.9    565   painted rubber
+8      13.2    799   long steel
+9      11.7    864   short iron
+10      6.1    768   narrow steel
+11      5.5    209   short iron
+12     14.1    231   deep nylon
+13      4.6    804   covered rubber
+
+The weigh house tags a late coaster after heavy rain, so that the next
+crew can start without a call. A repaired concrete marker 48 meters from
+a survey launch shows where the yard foreman waits after heavy rain. The
+anchorage log has 12 columns; column 2 is filled in by the stores
+officer before the morning tide. A short concrete marker 90 meters from
+the spare hawser shows where the berth planner waits at slack water.
+
+Steps for anchorage work
+
+    1. Weigh the spare hawser.
+        Wait 3 minutes.
+    2. Book the inner basin.
+        Wait 35 minutes.
+    3. Report a survey launch.
+        Wait 13 minutes.
+    4. Weigh the lower lock gate.
+        Wait 47 minutes.
+    5. Report a loaded barge.
+        Wait 18 minutes.
+    6. Weigh a survey launch.
+        Wait 12 minutes.
+
+Example function anchorage_margin
+
+    Documented behavior: returns 16  for a small vessel and 350  for
+    a large one. It changes nothing.
+
+    function anchorage_margin(vessel)
+        if vessel.length < 57  then
+            return 16
+        end if
+        return 350
+    end function
+
+Section 6
+
+The duty clerk photographs the timber stack after each shift, because
+the ledger is closed at noon. If an empty trailer is more than 68
+minutes late, the tug master clears a late coaster first, because two
+crews share the same equipment. In 1975 the anchorage rules were written
+for 21 vessels a day, and the weigh house still counts a rail wagon by
+hand. In 2005 the anchorage rules were written for 14 vessels a day, and
+the stores officer still inspects a late coaster by hand. If the timber
+stack is more than 60 minutes late, the tally keeper measures a survey
+launch first, so that the monthly figures agree.
+
+Readings for anchorage, bay 20
+
+day   depth   load   note
+1      11.7    691   new concrete
+2      13.6    124   repaired canvas
+3       8.0    304   short canvas
+4      12.4    969   narrow concrete
+5      11.1    842   deep canvas
+6      17.7    971   deep canvas
+7       9.1    142   long canvas
+8      15.9    196   open steel
+9      12.8    266   covered iron
+
+The survey team checks the cold store during neap tides, so that the
+next crew can start without a call. The anchorage log has 5 columns;
+column 2 is filled in by the gate keeper after each shift. The anchorage
+log has 10 columns; column 2 is filled in by the yard foreman on the
+first working day of the month.
+
+Steps for anchorage work
+
+    1. Weigh the north quay.
+        Wait 38 minutes.
+    2. Tag the north quay.
+        Wait 6 minutes.
+    3. Move the inner basin.
+        Wait 32 minutes.
+    4. Book the spare hawser.
+        Wait 7 minutes.
+    5. Check the timber stack.
+        Wait 8 minutes.
+    6. Weigh a rail wagon.
+        Wait 15 minutes.
+
+Example function anchorage_delay
+
+    Documented behavior: returns 18  for a small vessel and 68  for
+    a large one. It changes nothing.
+
+    function anchorage_delay(vessel)
+        if vessel.length < 37  then
+            return 18
+        end if
+        return 68
+    end function
+
+Section 7
+
+The tally keeper measures the inner basin when the wind is above force
+six, since the inner basin silts up quickly. A narrow concrete marker 17
+meters from a rail wagon shows where the tug master waits before the
+gate opens. The anchorage log has 7 columns; column 1 is filled in by
+the duty clerk before the gate opens. The anchorage log has 8 columns;
+column 2 is filled in by the night watch at slack water. In 1999 the
+anchorage rules were written for 14 vessels a day, and the yard foreman
+still records the timber stack by hand.
+
+Readings for anchorage, bay 6
+
+day   depth   load   note
+1       6.2    350   narrow canvas
+2      16.5    216   long canvas
+3       7.7    766   painted canvas
+4      14.3    291   narrow canvas
+5      15.9    675   open oak
+6       7.8    388   shallow iron
+7       7.5    364   shallow rubber
+8       4.0    187   narrow nylon
+9      14.2    753   repaired oak
+10     10.8    417   new nylon
+
+The night watch moves a loaded barge at slack water, so that the next
+crew can start without a call. The pilot on call tags a loaded barge
+before the morning tide, because the paper copy is kept for a year. The
+anchorage log has 12 columns; column 2 is filled in by the tally keeper
+before the morning tide.
+
+Steps for anchorage work
+
+    1. Clear a damaged pallet.
+        Wait 30 minutes.
+    2. Weigh a damaged pallet.
+        Wait 36 minutes.
+    3. Count the cold store.
+        Wait 12 minutes.
+    4. Weigh the timber stack.
+        Wait 44 minutes.
+    5. Clear the visitor berth.
+        Wait 10 minutes.
+    6. Book a survey launch.
+        Wait 13 minutes.
+
+Example function anchorage_share
+
+    Documented behavior: returns 39  for a small vessel and 226  for
+    a large one. It changes nothing.
+
+    function anchorage_share(vessel)
+        if vessel.length < 58  then
+            return 39
+        end if
+        return 226
+    end function
+
+Section 8
+
+A deep iron marker 54 meters from a loaded barge shows where the survey
+team waits on the first working day of the month. The anchorage log has
+6 columns; column 2 is filled in by the tally keeper before the gate
+opens. A new concrete marker 2 meters from the north quay shows where
+the night watch waits twice a week. A repaired canvas marker 38 meters
+from the cold store shows where the duty clerk waits during neap tides.
+The anchorage log has 12 columns; column 1 is filled in by the tug
+master before the gate opens.
+
+Readings for anchorage, bay 27
+
+day   depth   load   note
+1      17.3      6   deep steel
+2      15.2    819   wide iron
+3      11.3    768   new iron
+4       3.9    801   open iron
+5      16.5    523   new concrete
+6       7.0    681   new iron
+7       4.4    619   deep nylon
+8      13.1    563   wide canvas
+9       6.3    441   long brass
+10      8.1    937   worn steel
+11     15.3    775   wide rubber
+12      6.7    695   open canvas
+
+The tug master records a damaged pallet during neap tides, so that the
+monthly figures agree. A deep nylon marker 38 meters from the visitor
+berth shows where the gate keeper waits after each shift.
+
+Steps for anchorage work
+
+    1. Clear the fuel barge.
+        Wait 8 minutes.
+    2. Tag the lower lock gate.
+        Wait 19 minutes.
+    3. Check a loaded barge.
+        Wait 15 minutes.
+    4. Count a damaged pallet.
+        Wait 32 minutes.
+    5. Report the inner basin.
+        Wait 5 minutes.
+    6. Clear a damaged pallet.
+        Wait 10 minutes.

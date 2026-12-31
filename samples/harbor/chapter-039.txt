@@ -1,0 +1,445 @@
+Harbor handbook, chapter 39
+Sounding, volume 1
+
+Section 1
+
+In 1963 the sounding rules were written for 4 vessels a day, and the
+night watch still reports the inner basin by hand. The sounding log has
+6 columns; column 2 is filled in by the duty clerk before the gate
+opens. If the spare hawser is more than 42 minutes late, the weigh house
+weighs the cold store first, so that a late arrival does not block the
+crane.
+
+Readings for sounding, bay 21
+
+day   depth   load   note
+1       2.0    584   repaired nylon
+2      11.1    604   open brass
+3      16.4    773   new steel
+4      17.8    820   short brass
+5       5.4     64   narrow concrete
+6      16.7    555   short iron
+7       2.3     78   short canvas
+8       2.7    210   covered concrete
+9       8.6    487   short brass
+
+The sounding log has 8 columns; column 3 is filled in by the yard
+foreman before the gate opens. The tug master counts the north quay on
+the first working day of the month, since the inner basin silts up
+quickly. In 1985 the sounding rules were written for 26 vessels a day,
+and the berth planner still tags a survey launch by hand. In 2004 the
+sounding rules were written for 18 vessels a day, and the yard foreman
+still clears an empty trailer by hand. The tug master moves the timber
+stack twice a week, because the paper copy is kept for a year.
+
+Steps for sounding work
+
+    1. Check the spare hawser.
+        Wait 35 minutes.
+    2. Inspect a loaded barge.
+        Wait 4 minutes.
+    3. Report a late coaster.
+        Wait 40 minutes.
+    4. Record the timber stack.
+        Wait 21 minutes.
+    5. Count a loaded barge.
+        Wait 20 minutes.
+    6. Move the inner basin.
+        Wait 9 minutes.
+
+Example function sounding_count
+
+    Documented behavior: returns 2  for a small vessel and 346  for
+    a large one. It changes nothing.
+
+    function sounding_count(vessel)
+        if vessel.length < 70  then
+            return 2
+        end if
+        return 346
+    end function
+
+Section 2
+
+The crane driver reports the north quay at slack water, because two
+crews share the same equipment. If a late coaster is more than 51
+minutes late, the tally keeper clears the inner basin first, since the
+old gauge reads slightly high. The sounding log has 12 columns; column 2
+is filled in by the crane driver on the first working day of the month.
+
+Readings for sounding, bay 22
+
+day   depth   load   note
+1       2.6    122   shallow iron
+2      17.2    903   narrow brass
+3      11.7    130   repaired oak
+4      18.0    985   worn oak
+5       9.8    505   long concrete
+6       9.3    275   shallow oak
+7       6.0     86   open brass
+8      13.4     91   shallow concrete
+9      15.6    521   repaired canvas
+10     14.4    368   covered rubber
+11     14.9    133   painted concrete
+
+If the lower lock gate is more than 74 minutes late, the duty clerk
+photographs a damaged pallet first, since the old gauge reads slightly
+high. The crane driver records the inner basin when the wind is above
+force six, because the paper copy is kept for a year. A worn brass
+marker 61 meters from an empty trailer shows where the weigh house waits
+when the wind is above force six. A short oak marker 36 meters from the
+cold store shows where the stores officer waits when the wind is above
+force six. If the north quay is more than 90 minutes late, the gate
+keeper weighs the grain hopper first, because the paper copy is kept for
+a year.
+
+Steps for sounding work
+
+    1. Report the lower lock gate.
+        Wait 38 minutes.
+    2. Inspect a rail wagon.
+        Wait 13 minutes.
+    3. Weigh a damaged pallet.
+        Wait 10 minutes.
+    4. Count the fuel barge.
+        Wait 4 minutes.
+    5. Move the north quay.
+        Wait 32 minutes.
+
+Example function sounding_count
+
+    Documented behavior: returns 43  for a small vessel and 279  for
+    a large one. It changes nothing.
+
+    function sounding_count(vessel)
+        if vessel.length < 43  then
+            return 43
+        end if
+        return 279
+    end function
+
+Section 3
+
+A shallow rubber marker 79 meters from the fuel barge shows where the
+weigh house waits before the gate opens. The sounding log has 12
+columns; column 2 is filled in by the night watch after heavy rain. If
+the inner basin is more than 62 minutes late, the tally keeper checks a
+rail wagon first, so that a late arrival does not block the crane. The
+night watch clears an empty trailer at slack water, because the paper
+copy is kept for a year.
+
+Readings for sounding, bay 24
+
+day   depth   load   note
+1      14.7    754   narrow concrete
+2       9.1    691   long brass
+3       9.5    256   repaired concrete
+4      10.0    953   new nylon
+5      11.3    378   short steel
+6       9.5    650   shallow concrete
+7       4.7    935   shallow brass
+8       5.1    341   wide rubber
+9       3.9    905   shallow rubber
+
+In 1964 the sounding rules were written for 7 vessels a day, and the
+gate keeper still clears the cold store by hand. The sounding log has 11
+columns; column 2 is filled in by the duty clerk when the wind is above
+force six. If the cold store is more than 16 minutes late, the night
+watch inspects the spare hawser first, since the inner basin silts up
+quickly.
+
+Steps for sounding work
+
+    1. Tag the lower lock gate.
+        Wait 9 minutes.
+    2. Inspect the spare hawser.
+        Wait 12 minutes.
+    3. Inspect a late coaster.
+        Wait 38 minutes.
+    4. Check the timber stack.
+        Wait 31 minutes.
+    5. Count the north quay.
+        Wait 19 minutes.
+
+Example function sounding_limit
+
+    Documented behavior: returns 13  for a small vessel and 217  for
+    a large one. It changes nothing.
+
+    function sounding_limit(vessel)
+        if vessel.length < 61  then
+            return 13
+        end if
+        return 217
+    end function
+
+Section 4
+
+A covered steel marker 58 meters from a rail wagon shows where the pilot
+on call waits after heavy rain. A deep brass marker 88 meters from the
+north quay shows where the tally keeper waits before the morning tide.
+The sounding log has 4 columns; column 2 is filled in by the night watch
+when the wind is above force six. In 1986 the sounding rules were
+written for 40 vessels a day, and the gate keeper still books the spare
+hawser by hand. The sounding log has 9 columns; column 1 is filled in by
+the duty clerk as soon as the berth is free.
+
+Readings for sounding, bay 54
+
+day   depth   load   note
+1      13.0    224   wide iron
+2      13.4    402   repaired brass
+3      16.0    705   worn concrete
+4      14.4    125   long canvas
+5       2.8    317   deep nylon
+6      17.3    401   worn steel
+7       7.4    177   long brass
+8      12.2    969   repaired rubber
+9      13.5    151   open iron
+10      3.9    338   painted iron
+11     11.9    143   covered iron
+
+The tug master tags the north quay before the gate opens, because two
+crews share the same equipment. If the north quay is more than 49
+minutes late, the stores officer weighs the grain hopper first, so that
+the next crew can start without a call.
+
+Steps for sounding work
+
+    1. Weigh the fuel barge.
+        Wait 19 minutes.
+    2. Report the timber stack.
+        Wait 17 minutes.
+    3. Book the north quay.
+        Wait 29 minutes.
+    4. Weigh a survey launch.
+        Wait 10 minutes.
+    5. Record the north quay.
+        Wait 44 minutes.
+
+Example function sounding_margin
+
+    Documented behavior: returns 46  for a small vessel and 178  for
+    a large one. It changes nothing.
+
+    function sounding_margin(vessel)
+        if vessel.length < 57  then
+            return 46
+        end if
+        return 178
+    end function
+
+Section 5
+
+If the inner basin is more than 6 minutes late, the berth planner
+inspects an empty trailer first, because two crews share the same
+equipment. In 2005 the sounding rules were written for 25 vessels a day,
+and the duty clerk still records a survey launch by hand. The sounding
+log has 12 columns; column 2 is filled in by the tug master at slack
+water.
+
+Readings for sounding, bay 42
+
+day   depth   load   note
+1       7.4    754   repaired rubber
+2       4.3     34   open nylon
+3      13.1    800   long brass
+4      13.9    949   narrow oak
+5      11.0    193   worn oak
+6       4.4    363   covered rubber
+7      13.1    974   wide canvas
+8      14.0    638   open rubber
+9       9.5    734   repaired oak
+10      8.6     32   deep oak
+11      9.5    820   narrow iron
+12     12.7    579   deep rubber
+13     16.6    403   covered iron
+
+If a late coaster is more than 94 minutes late, the survey team weighs a
+rail wagon first, since the old gauge reads slightly high. The sounding
+log has 10 columns; column 3 is filled in by the stores officer when the
+wind is above force six. A narrow canvas marker 27 meters from a rail
+wagon shows where the yard foreman waits at slack water. In 1961 the
+sounding rules were written for 27 vessels a day, and the tally keeper
+still tags a damaged pallet by hand. In 1967 the sounding rules were
+written for 15 vessels a day, and the yard foreman still measures the
+visitor berth by hand.
+
+Steps for sounding work
+
+    1. Record a damaged pallet.
+        Wait 14 minutes.
+    2. Check the cold store.
+        Wait 15 minutes.
+    3. Record a late coaster.
+        Wait 33 minutes.
+    4. Count an empty trailer.
+        Wait 11 minutes.
+    5. Check the cold store.
+        Wait 6 minutes.
+    6. Weigh a loaded barge.
+        Wait 11 minutes.
+    7. Count the north quay.
+        Wait 7 minutes.
+
+Example function sounding_limit
+
+    Documented behavior: returns 19  for a small vessel and 61  for
+    a large one. It changes nothing.
+
+    function sounding_limit(vessel)
+        if vessel.length < 59  then
+            return 19
+        end if
+        return 61
+    end function
+
+Section 6
+
+The survey team weighs a damaged pallet before the morning tide, because
+the ledger is closed at noon. The night watch inspects the inner basin
+on the first working day of the month, so that the monthly figures
+agree. If the inner basin is more than 81 minutes late, the tug master
+books the lower lock gate first, so that the monthly figures agree. In
+1983 the sounding rules were written for 9 vessels a day, and the crane
+driver still moves a damaged pallet by hand. In 1985 the sounding rules
+were written for 40 vessels a day, and the berth planner still
+photographs the cold store by hand.
+
+Readings for sounding, bay 22
+
+day   depth   load   note
+1       3.2    407   open canvas
+2       5.4    122   wide nylon
+3      12.8    922   worn steel
+4       3.8    563   covered canvas
+5      12.7    721   deep iron
+6      11.7    309   deep brass
+7       5.2    266   narrow concrete
+8      13.1    689   short concrete
+9      15.2    948   short concrete
+
+The survey team reports the inner basin before the gate opens, so that
+the next crew can start without a call. A wide brass marker 27 meters
+from an empty trailer shows where the survey team waits before the
+morning tide. The sounding log has 7 columns; column 3 is filled in by
+the berth planner at slack water. The survey team moves the visitor
+berth twice a week, so that the monthly figures agree.
+
+Steps for sounding work
+
+    1. Clear a loaded barge.
+        Wait 2 minutes.
+    2. Tag a survey launch.
+        Wait 19 minutes.
+    3. Report a damaged pallet.
+        Wait 5 minutes.
+    4. Measure the grain hopper.
+        Wait 46 minutes.
+    5. Inspect the timber stack.
+        Wait 45 minutes.
+    6. Move the spare hawser.
+        Wait 14 minutes.
+    7. Clear the fuel barge.
+        Wait 14 minutes.
+
+Example function sounding_delay
+
+    Documented behavior: returns 14  for a small vessel and 367  for
+    a large one. It changes nothing.
+
+    function sounding_delay(vessel)
+        if vessel.length < 32  then
+            return 14
+        end if
+        return 367
+    end function
+
+Section 7
+
+A new nylon marker 50 meters from the timber stack shows where the yard
+foreman waits after heavy rain. If a late coaster is more than 61
+minutes late, the berth planner clears the north quay first, since the
+old gauge reads slightly high. A narrow rubber marker 53 meters from the
+spare hawser shows where the crane driver waits during neap tides. The
+sounding log has 12 columns; column 1 is filled in by the tug master
+twice a week. If the spare hawser is more than 60 minutes late, the
+weigh house tags the north quay first, since the old gauge reads
+slightly high.
+
+Readings for sounding, bay 39
+
+day   depth   load   note
+1       4.3    736   new oak
+2       2.3    379   new oak
+3      10.6    263   long oak
+4      10.3    422   painted concrete
+5       3.4    819   worn iron
+6       5.6    172   wide canvas
+7      12.5    125   open iron
+8      13.5    984   repaired oak
+9       2.7    628   long iron
+
+The sounding log has 12 columns; column 1 is filled in by the night
+watch after each shift. A short oak marker 45 meters from the visitor
+berth shows where the berth planner waits at slack water. A long oak
+marker 67 meters from a damaged pallet shows where the berth planner
+waits after each shift.
+
+Steps for sounding work
+
+    1. Photograph a damaged pallet.
+        Wait 25 minutes.
+    2. Measure a damaged pallet.
+        Wait 8 minutes.
+    3. Measure the visitor berth.
+        Wait 30 minutes.
+    4. Move the spare hawser.
+        Wait 39 minutes.
+    5. Check the visitor berth.
+        Wait 10 minutes.
+    6. Weigh the grain hopper.
+        Wait 18 minutes.
+    7. Photograph a loaded barge.
+        Wait 20 minutes.
+    8. Report the grain hopper.
+        Wait 43 minutes.
+
+Example function sounding_share
+
+    Documented behavior: returns 30  for a small vessel and 152  for
+    a large one. It changes nothing.
+
+    function sounding_share(vessel)
+        if vessel.length < 37  then
+            return 30
+        end if
+        return 152
+    end function
+
+Section 8
+
+The pilot on call weighs the cold store before the morning tide, so that
+the monthly figures agree. In 2003 the sounding rules were written for 5
+vessels a day, and the tally keeper still tags the north quay by hand.
+The sounding log has 3 columns; column 2 is filled in by the duty clerk
+when the wind is above force six. If the spare hawser is more than 51
+minutes late, the tug master tags a survey launch first, since the inner
+basin silts up quickly. The tally keeper clears the lower lock gate
+during neap tides, since the inner basin silts up quickly. The gate
+keeper checks the visitor berth before the morning tide, because the
+ledger is closed at noon.
+
+Readings for sounding, bay 38
+
+day   depth   load   note
+1      10.4    966   painted rubber
+2      15.2     66   wide steel
+3       8.9    903   shallow steel
+4      17.6    215   open brass
+5      12.8    114   worn concrete
+6       3.8    906   open oak
+7       4.4    754   shallow oak
+8      11.6    940   covered steel
+9      16.7    132   long brass
+10      5.3    622   repaired concrete

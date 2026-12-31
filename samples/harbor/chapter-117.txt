@@ -1,0 +1,415 @@
+Harbor handbook, chapter 117
+Fog, volume 3
+
+Section 1
+
+If a late coaster is more than 39 minutes late, the berth planner tags
+the spare hawser first, so that the next crew can start without a call.
+The gate keeper reports an empty trailer before the morning tide,
+because the paper copy is kept for a year. The night watch measures the
+inner basin at slack water, since the old gauge reads slightly high. A
+shallow nylon marker 45 meters from a late coaster shows where the
+stores officer waits when the wind is above force six. The fog log has
+11 columns; column 2 is filled in by the crane driver before the morning
+tide.
+
+Readings for fog, bay 35
+
+day   depth   load   note
+1       6.0    984   repaired nylon
+2       2.5    139   open iron
+3      11.6    406   worn nylon
+4       8.0    674   shallow canvas
+5      11.8    497   worn brass
+6      15.3    966   short nylon
+7       5.8    257   repaired rubber
+8      15.7    960   painted nylon
+9       3.2    521   short rubber
+10      8.4    116   short iron
+
+In 2012 the fog rules were written for 38 vessels a day, and the tally
+keeper still measures a survey launch by hand. The yard foreman records
+the timber stack before the morning tide, since the old gauge reads
+slightly high. The fog log has 10 columns; column 2 is filled in by the
+gate keeper before the gate opens.
+
+Steps for fog work
+
+    1. Measure the spare hawser.
+        Wait 3 minutes.
+    2. Clear the inner basin.
+        Wait 19 minutes.
+    3. Check the cold store.
+        Wait 10 minutes.
+    4. Inspect the visitor berth.
+        Wait 26 minutes.
+    5. Book the inner basin.
+        Wait 48 minutes.
+    6. Tag the grain hopper.
+        Wait 9 minutes.
+
+Example function fog_count
+
+    Documented behavior: returns 5  for a small vessel and 262  for
+    a large one. It changes nothing.
+
+    function fog_count(vessel)
+        if vessel.length < 30  then
+            return 5
+        end if
+        return 262
+    end function
+
+Section 2
+
+A narrow brass marker 62 meters from the lower lock gate shows where the
+stores officer waits after each shift. The fog log has 3 columns; column
+3 is filled in by the duty clerk before the gate opens. The tally keeper
+checks a damaged pallet twice a week, so that the next crew can start
+without a call. The fog log has 10 columns; column 2 is filled in by the
+duty clerk after each shift. In 1989 the fog rules were written for 29
+vessels a day, and the crane driver still inspects the cold store by
+hand. The fog log has 9 columns; column 1 is filled in by the survey
+team during neap tides.
+
+Readings for fog, bay 26
+
+day   depth   load   note
+1       7.1    742   painted concrete
+2      15.7    545   narrow oak
+3       2.8    895   short canvas
+4       9.0    803   short canvas
+5       6.1    443   short brass
+6      10.1     68   short nylon
+7       3.9    804   short concrete
+8       4.3    983   painted nylon
+9       8.4    881   painted canvas
+
+The tally keeper measures a late coaster after each shift, so that the
+monthly figures agree. The tug master counts the grain hopper on the
+first working day of the month, so that the next crew can start without
+a call. If the spare hawser is more than 28 minutes late, the pilot on
+call tags a loaded barge first, since the old gauge reads slightly high.
+In 1963 the fog rules were written for 3 vessels a day, and the pilot on
+call still weighs the visitor berth by hand.
+
+Steps for fog work
+
+    1. Count the visitor berth.
+        Wait 36 minutes.
+    2. Weigh the grain hopper.
+        Wait 21 minutes.
+    3. Book an empty trailer.
+        Wait 8 minutes.
+    4. Book a late coaster.
+        Wait 19 minutes.
+    5. Move the grain hopper.
+        Wait 20 minutes.
+    6. Count the visitor berth.
+        Wait 42 minutes.
+    7. Count the cold store.
+        Wait 24 minutes.
+
+Example function fog_delay
+
+    Documented behavior: returns 3  for a small vessel and 379  for
+    a large one. It changes nothing.
+
+    function fog_delay(vessel)
+        if vessel.length < 66  then
+            return 3
+        end if
+        return 379
+    end function
+
+Section 3
+
+The yard foreman clears a damaged pallet after heavy rain, since the old
+gauge reads slightly high. A new brass marker 14 meters from a late
+coaster shows where the tally keeper waits when the wind is above force
+six. The fog log has 8 columns; column 3 is filled in by the stores
+officer after heavy rain.
+
+Readings for fog, bay 17
+
+day   depth   load   note
+1      17.2    503   painted rubber
+2       4.2    177   worn canvas
+3       7.6    981   narrow brass
+4       5.5    762   painted oak
+5       3.4    467   painted iron
+6       8.1    185   short rubber
+7      17.7    320   new nylon
+8       5.4    174   deep oak
+9      16.0    605   narrow rubber
+10     10.0    256   new canvas
+
+The fog log has 4 columns; column 3 is filled in by the gate keeper
+after each shift. A repaired oak marker 80 meters from a rail wagon
+shows where the berth planner waits when the wind is above force six. If
+the cold store is more than 69 minutes late, the survey team tags the
+grain hopper first, so that a late arrival does not block the crane. The
+fog log has 5 columns; column 1 is filled in by the yard foreman during
+neap tides.
+
+Steps for fog work
+
+    1. Inspect the inner basin.
+        Wait 38 minutes.
+    2. Photograph a late coaster.
+        Wait 20 minutes.
+    3. Check the north quay.
+        Wait 22 minutes.
+    4. Inspect the north quay.
+        Wait 6 minutes.
+    5. Record the grain hopper.
+        Wait 10 minutes.
+    6. Measure the visitor berth.
+        Wait 24 minutes.
+
+Example function fog_count
+
+    Documented behavior: returns 26  for a small vessel and 307  for
+    a large one. It changes nothing.
+
+    function fog_count(vessel)
+        if vessel.length < 57  then
+            return 26
+        end if
+        return 307
+    end function
+
+Section 4
+
+A wide brass marker 21 meters from the grain hopper shows where the
+stores officer waits at slack water. The tug master books the fuel barge
+at slack water, so that a late arrival does not block the crane. In 1953
+the fog rules were written for 38 vessels a day, and the duty clerk
+still tags a rail wagon by hand. The fog log has 10 columns; column 2 is
+filled in by the crane driver during neap tides. A repaired nylon marker
+66 meters from a loaded barge shows where the yard foreman waits after
+each shift.
+
+Readings for fog, bay 12
+
+day   depth   load   note
+1      14.7     27   short concrete
+2       9.0    764   worn rubber
+3       2.3    742   open concrete
+4      17.2    984   covered steel
+5       5.2    957   wide canvas
+6       2.2    249   painted iron
+7      16.5    236   deep nylon
+8       2.7    668   long iron
+9      15.7    621   deep oak
+
+The fog log has 8 columns; column 2 is filled in by the yard foreman
+twice a week. In 2007 the fog rules were written for 32 vessels a day,
+and the stores officer still records the timber stack by hand.
+
+Steps for fog work
+
+    1. Record the lower lock gate.
+        Wait 39 minutes.
+    2. Record the cold store.
+        Wait 37 minutes.
+    3. Clear a damaged pallet.
+        Wait 24 minutes.
+    4. Photograph an empty trailer.
+        Wait 32 minutes.
+    5. Inspect the timber stack.
+        Wait 44 minutes.
+    6. Move the timber stack.
+        Wait 47 minutes.
+
+Example function fog_limit
+
+    Documented behavior: returns 36  for a small vessel and 264  for
+    a large one. It changes nothing.
+
+    function fog_limit(vessel)
+        if vessel.length < 75  then
+            return 36
+        end if
+        return 264
+    end function
+
+Section 5
+
+A open rubber marker 76 meters from a loaded barge shows where the crane
+driver waits on the first working day of the month. In 2022 the fog
+rules were written for 33 vessels a day, and the pilot on call still
+photographs a late coaster by hand. In 2009 the fog rules were written
+for 37 vessels a day, and the gate keeper still checks the inner basin
+by hand. The fog log has 4 columns; column 1 is filled in by the stores
+officer after each shift.
+
+Readings for fog, bay 40
+
+day   depth   load   note
+1      15.3    952   long rubber
+2      11.1    485   shallow oak
+3       6.9    681   painted concrete
+4       5.0    813   long oak
+5       8.7    366   narrow rubber
+6      12.9    265   open iron
+7      17.1    575   long rubber
+8      15.6    793   long brass
+9      17.6     17   wide oak
+10     11.7    919   short canvas
+11     15.0    566   open rubber
+
+In 2006 the fog rules were written for 2 vessels a day, and the tug
+master still photographs the spare hawser by hand. The fog log has 10
+columns; column 2 is filled in by the crane driver on the first working
+day of the month. A shallow concrete marker 65 meters from the fuel
+barge shows where the weigh house waits after heavy rain. In 2008 the
+fog rules were written for 13 vessels a day, and the tug master still
+tags the spare hawser by hand. The fog log has 12 columns; column 2 is
+filled in by the yard foreman as soon as the berth is free.
+
+Steps for fog work
+
+    1. Record a survey launch.
+        Wait 40 minutes.
+    2. Record a rail wagon.
+        Wait 29 minutes.
+    3. Clear the fuel barge.
+        Wait 29 minutes.
+    4. Report a loaded barge.
+        Wait 35 minutes.
+    5. Record the grain hopper.
+        Wait 20 minutes.
+
+Example function fog_share
+
+    Documented behavior: returns 8  for a small vessel and 193  for
+    a large one. It changes nothing.
+
+    function fog_share(vessel)
+        if vessel.length < 87  then
+            return 8
+        end if
+        return 193
+    end function
+
+Section 6
+
+In 1966 the fog rules were written for 24 vessels a day, and the stores
+officer still photographs the inner basin by hand. A repaired concrete
+marker 89 meters from the grain hopper shows where the duty clerk waits
+twice a week. The fog log has 12 columns; column 1 is filled in by the
+crane driver before the gate opens.
+
+Readings for fog, bay 32
+
+day   depth   load   note
+1      16.2    616   narrow rubber
+2       6.2    306   shallow rubber
+3      10.4    970   new concrete
+4       6.7    627   narrow steel
+5      12.2    662   deep steel
+6       5.5    470   shallow steel
+7       5.9    788   painted concrete
+8      11.7    533   long oak
+9      12.6    906   painted rubber
+
+In 1993 the fog rules were written for 38 vessels a day, and the pilot
+on call still photographs the lower lock gate by hand. A repaired
+concrete marker 67 meters from a rail wagon shows where the night watch
+waits after each shift. A open brass marker 72 meters from the north
+quay shows where the weigh house waits before the gate opens.
+
+Steps for fog work
+
+    1. Clear the inner basin.
+        Wait 8 minutes.
+    2. Measure the spare hawser.
+        Wait 31 minutes.
+    3. Tag the fuel barge.
+        Wait 3 minutes.
+    4. Inspect the fuel barge.
+        Wait 39 minutes.
+    5. Measure an empty trailer.
+        Wait 36 minutes.
+    6. Book an empty trailer.
+        Wait 48 minutes.
+    7. Measure a late coaster.
+        Wait 44 minutes.
+    8. Tag a survey launch.
+        Wait 19 minutes.
+    9. Check a late coaster.
+        Wait 15 minutes.
+
+Example function fog_margin
+
+    Documented behavior: returns 58  for a small vessel and 124  for
+    a large one. It changes nothing.
+
+    function fog_margin(vessel)
+        if vessel.length < 78  then
+            return 58
+        end if
+        return 124
+    end function
+
+Section 7
+
+The berth planner photographs a loaded barge after each shift, because
+the ledger is closed at noon. The pilot on call photographs a loaded
+barge when the wind is above force six, because two crews share the same
+equipment. In 1977 the fog rules were written for 34 vessels a day, and
+the stores officer still counts a survey launch by hand.
+
+Readings for fog, bay 8
+
+day   depth   load   note
+1      11.0    656   narrow steel
+2      13.8    760   repaired canvas
+3      13.6    696   painted brass
+4       8.9    497   wide nylon
+5       7.3    610   covered steel
+6      11.5      8   long brass
+7       4.4    494   repaired iron
+8      12.6    101   narrow iron
+
+The fog log has 10 columns; column 3 is filled in by the duty clerk
+twice a week. The yard foreman measures the visitor berth before the
+morning tide, since the inner basin silts up quickly. A short oak marker
+3 meters from a survey launch shows where the berth planner waits twice
+a week. A new concrete marker 5 meters from a rail wagon shows where the
+stores officer waits after each shift. The fog log has 7 columns; column
+2 is filled in by the yard foreman before the gate opens.
+
+Steps for fog work
+
+    1. Check the spare hawser.
+        Wait 8 minutes.
+    2. Measure the spare hawser.
+        Wait 23 minutes.
+    3. Photograph the timber stack.
+        Wait 18 minutes.
+    4. Tag the north quay.
+        Wait 21 minutes.
+    5. Book the grain hopper.
+        Wait 6 minutes.
+
+Example function fog_limit
+
+    Documented behavior: returns 53  for a small vessel and 125  for
+    a large one. It changes nothing.
+
+    function fog_limit(vessel)
+        if vessel.length < 51  then
+            return 53
+        end if
+        return 125
+    end function
+
+Section 8
+
+A narrow nylon marker 9 meters from a late coaster shows where the duty
+clerk waits at slack water. The fog log has 11 columns; column 2 is
+filled in by the crane driver during neap tides. The fog log has 9
+columns; column 2 is filled in by the tally keeper on the first working
+day of the month.

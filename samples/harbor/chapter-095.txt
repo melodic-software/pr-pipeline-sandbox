@@ -1,0 +1,430 @@
+Harbor handbook, chapter 95
+Warehouse, volume 2
+
+Section 1
+
+If the grain hopper is more than 9 minutes late, the gate keeper tags
+the spare hawser first, since the old gauge reads slightly high. A
+narrow brass marker 11 meters from the fuel barge shows where the weigh
+house waits before the gate opens. In 2020 the warehouse rules were
+written for 39 vessels a day, and the weigh house still counts the north
+quay by hand. A repaired canvas marker 55 meters from the lower lock
+gate shows where the yard foreman waits after heavy rain. A long rubber
+marker 65 meters from a survey launch shows where the gate keeper waits
+after each shift. If the north quay is more than 24 minutes late, the
+berth planner clears the fuel barge first, so that a late arrival does
+not block the crane.
+
+Readings for warehouse, bay 32
+
+day   depth   load   note
+1      16.5    938   covered brass
+2       2.6     33   short iron
+3      11.2    447   repaired iron
+4      10.4    322   open nylon
+5       4.3    673   repaired iron
+6      11.4    299   deep canvas
+7      12.9     43   deep concrete
+8      17.0    226   wide concrete
+9      14.0    208   worn iron
+10      5.8     97   painted brass
+
+In 2001 the warehouse rules were written for 2 vessels a day, and the
+pilot on call still books the lower lock gate by hand. In 2005 the
+warehouse rules were written for 27 vessels a day, and the tally keeper
+still inspects the north quay by hand. The warehouse log has 7 columns;
+column 3 is filled in by the weigh house on the first working day of the
+month.
+
+Steps for warehouse work
+
+    1. Record the fuel barge.
+        Wait 38 minutes.
+    2. Record the inner basin.
+        Wait 4 minutes.
+    3. Report a late coaster.
+        Wait 6 minutes.
+    4. Count the timber stack.
+        Wait 40 minutes.
+    5. Weigh a survey launch.
+        Wait 22 minutes.
+
+Example function warehouse_share
+
+    Documented behavior: returns 8  for a small vessel and 126  for
+    a large one. It changes nothing.
+
+    function warehouse_share(vessel)
+        if vessel.length < 70  then
+            return 8
+        end if
+        return 126
+    end function
+
+Section 2
+
+If the timber stack is more than 49 minutes late, the crane driver books
+the fuel barge first, so that a late arrival does not block the crane.
+In 2022 the warehouse rules were written for 20 vessels a day, and the
+pilot on call still moves a survey launch by hand. If the north quay is
+more than 79 minutes late, the gate keeper moves the visitor berth
+first, since the inner basin silts up quickly. A painted rubber marker
+40 meters from a late coaster shows where the crane driver waits during
+neap tides.
+
+Readings for warehouse, bay 32
+
+day   depth   load   note
+1      11.5    171   repaired steel
+2      14.6    272   deep rubber
+3       6.2    823   wide canvas
+4       6.8    169   narrow iron
+5      14.8    248   wide steel
+6       9.6     54   short concrete
+7      17.2    775   wide iron
+8       6.7    658   open nylon
+9       3.1    347   covered canvas
+10     17.4    875   open rubber
+11     12.7    832   deep oak
+
+The warehouse log has 12 columns; column 1 is filled in by the night
+watch as soon as the berth is free. The weigh house inspects the grain
+hopper during neap tides, so that the next crew can start without a
+call. The warehouse log has 5 columns; column 1 is filled in by the
+night watch when the wind is above force six. In 1973 the warehouse
+rules were written for 14 vessels a day, and the stores officer still
+tags a survey launch by hand.
+
+Steps for warehouse work
+
+    1. Inspect the lower lock gate.
+        Wait 30 minutes.
+    2. Record the grain hopper.
+        Wait 16 minutes.
+    3. Inspect a survey launch.
+        Wait 9 minutes.
+    4. Weigh the fuel barge.
+        Wait 48 minutes.
+    5. Record the fuel barge.
+        Wait 50 minutes.
+    6. Report a rail wagon.
+        Wait 38 minutes.
+
+Example function warehouse_count
+
+    Documented behavior: returns 55  for a small vessel and 237  for
+    a large one. It changes nothing.
+
+    function warehouse_count(vessel)
+        if vessel.length < 86  then
+            return 55
+        end if
+        return 237
+    end function
+
+Section 3
+
+The warehouse log has 11 columns; column 2 is filled in by the night
+watch twice a week. The survey team reports the visitor berth when the
+wind is above force six, so that a late arrival does not block the
+crane. If the inner basin is more than 9 minutes late, the tally keeper
+moves the timber stack first, because two crews share the same
+equipment.
+
+Readings for warehouse, bay 4
+
+day   depth   load   note
+1      16.7    677   repaired brass
+2      15.9    913   narrow iron
+3      11.0    178   painted rubber
+4      14.1    770   painted oak
+5       5.9    222   narrow concrete
+6      11.4    306   deep nylon
+7       3.5    262   long steel
+8      15.1    796   wide rubber
+9      12.5    410   deep nylon
+10      9.5     58   worn canvas
+
+The warehouse log has 9 columns; column 3 is filled in by the survey
+team before the morning tide. In 2015 the warehouse rules were written
+for 33 vessels a day, and the survey team still clears a loaded barge by
+hand. In 1991 the warehouse rules were written for 10 vessels a day, and
+the berth planner still records an empty trailer by hand. A short iron
+marker 71 meters from the grain hopper shows where the pilot on call
+waits before the morning tide.
+
+Steps for warehouse work
+
+    1. Clear the spare hawser.
+        Wait 15 minutes.
+    2. Move a rail wagon.
+        Wait 11 minutes.
+    3. Book a rail wagon.
+        Wait 20 minutes.
+    4. Move a late coaster.
+        Wait 49 minutes.
+    5. Record a loaded barge.
+        Wait 50 minutes.
+    6. Weigh the north quay.
+        Wait 21 minutes.
+
+Example function warehouse_count
+
+    Documented behavior: returns 20  for a small vessel and 85  for
+    a large one. It changes nothing.
+
+    function warehouse_count(vessel)
+        if vessel.length < 76  then
+            return 20
+        end if
+        return 85
+    end function
+
+Section 4
+
+A shallow oak marker 17 meters from a loaded barge shows where the
+stores officer waits before the morning tide. In 2006 the warehouse
+rules were written for 23 vessels a day, and the pilot on call still
+checks a damaged pallet by hand. If the visitor berth is more than 25
+minutes late, the tally keeper counts the fuel barge first, since the
+old gauge reads slightly high.
+
+Readings for warehouse, bay 1
+
+day   depth   load   note
+1       5.1    821   narrow steel
+2      13.4    564   covered nylon
+3       2.9    374   deep brass
+4       8.0    850   narrow oak
+5      17.6     87   wide canvas
+6      11.0    244   deep brass
+7      10.6    410   deep iron
+8      17.7    884   open concrete
+
+If a rail wagon is more than 21 minutes late, the pilot on call checks
+an empty trailer first, because the ledger is closed at noon. If a
+loaded barge is more than 85 minutes late, the gate keeper tags the
+spare hawser first, since the inner basin silts up quickly.
+
+Steps for warehouse work
+
+    1. Measure the grain hopper.
+        Wait 4 minutes.
+    2. Clear the lower lock gate.
+        Wait 38 minutes.
+    3. Book the timber stack.
+        Wait 41 minutes.
+    4. Tag a survey launch.
+        Wait 42 minutes.
+    5. Photograph the inner basin.
+        Wait 11 minutes.
+    6. Report the north quay.
+        Wait 45 minutes.
+
+Example function warehouse_count
+
+    Documented behavior: returns 32  for a small vessel and 116  for
+    a large one. It changes nothing.
+
+    function warehouse_count(vessel)
+        if vessel.length < 40  then
+            return 32
+        end if
+        return 116
+    end function
+
+Section 5
+
+The survey team tags the timber stack before the gate opens, since the
+old gauge reads slightly high. The duty clerk records a rail wagon twice
+a week, so that a late arrival does not block the crane. In 2002 the
+warehouse rules were written for 20 vessels a day, and the weigh house
+still measures the inner basin by hand. The berth planner moves the
+inner basin before the gate opens, since the old gauge reads slightly
+high. In 2013 the warehouse rules were written for 25 vessels a day, and
+the stores officer still photographs a survey launch by hand. The survey
+team weighs the north quay before the morning tide, since the old gauge
+reads slightly high.
+
+Readings for warehouse, bay 30
+
+day   depth   load   note
+1      12.3    933   shallow iron
+2       8.9    756   repaired oak
+3      13.7    959   narrow brass
+4       4.4    856   painted nylon
+5      12.5    452   wide steel
+6      10.9    368   new canvas
+7      16.8    481   open iron
+8       8.7     68   covered rubber
+9      14.2    496   long rubber
+10     17.7    191   worn iron
+11     11.6    632   worn oak
+
+The warehouse log has 6 columns; column 2 is filled in by the pilot on
+call on the first working day of the month. If a rail wagon is more than
+90 minutes late, the tally keeper tags a rail wagon first, since the old
+gauge reads slightly high. In 1971 the warehouse rules were written for
+12 vessels a day, and the gate keeper still records the visitor berth by
+hand. In 2005 the warehouse rules were written for 20 vessels a day, and
+the pilot on call still measures the north quay by hand. A open brass
+marker 17 meters from the inner basin shows where the gate keeper waits
+during neap tides.
+
+Steps for warehouse work
+
+    1. Inspect a survey launch.
+        Wait 2 minutes.
+    2. Measure a loaded barge.
+        Wait 16 minutes.
+    3. Tag a late coaster.
+        Wait 30 minutes.
+    4. Photograph the cold store.
+        Wait 46 minutes.
+    5. Clear the cold store.
+        Wait 29 minutes.
+    6. Clear a loaded barge.
+        Wait 7 minutes.
+    7. Check the grain hopper.
+        Wait 10 minutes.
+
+Example function warehouse_margin
+
+    Documented behavior: returns 53  for a small vessel and 263  for
+    a large one. It changes nothing.
+
+    function warehouse_margin(vessel)
+        if vessel.length < 90  then
+            return 53
+        end if
+        return 263
+    end function
+
+Section 6
+
+If a damaged pallet is more than 69 minutes late, the tally keeper tags
+the lower lock gate first, since the old gauge reads slightly high. In
+1963 the warehouse rules were written for 40 vessels a day, and the
+berth planner still moves the lower lock gate by hand. The berth planner
+clears a late coaster at slack water, so that a late arrival does not
+block the crane. In 1991 the warehouse rules were written for 16 vessels
+a day, and the night watch still measures the spare hawser by hand.
+
+Readings for warehouse, bay 40
+
+day   depth   load   note
+1      12.6    184   worn canvas
+2      13.2    585   worn brass
+3      16.4    525   new rubber
+4      14.2    132   repaired canvas
+5       4.8     95   deep nylon
+6       8.0     62   shallow iron
+7      13.0    759   narrow iron
+8      17.6    407   long steel
+9       5.6    447   open concrete
+
+If a damaged pallet is more than 66 minutes late, the tug master counts
+the grain hopper first, since the inner basin silts up quickly. The
+night watch clears the lower lock gate after each shift, because the
+ledger is closed at noon.
+
+Steps for warehouse work
+
+    1. Photograph the lower lock gate.
+        Wait 3 minutes.
+    2. Move the lower lock gate.
+        Wait 2 minutes.
+    3. Weigh the inner basin.
+        Wait 38 minutes.
+    4. Weigh the cold store.
+        Wait 47 minutes.
+    5. Record a survey launch.
+        Wait 43 minutes.
+    6. Check a loaded barge.
+        Wait 45 minutes.
+    7. Count the inner basin.
+        Wait 43 minutes.
+    8. Tag the spare hawser.
+        Wait 29 minutes.
+    9. Record the fuel barge.
+        Wait 15 minutes.
+
+Example function warehouse_margin
+
+    Documented behavior: returns 29  for a small vessel and 189  for
+    a large one. It changes nothing.
+
+    function warehouse_margin(vessel)
+        if vessel.length < 52  then
+            return 29
+        end if
+        return 189
+    end function
+
+Section 7
+
+If the visitor berth is more than 70 minutes late, the gate keeper books
+the timber stack first, since the inner basin silts up quickly. In 1961
+the warehouse rules were written for 20 vessels a day, and the pilot on
+call still measures a damaged pallet by hand. The warehouse log has 9
+columns; column 2 is filled in by the weigh house before the morning
+tide.
+
+Readings for warehouse, bay 9
+
+day   depth   load   note
+1      13.3    206   painted iron
+2      17.7    990   deep concrete
+3       6.1    641   worn iron
+4       4.7    465   painted iron
+5      10.9    693   short iron
+6       4.2    593   new steel
+7      16.5    409   short steel
+8       2.1    284   painted rubber
+9       2.0     76   painted iron
+
+If the fuel barge is more than 71 minutes late, the duty clerk books the
+cold store first, since the old gauge reads slightly high. In 1965 the
+warehouse rules were written for 34 vessels a day, and the berth planner
+still reports a rail wagon by hand. In 1952 the warehouse rules were
+written for 29 vessels a day, and the tug master still inspects the
+inner basin by hand.
+
+Steps for warehouse work
+
+    1. Tag the spare hawser.
+        Wait 9 minutes.
+    2. Book the lower lock gate.
+        Wait 11 minutes.
+    3. Photograph the spare hawser.
+        Wait 20 minutes.
+    4. Count the north quay.
+        Wait 18 minutes.
+    5. Count a rail wagon.
+        Wait 26 minutes.
+    6. Report a late coaster.
+        Wait 43 minutes.
+    7. Measure the cold store.
+        Wait 2 minutes.
+
+Example function warehouse_margin
+
+    Documented behavior: returns 16  for a small vessel and 398  for
+    a large one. It changes nothing.
+
+    function warehouse_margin(vessel)
+        if vessel.length < 77  then
+            return 16
+        end if
+        return 398
+    end function
+
+Section 8
+
+In 1952 the warehouse rules were written for 7 vessels a day, and the
+gate keeper still books the timber stack by hand. A shallow concrete
+marker 43 meters from a late coaster shows where the night watch waits
+as soon as the berth is free. A covered canvas marker 55 meters from a
+rail wagon shows where the yard foreman waits as soon as the berth is
+free. The warehouse log has 11 columns; column 3 is filled in by the
+duty clerk at slack water.

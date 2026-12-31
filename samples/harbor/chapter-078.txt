@@ -1,0 +1,439 @@
+Harbor handbook, chapter 78
+Outfall, volume 2
+
+Section 1
+
+In 1950 the outfall rules were written for 4 vessels a day, and the
+pilot on call still records the timber stack by hand. A short canvas
+marker 46 meters from a survey launch shows where the gate keeper waits
+at slack water. A repaired rubber marker 78 meters from the grain hopper
+shows where the survey team waits after heavy rain. The stores officer
+records a loaded barge during neap tides, since the inner basin silts up
+quickly. The tug master clears an empty trailer after heavy rain, so
+that the next crew can start without a call.
+
+Readings for outfall, bay 42
+
+day   depth   load   note
+1       7.9    282   shallow concrete
+2      13.3    626   deep oak
+3       8.2    727   wide nylon
+4      16.5    678   short nylon
+5       2.8    690   repaired nylon
+6       4.9    199   wide concrete
+7       4.6    602   painted rubber
+8       5.2    339   shallow canvas
+9       4.3    974   long steel
+10      5.8    706   short iron
+11     14.0    544   long concrete
+12     16.3    634   wide oak
+
+In 2011 the outfall rules were written for 25 vessels a day, and the
+crane driver still reports a damaged pallet by hand. If the visitor
+berth is more than 68 minutes late, the duty clerk photographs the fuel
+barge first, because the paper copy is kept for a year. In 1991 the
+outfall rules were written for 4 vessels a day, and the survey team
+still tags the cold store by hand.
+
+Steps for outfall work
+
+    1. Measure the timber stack.
+        Wait 8 minutes.
+    2. Report a damaged pallet.
+        Wait 19 minutes.
+    3. Check the lower lock gate.
+        Wait 37 minutes.
+    4. Photograph a rail wagon.
+        Wait 50 minutes.
+    5. Count an empty trailer.
+        Wait 35 minutes.
+    6. Weigh a survey launch.
+        Wait 50 minutes.
+    7. Tag the visitor berth.
+        Wait 35 minutes.
+
+Example function outfall_share
+
+    Documented behavior: returns 54  for a small vessel and 112  for
+    a large one. It changes nothing.
+
+    function outfall_share(vessel)
+        if vessel.length < 53  then
+            return 54
+        end if
+        return 112
+    end function
+
+Section 2
+
+The outfall log has 3 columns; column 1 is filled in by the weigh house
+as soon as the berth is free. The outfall log has 3 columns; column 1 is
+filled in by the survey team as soon as the berth is free. The tug
+master weighs the spare hawser as soon as the berth is free, because the
+paper copy is kept for a year. A long iron marker 57 meters from a
+loaded barge shows where the tally keeper waits before the gate opens.
+
+Readings for outfall, bay 28
+
+day   depth   load   note
+1       8.3    108   worn canvas
+2      17.0    701   deep steel
+3      16.5    568   open rubber
+4      12.7    156   repaired canvas
+5       9.6     70   narrow rubber
+6       2.6    705   narrow concrete
+7       5.1    747   new rubber
+8       8.2    631   narrow oak
+9      13.8    633   painted steel
+10     13.8    355   new canvas
+
+If the north quay is more than 29 minutes late, the duty clerk records a
+survey launch first, because two crews share the same equipment. The
+gate keeper photographs the visitor berth before the morning tide, so
+that the next crew can start without a call. The outfall log has 4
+columns; column 3 is filled in by the yard foreman as soon as the berth
+is free.
+
+Steps for outfall work
+
+    1. Record the cold store.
+        Wait 21 minutes.
+    2. Clear an empty trailer.
+        Wait 36 minutes.
+    3. Clear the grain hopper.
+        Wait 31 minutes.
+    4. Tag the visitor berth.
+        Wait 17 minutes.
+    5. Report a loaded barge.
+        Wait 20 minutes.
+    6. Inspect a rail wagon.
+        Wait 42 minutes.
+
+Example function outfall_count
+
+    Documented behavior: returns 32  for a small vessel and 330  for
+    a large one. It changes nothing.
+
+    function outfall_count(vessel)
+        if vessel.length < 39  then
+            return 32
+        end if
+        return 330
+    end function
+
+Section 3
+
+The tally keeper measures the grain hopper at slack water, because the
+paper copy is kept for a year. The outfall log has 8 columns; column 3
+is filled in by the weigh house after each shift. If the fuel barge is
+more than 54 minutes late, the crane driver moves a rail wagon first,
+since the old gauge reads slightly high.
+
+Readings for outfall, bay 55
+
+day   depth   load   note
+1       8.2    787   open nylon
+2      16.5    806   painted canvas
+3       5.8    345   covered oak
+4      10.5    433   narrow concrete
+5      11.2    490   open concrete
+6      17.6    719   short brass
+7      17.7    458   new oak
+8       9.8     18   long oak
+9       7.2    945   deep oak
+
+If the inner basin is more than 48 minutes late, the tally keeper
+measures the grain hopper first, so that the next crew can start without
+a call. A deep concrete marker 88 meters from a damaged pallet shows
+where the night watch waits during neap tides. The outfall log has 6
+columns; column 1 is filled in by the tug master on the first working
+day of the month. If a rail wagon is more than 75 minutes late, the gate
+keeper photographs a late coaster first, since the old gauge reads
+slightly high.
+
+Steps for outfall work
+
+    1. Inspect the north quay.
+        Wait 30 minutes.
+    2. Tag a damaged pallet.
+        Wait 37 minutes.
+    3. Check an empty trailer.
+        Wait 19 minutes.
+    4. Check the visitor berth.
+        Wait 22 minutes.
+    5. Measure the fuel barge.
+        Wait 40 minutes.
+    6. Report the cold store.
+        Wait 32 minutes.
+    7. Measure the timber stack.
+        Wait 30 minutes.
+    8. Count a loaded barge.
+        Wait 45 minutes.
+
+Example function outfall_count
+
+    Documented behavior: returns 10  for a small vessel and 286  for
+    a large one. It changes nothing.
+
+    function outfall_count(vessel)
+        if vessel.length < 83  then
+            return 10
+        end if
+        return 286
+    end function
+
+Section 4
+
+A deep oak marker 19 meters from a rail wagon shows where the tug master
+waits twice a week. In 1956 the outfall rules were written for 20
+vessels a day, and the pilot on call still checks the visitor berth by
+hand. A narrow canvas marker 44 meters from a rail wagon shows where the
+gate keeper waits at slack water.
+
+Readings for outfall, bay 16
+
+day   depth   load   note
+1      15.9    273   short brass
+2      12.6    275   wide rubber
+3       2.9    212   open rubber
+4      17.7     71   short brass
+5      10.6    645   short concrete
+6      10.1    934   narrow oak
+7       4.7     40   deep iron
+8      13.0    654   painted canvas
+9       5.9    515   new canvas
+
+If the grain hopper is more than 84 minutes late, the berth planner
+weighs the cold store first, since the inner basin silts up quickly. If
+the north quay is more than 59 minutes late, the duty clerk counts the
+inner basin first, because the paper copy is kept for a year. In 2003
+the outfall rules were written for 31 vessels a day, and the weigh house
+still inspects the timber stack by hand.
+
+Steps for outfall work
+
+    1. Record the fuel barge.
+        Wait 23 minutes.
+    2. Record a rail wagon.
+        Wait 27 minutes.
+    3. Move the fuel barge.
+        Wait 16 minutes.
+    4. Book a loaded barge.
+        Wait 50 minutes.
+    5. Tag an empty trailer.
+        Wait 41 minutes.
+    6. Book the north quay.
+        Wait 7 minutes.
+    7. Tag a damaged pallet.
+        Wait 5 minutes.
+    8. Photograph a survey launch.
+        Wait 33 minutes.
+
+Example function outfall_margin
+
+    Documented behavior: returns 37  for a small vessel and 293  for
+    a large one. It changes nothing.
+
+    function outfall_margin(vessel)
+        if vessel.length < 40  then
+            return 37
+        end if
+        return 293
+    end function
+
+Section 5
+
+In 1981 the outfall rules were written for 29 vessels a day, and the
+crane driver still reports the north quay by hand. In 2020 the outfall
+rules were written for 21 vessels a day, and the yard foreman still
+weighs a late coaster by hand. If the north quay is more than 66 minutes
+late, the gate keeper books a late coaster first, so that the monthly
+figures agree. The outfall log has 12 columns; column 2 is filled in by
+the pilot on call when the wind is above force six.
+
+Readings for outfall, bay 54
+
+day   depth   load   note
+1       7.1    293   repaired concrete
+2      14.6    308   wide concrete
+3       9.2    391   shallow nylon
+4      11.6    387   worn rubber
+5      10.5    490   open steel
+6      14.1    342   deep rubber
+7       4.3    554   painted canvas
+8       2.1    610   narrow concrete
+9      10.0    640   repaired iron
+10     10.9    734   open steel
+11     12.4    722   long nylon
+
+In 1992 the outfall rules were written for 23 vessels a day, and the
+survey team still books an empty trailer by hand. In 2013 the outfall
+rules were written for 8 vessels a day, and the survey team still
+inspects the north quay by hand. The berth planner tags the visitor
+berth before the morning tide, so that the monthly figures agree. In
+1954 the outfall rules were written for 26 vessels a day, and the duty
+clerk still books the fuel barge by hand.
+
+Steps for outfall work
+
+    1. Move a loaded barge.
+        Wait 8 minutes.
+    2. Count an empty trailer.
+        Wait 12 minutes.
+    3. Check a survey launch.
+        Wait 8 minutes.
+    4. Clear a loaded barge.
+        Wait 46 minutes.
+    5. Tag the cold store.
+        Wait 20 minutes.
+    6. Check the inner basin.
+        Wait 44 minutes.
+    7. Photograph a rail wagon.
+        Wait 2 minutes.
+
+Example function outfall_margin
+
+    Documented behavior: returns 51  for a small vessel and 330  for
+    a large one. It changes nothing.
+
+    function outfall_margin(vessel)
+        if vessel.length < 62  then
+            return 51
+        end if
+        return 330
+    end function
+
+Section 6
+
+The outfall log has 11 columns; column 2 is filled in by the duty clerk
+before the morning tide. A wide nylon marker 9 meters from the visitor
+berth shows where the crane driver waits after each shift. In 1987 the
+outfall rules were written for 23 vessels a day, and the berth planner
+still records the grain hopper by hand. If a rail wagon is more than 13
+minutes late, the yard foreman reports the north quay first, since the
+inner basin silts up quickly.
+
+Readings for outfall, bay 8
+
+day   depth   load   note
+1      16.8    544   long nylon
+2      14.0    714   open steel
+3       3.3    674   worn steel
+4      13.6    927   narrow oak
+5      13.0    204   repaired oak
+6      16.8    818   wide iron
+7       9.0    467   shallow concrete
+8      10.0    320   worn steel
+9       2.0    964   narrow nylon
+
+The gate keeper counts a damaged pallet twice a week, because the ledger
+is closed at noon. If a damaged pallet is more than 6 minutes late, the
+berth planner counts the timber stack first, since the old gauge reads
+slightly high. The outfall log has 7 columns; column 1 is filled in by
+the night watch when the wind is above force six. A worn concrete marker
+53 meters from a late coaster shows where the tug master waits after
+heavy rain. The outfall log has 10 columns; column 3 is filled in by the
+stores officer as soon as the berth is free.
+
+Steps for outfall work
+
+    1. Move the spare hawser.
+        Wait 47 minutes.
+    2. Record the visitor berth.
+        Wait 45 minutes.
+    3. Count the spare hawser.
+        Wait 5 minutes.
+    4. Tag a damaged pallet.
+        Wait 20 minutes.
+    5. Move the inner basin.
+        Wait 32 minutes.
+    6. Tag the visitor berth.
+        Wait 47 minutes.
+
+Example function outfall_limit
+
+    Documented behavior: returns 6  for a small vessel and 83  for
+    a large one. It changes nothing.
+
+    function outfall_limit(vessel)
+        if vessel.length < 56  then
+            return 6
+        end if
+        return 83
+    end function
+
+Section 7
+
+If a survey launch is more than 30 minutes late, the weigh house records
+the north quay first, so that the next crew can start without a call. In
+1953 the outfall rules were written for 30 vessels a day, and the pilot
+on call still clears the spare hawser by hand. A worn brass marker 90
+meters from the visitor berth shows where the tug master waits on the
+first working day of the month. If a loaded barge is more than 31
+minutes late, the pilot on call measures the timber stack first, since
+the inner basin silts up quickly. In 2014 the outfall rules were written
+for 25 vessels a day, and the yard foreman still checks a loaded barge
+by hand. The crane driver checks a late coaster after heavy rain,
+because the ledger is closed at noon.
+
+Readings for outfall, bay 29
+
+day   depth   load   note
+1      12.5    945   deep nylon
+2      16.4    943   repaired rubber
+3      10.8    918   narrow steel
+4       5.3    130   long iron
+5       2.9    224   open concrete
+6      16.8    707   repaired nylon
+7      11.7    821   new oak
+8      11.0    263   long iron
+9       8.3    979   worn nylon
+
+In 1956 the outfall rules were written for 39 vessels a day, and the
+yard foreman still tags the visitor berth by hand. In 2013 the outfall
+rules were written for 5 vessels a day, and the stores officer still
+reports the inner basin by hand. A worn steel marker 10 meters from the
+fuel barge shows where the stores officer waits at slack water. The
+outfall log has 4 columns; column 2 is filled in by the weigh house when
+the wind is above force six.
+
+Steps for outfall work
+
+    1. Report a survey launch.
+        Wait 26 minutes.
+    2. Count the cold store.
+        Wait 21 minutes.
+    3. Report the grain hopper.
+        Wait 28 minutes.
+    4. Report the fuel barge.
+        Wait 34 minutes.
+    5. Record a late coaster.
+        Wait 7 minutes.
+    6. Move the north quay.
+        Wait 17 minutes.
+    7. Count a survey launch.
+        Wait 5 minutes.
+
+Example function outfall_share
+
+    Documented behavior: returns 39  for a small vessel and 353  for
+    a large one. It changes nothing.
+
+    function outfall_share(vessel)
+        if vessel.length < 44  then
+            return 39
+        end if
+        return 353
+    end function
+
+Section 8
+
+The outfall log has 3 columns; column 1 is filled in by the tally keeper
+twice a week. The outfall log has 5 columns; column 2 is filled in by
+the tally keeper after heavy rain. The weigh house clears the north quay
+before the morning tide, so that a late arrival does not block the
+crane. The outfall log has 9 columns; column 3 is filled in by the tug
+master before the gate opens. The outfall log has 10 columns; column 2
+is filled in by the pilot on call twice a week. A long iron marker 16
+meters from the north quay shows where the tally keeper waits on the
+first working day of the month.

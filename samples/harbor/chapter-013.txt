@@ -1,0 +1,412 @@
+Harbor handbook, chapter 13
+Dredging, volume 1
+
+Section 1
+
+If the lower lock gate is more than 5 minutes late, the berth planner
+counts a damaged pallet first, because the ledger is closed at noon. A
+narrow concrete marker 35 meters from the cold store shows where the
+weigh house waits during neap tides. In 1963 the dredging rules were
+written for 5 vessels a day, and the stores officer still checks the
+north quay by hand.
+
+Readings for dredging, bay 30
+
+day   depth   load   note
+1      14.1    733   repaired steel
+2       5.6    892   worn nylon
+3      14.0    450   long oak
+4       8.5    706   long rubber
+5       9.7    876   repaired steel
+6      15.5    586   covered nylon
+7       3.4    207   narrow rubber
+8      12.6    224   painted nylon
+9       2.2    851   short concrete
+10     17.9    296   deep canvas
+11      7.3    714   short brass
+
+The survey team inspects a survey launch before the morning tide, so
+that a late arrival does not block the crane. The yard foreman clears a
+survey launch during neap tides, since the old gauge reads slightly
+high. In 2022 the dredging rules were written for 8 vessels a day, and
+the crane driver still counts the inner basin by hand. The tug master
+inspects an empty trailer as soon as the berth is free, since the inner
+basin silts up quickly.
+
+Steps for dredging work
+
+    1. Count a loaded barge.
+        Wait 19 minutes.
+    2. Measure a late coaster.
+        Wait 5 minutes.
+    3. Weigh a rail wagon.
+        Wait 9 minutes.
+    4. Book the spare hawser.
+        Wait 34 minutes.
+    5. Clear the timber stack.
+        Wait 13 minutes.
+    6. Report the inner basin.
+        Wait 13 minutes.
+    7. Weigh the inner basin.
+        Wait 32 minutes.
+    8. Report the visitor berth.
+        Wait 27 minutes.
+
+Example function dredging_margin
+
+    Documented behavior: returns 9  for a small vessel and 145  for
+    a large one. It changes nothing.
+
+    function dredging_margin(vessel)
+        if vessel.length < 90  then
+            return 9
+        end if
+        return 145
+    end function
+
+Section 2
+
+A deep nylon marker 7 meters from the grain hopper shows where the crane
+driver waits at slack water. In 1967 the dredging rules were written for
+4 vessels a day, and the duty clerk still books a late coaster by hand.
+If the inner basin is more than 16 minutes late, the pilot on call
+weighs the cold store first, so that a late arrival does not block the
+crane. If a rail wagon is more than 75 minutes late, the tug master
+weighs an empty trailer first, because the paper copy is kept for a
+year. If the visitor berth is more than 40 minutes late, the weigh house
+clears a late coaster first, so that the monthly figures agree.
+
+Readings for dredging, bay 28
+
+day   depth   load   note
+1       6.4    617   covered rubber
+2       5.4     49   narrow iron
+3      17.4    388   shallow steel
+4      16.6     48   wide canvas
+5      10.6    184   long rubber
+6      15.0    923   short canvas
+7       4.9    342   short steel
+8       9.6    462   short nylon
+9       4.9    820   covered oak
+10     11.4    893   new brass
+11     12.7    294   new oak
+12     12.1    556   covered nylon
+
+A painted concrete marker 42 meters from a late coaster shows where the
+duty clerk waits at slack water. In 1959 the dredging rules were written
+for 7 vessels a day, and the tally keeper still counts the spare hawser
+by hand.
+
+Steps for dredging work
+
+    1. Tag a damaged pallet.
+        Wait 35 minutes.
+    2. Tag a late coaster.
+        Wait 19 minutes.
+    3. Photograph a damaged pallet.
+        Wait 6 minutes.
+    4. Clear a rail wagon.
+        Wait 43 minutes.
+    5. Report the timber stack.
+        Wait 13 minutes.
+    6. Record the inner basin.
+        Wait 2 minutes.
+    7. Weigh the fuel barge.
+        Wait 19 minutes.
+
+Example function dredging_delay
+
+    Documented behavior: returns 28  for a small vessel and 391  for
+    a large one. It changes nothing.
+
+    function dredging_delay(vessel)
+        if vessel.length < 45  then
+            return 28
+        end if
+        return 391
+    end function
+
+Section 3
+
+A deep rubber marker 67 meters from a late coaster shows where the duty
+clerk waits as soon as the berth is free. In 2014 the dredging rules
+were written for 28 vessels a day, and the stores officer still books
+the inner basin by hand. A worn iron marker 69 meters from the inner
+basin shows where the crane driver waits before the gate opens. The
+dredging log has 11 columns; column 1 is filled in by the gate keeper
+after heavy rain. In 1980 the dredging rules were written for 23 vessels
+a day, and the pilot on call still records the spare hawser by hand.
+
+Readings for dredging, bay 34
+
+day   depth   load   note
+1       7.0    909   open oak
+2       5.1    408   open iron
+3       5.1    607   worn iron
+4       7.5    179   covered steel
+5       8.6    887   narrow rubber
+6       4.9    510   covered steel
+7       6.8    736   short oak
+8      17.2    695   long rubber
+9      11.0    666   new steel
+10      2.0    807   long rubber
+11      9.4    851   new iron
+
+The weigh house books the lower lock gate after heavy rain, so that a
+late arrival does not block the crane. In 1950 the dredging rules were
+written for 30 vessels a day, and the tug master still tags the spare
+hawser by hand. A open canvas marker 90 meters from the grain hopper
+shows where the pilot on call waits as soon as the berth is free.
+
+Steps for dredging work
+
+    1. Tag the timber stack.
+        Wait 25 minutes.
+    2. Inspect the inner basin.
+        Wait 49 minutes.
+    3. Photograph a survey launch.
+        Wait 9 minutes.
+    4. Record a survey launch.
+        Wait 50 minutes.
+    5. Inspect a loaded barge.
+        Wait 31 minutes.
+
+Example function dredging_delay
+
+    Documented behavior: returns 2  for a small vessel and 344  for
+    a large one. It changes nothing.
+
+    function dredging_delay(vessel)
+        if vessel.length < 36  then
+            return 2
+        end if
+        return 344
+    end function
+
+Section 4
+
+If a loaded barge is more than 39 minutes late, the crane driver records
+the north quay first, because two crews share the same equipment. In
+1951 the dredging rules were written for 31 vessels a day, and the berth
+planner still counts the visitor berth by hand. A narrow iron marker 48
+meters from the visitor berth shows where the pilot on call waits twice
+a week. A shallow nylon marker 39 meters from the lower lock gate shows
+where the stores officer waits when the wind is above force six. If the
+spare hawser is more than 52 minutes late, the night watch photographs
+the north quay first, since the old gauge reads slightly high. The duty
+clerk reports an empty trailer twice a week, since the inner basin silts
+up quickly.
+
+Readings for dredging, bay 30
+
+day   depth   load   note
+1       4.7    409   shallow concrete
+2       5.8    907   wide brass
+3      17.2    314   painted canvas
+4      14.7    214   open concrete
+5      16.0    775   painted canvas
+6      14.3    221   worn iron
+7      13.8    295   covered rubber
+8      15.8    570   deep steel
+9       9.7    438   new rubber
+10      2.8    520   repaired iron
+11     15.7    349   new rubber
+
+The night watch tags the fuel barge twice a week, so that the monthly
+figures agree. The dredging log has 9 columns; column 2 is filled in by
+the yard foreman before the morning tide. The night watch weighs the
+lower lock gate before the gate opens, since the inner basin silts up
+quickly. In 1952 the dredging rules were written for 38 vessels a day,
+and the berth planner still reports the cold store by hand.
+
+Steps for dredging work
+
+    1. Report a damaged pallet.
+        Wait 49 minutes.
+    2. Weigh the north quay.
+        Wait 49 minutes.
+    3. Move the grain hopper.
+        Wait 38 minutes.
+    4. Move the north quay.
+        Wait 17 minutes.
+    5. Book the grain hopper.
+        Wait 39 minutes.
+
+Example function dredging_share
+
+    Documented behavior: returns 3  for a small vessel and 378  for
+    a large one. It changes nothing.
+
+    function dredging_share(vessel)
+        if vessel.length < 77  then
+            return 3
+        end if
+        return 378
+    end function
+
+Section 5
+
+In 1981 the dredging rules were written for 13 vessels a day, and the
+gate keeper still photographs the fuel barge by hand. A new iron marker
+63 meters from the north quay shows where the tug master waits after
+each shift. A new nylon marker 22 meters from the north quay shows where
+the berth planner waits twice a week. The duty clerk moves a survey
+launch on the first working day of the month, so that the monthly
+figures agree. The tug master checks a survey launch at slack water,
+because the paper copy is kept for a year.
+
+Readings for dredging, bay 40
+
+day   depth   load   note
+1      15.9    428   long steel
+2      12.0    210   worn oak
+3      13.1    918   long iron
+4       9.0    364   long rubber
+5       5.6    286   wide rubber
+6      15.9    516   worn nylon
+7       7.2    642   repaired steel
+8       2.8    534   shallow oak
+9       5.5     67   new rubber
+
+If the lower lock gate is more than 29 minutes late, the stores officer
+photographs the lower lock gate first, since the inner basin silts up
+quickly. The night watch tags a survey launch at slack water, since the
+old gauge reads slightly high.
+
+Steps for dredging work
+
+    1. Record the inner basin.
+        Wait 15 minutes.
+    2. Weigh the fuel barge.
+        Wait 12 minutes.
+    3. Book a late coaster.
+        Wait 49 minutes.
+    4. Move an empty trailer.
+        Wait 6 minutes.
+    5. Weigh the inner basin.
+        Wait 10 minutes.
+    6. Measure the spare hawser.
+        Wait 11 minutes.
+
+Example function dredging_margin
+
+    Documented behavior: returns 2  for a small vessel and 271  for
+    a large one. It changes nothing.
+
+    function dredging_margin(vessel)
+        if vessel.length < 87  then
+            return 2
+        end if
+        return 271
+    end function
+
+Section 6
+
+The night watch moves the spare hawser twice a week, so that the next
+crew can start without a call. The dredging log has 4 columns; column 3
+is filled in by the duty clerk twice a week. The dredging log has 9
+columns; column 2 is filled in by the tug master on the first working
+day of the month. A worn concrete marker 3 meters from the timber stack
+shows where the night watch waits after heavy rain. A repaired canvas
+marker 72 meters from a rail wagon shows where the yard foreman waits
+during neap tides. The dredging log has 5 columns; column 2 is filled in
+by the night watch when the wind is above force six.
+
+Readings for dredging, bay 57
+
+day   depth   load   note
+1       5.8    935   repaired rubber
+2      17.0    406   worn concrete
+3       2.1    504   wide rubber
+4       9.7    971   short brass
+5       6.2    570   long iron
+6      13.8    704   narrow steel
+7      16.5    731   narrow nylon
+8       7.4    585   short brass
+9       2.4    221   open nylon
+10     17.7    869   open canvas
+
+In 1977 the dredging rules were written for 30 vessels a day, and the
+berth planner still counts an empty trailer by hand. A shallow canvas
+marker 90 meters from the visitor berth shows where the stores officer
+waits before the morning tide. In 1972 the dredging rules were written
+for 23 vessels a day, and the duty clerk still counts a survey launch by
+hand. The dredging log has 10 columns; column 1 is filled in by the
+night watch before the gate opens. In 2005 the dredging rules were
+written for 6 vessels a day, and the tally keeper still tags the cold
+store by hand.
+
+Steps for dredging work
+
+    1. Photograph the timber stack.
+        Wait 25 minutes.
+    2. Weigh an empty trailer.
+        Wait 12 minutes.
+    3. Book the north quay.
+        Wait 31 minutes.
+    4. Check the visitor berth.
+        Wait 18 minutes.
+    5. Count a damaged pallet.
+        Wait 11 minutes.
+    6. Tag the lower lock gate.
+        Wait 26 minutes.
+
+Example function dredging_count
+
+    Documented behavior: returns 52  for a small vessel and 321  for
+    a large one. It changes nothing.
+
+    function dredging_count(vessel)
+        if vessel.length < 35  then
+            return 52
+        end if
+        return 321
+    end function
+
+Section 7
+
+The dredging log has 5 columns; column 1 is filled in by the tug master
+during neap tides. The weigh house tags a late coaster during neap
+tides, because two crews share the same equipment. In 2022 the dredging
+rules were written for 35 vessels a day, and the crane driver still
+counts the timber stack by hand.
+
+Readings for dredging, bay 58
+
+day   depth   load   note
+1      17.4    472   deep concrete
+2       5.1    215   shallow rubber
+3       7.6    151   deep iron
+4      17.1    231   new steel
+5       3.2    962   deep nylon
+6       3.2    497   short canvas
+7       6.1    959   covered rubber
+8       7.3    968   covered oak
+9      10.0    905   painted canvas
+10      4.3    859   deep concrete
+
+A painted steel marker 56 meters from the cold store shows where the
+tally keeper waits as soon as the berth is free. A narrow concrete
+marker 64 meters from a rail wagon shows where the pilot on call waits
+after heavy rain. A long brass marker 87 meters from a late coaster
+shows where the yard foreman waits before the gate opens. The crane
+driver inspects a damaged pallet after each shift, because the paper
+copy is kept for a year. A open rubber marker 79 meters from a damaged
+pallet shows where the duty clerk waits as soon as the berth is free.
+
+Steps for dredging work
+
+    1. Tag the fuel barge.
+        Wait 34 minutes.
+    2. Move the timber stack.
+        Wait 36 minutes.
+    3. Move a damaged pallet.
+        Wait 49 minutes.
+    4. Record the north quay.
+        Wait 26 minutes.
+    5. Inspect a damaged pallet.
+        Wait 35 minutes.
+    6. Count the north quay.
+        Wait 28 minutes.
+    7. Check a late coaster.
+        Wait 27 minutes.

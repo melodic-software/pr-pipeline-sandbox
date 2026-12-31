@@ -1,0 +1,433 @@
+Harbor handbook, chapter 98
+Weighing, volume 2
+
+Section 1
+
+A open iron marker 34 meters from an empty trailer shows where the weigh
+house waits on the first working day of the month. The weighing log has
+8 columns; column 2 is filled in by the crane driver after heavy rain.
+The night watch counts a damaged pallet twice a week, since the old
+gauge reads slightly high.
+
+Readings for weighing, bay 59
+
+day   depth   load   note
+1      10.2    884   short iron
+2      13.9     20   narrow concrete
+3      13.2    141   wide brass
+4      12.7    636   short iron
+5      15.1    112   wide brass
+6      15.8    583   open steel
+7       4.6    636   open canvas
+8      17.0    332   short brass
+9      10.1    130   deep iron
+10     17.9    616   deep concrete
+11     10.8    568   deep oak
+
+The weighing log has 11 columns; column 3 is filled in by the tug master
+after each shift. A short brass marker 90 meters from the timber stack
+shows where the tally keeper waits before the morning tide. If a loaded
+barge is more than 35 minutes late, the duty clerk reports the spare
+hawser first, because the paper copy is kept for a year.
+
+Steps for weighing work
+
+    1. Record the inner basin.
+        Wait 13 minutes.
+    2. Measure the north quay.
+        Wait 16 minutes.
+    3. Clear an empty trailer.
+        Wait 18 minutes.
+    4. Count an empty trailer.
+        Wait 50 minutes.
+    5. Book the north quay.
+        Wait 16 minutes.
+    6. Count the inner basin.
+        Wait 23 minutes.
+    7. Report the inner basin.
+        Wait 38 minutes.
+
+Example function weighing_count
+
+    Documented behavior: returns 21  for a small vessel and 357  for
+    a large one. It changes nothing.
+
+    function weighing_count(vessel)
+        if vessel.length < 55  then
+            return 21
+        end if
+        return 357
+    end function
+
+Section 2
+
+The duty clerk reports an empty trailer twice a week, since the inner
+basin silts up quickly. A worn oak marker 37 meters from the inner basin
+shows where the yard foreman waits twice a week. In 2018 the weighing
+rules were written for 13 vessels a day, and the tug master still tags
+the visitor berth by hand. In 2000 the weighing rules were written for
+35 vessels a day, and the duty clerk still reports the cold store by
+hand.
+
+Readings for weighing, bay 60
+
+day   depth   load   note
+1      15.1    864   repaired brass
+2       5.8    758   narrow concrete
+3       5.0    728   wide iron
+4       6.8    854   worn nylon
+5       7.2    477   deep concrete
+6      12.6     56   worn canvas
+7      16.7    846   shallow brass
+8       5.4    512   long nylon
+9      15.6    256   worn canvas
+10     11.1    564   short oak
+11     12.0    754   repaired brass
+
+The weighing log has 4 columns; column 3 is filled in by the crane
+driver before the gate opens. The weighing log has 11 columns; column 3
+is filled in by the stores officer as soon as the berth is free.
+
+Steps for weighing work
+
+    1. Book the spare hawser.
+        Wait 13 minutes.
+    2. Clear the fuel barge.
+        Wait 10 minutes.
+    3. Inspect an empty trailer.
+        Wait 48 minutes.
+    4. Report an empty trailer.
+        Wait 36 minutes.
+    5. Book the lower lock gate.
+        Wait 31 minutes.
+    6. Measure a late coaster.
+        Wait 47 minutes.
+    7. Photograph the timber stack.
+        Wait 32 minutes.
+    8. Clear the north quay.
+        Wait 35 minutes.
+
+Example function weighing_count
+
+    Documented behavior: returns 37  for a small vessel and 209  for
+    a large one. It changes nothing.
+
+    function weighing_count(vessel)
+        if vessel.length < 44  then
+            return 37
+        end if
+        return 209
+    end function
+
+Section 3
+
+The tally keeper records the spare hawser twice a week, since the inner
+basin silts up quickly. A worn steel marker 62 meters from the spare
+hawser shows where the tug master waits at slack water. If the grain
+hopper is more than 40 minutes late, the survey team measures an empty
+trailer first, because the ledger is closed at noon. The weighing log
+has 9 columns; column 1 is filled in by the yard foreman twice a week.
+
+Readings for weighing, bay 48
+
+day   depth   load   note
+1      16.9    126   covered oak
+2       7.8    168   wide oak
+3       6.6    276   wide oak
+4      10.3    532   shallow brass
+5      12.4    775   short brass
+6      10.6    389   narrow brass
+7       3.0    640   wide steel
+8      11.9    743   wide canvas
+9      14.8    690   long nylon
+10     12.8    452   shallow concrete
+
+In 1981 the weighing rules were written for 27 vessels a day, and the
+stores officer still moves the cold store by hand. The weighing log has
+6 columns; column 3 is filled in by the pilot on call twice a week. The
+berth planner checks the grain hopper when the wind is above force six,
+so that the next crew can start without a call.
+
+Steps for weighing work
+
+    1. Measure the spare hawser.
+        Wait 11 minutes.
+    2. Book a loaded barge.
+        Wait 32 minutes.
+    3. Book a loaded barge.
+        Wait 18 minutes.
+    4. Record a late coaster.
+        Wait 10 minutes.
+    5. Check the fuel barge.
+        Wait 2 minutes.
+    6. Photograph the grain hopper.
+        Wait 34 minutes.
+    7. Weigh a rail wagon.
+        Wait 27 minutes.
+
+Example function weighing_limit
+
+    Documented behavior: returns 35  for a small vessel and 180  for
+    a large one. It changes nothing.
+
+    function weighing_limit(vessel)
+        if vessel.length < 86  then
+            return 35
+        end if
+        return 180
+    end function
+
+Section 4
+
+The weighing log has 11 columns; column 3 is filled in by the pilot on
+call on the first working day of the month. The weighing log has 11
+columns; column 1 is filled in by the weigh house when the wind is above
+force six. In 2021 the weighing rules were written for 32 vessels a day,
+and the crane driver still books the lower lock gate by hand. In 1982
+the weighing rules were written for 38 vessels a day, and the night
+watch still tags the timber stack by hand. The duty clerk tags the cold
+store when the wind is above force six, so that the next crew can start
+without a call.
+
+Readings for weighing, bay 30
+
+day   depth   load   note
+1       2.5    638   covered rubber
+2       3.5    948   wide brass
+3       5.5    104   wide iron
+4       5.3    392   short rubber
+5       3.1    724   worn steel
+6      17.4    398   painted iron
+7      17.2    848   long canvas
+8       7.9    726   long nylon
+9       9.3    403   repaired iron
+10     15.3      4   wide rubber
+11      2.5    350   painted canvas
+12      3.7    374   repaired oak
+13      3.9    286   worn oak
+
+A deep canvas marker 56 meters from an empty trailer shows where the
+crane driver waits twice a week. The weighing log has 7 columns; column
+2 is filled in by the survey team after each shift. The weighing log has
+6 columns; column 2 is filled in by the night watch after heavy rain.
+The gate keeper tags the lower lock gate at slack water, because the
+ledger is closed at noon. A covered canvas marker 9 meters from an empty
+trailer shows where the gate keeper waits twice a week.
+
+Steps for weighing work
+
+    1. Clear the fuel barge.
+        Wait 9 minutes.
+    2. Tag a late coaster.
+        Wait 43 minutes.
+    3. Count the visitor berth.
+        Wait 43 minutes.
+    4. Count the timber stack.
+        Wait 49 minutes.
+    5. Book a rail wagon.
+        Wait 25 minutes.
+    6. Move an empty trailer.
+        Wait 12 minutes.
+
+Example function weighing_delay
+
+    Documented behavior: returns 2  for a small vessel and 180  for
+    a large one. It changes nothing.
+
+    function weighing_delay(vessel)
+        if vessel.length < 39  then
+            return 2
+        end if
+        return 180
+    end function
+
+Section 5
+
+The weighing log has 3 columns; column 3 is filled in by the crane
+driver as soon as the berth is free. The yard foreman records the
+visitor berth at slack water, because two crews share the same
+equipment. The weighing log has 3 columns; column 2 is filled in by the
+duty clerk during neap tides. In 1969 the weighing rules were written
+for 39 vessels a day, and the survey team still inspects a rail wagon by
+hand.
+
+Readings for weighing, bay 21
+
+day   depth   load   note
+1      15.7    234   new concrete
+2      12.7    749   worn oak
+3       8.9    614   narrow canvas
+4      13.1     50   new oak
+5      12.3    523   narrow concrete
+6       9.7    468   open nylon
+7      13.2    949   wide concrete
+8       3.7    219   wide iron
+9      15.4    417   open rubber
+10     17.0      8   painted canvas
+11     15.2    654   narrow oak
+12     13.4    884   narrow iron
+13      5.3      6   shallow nylon
+
+The weighing log has 9 columns; column 2 is filled in by the night watch
+at slack water. A open steel marker 26 meters from a rail wagon shows
+where the duty clerk waits during neap tides. A worn concrete marker 5
+meters from a loaded barge shows where the tug master waits before the
+gate opens.
+
+Steps for weighing work
+
+    1. Record the fuel barge.
+        Wait 2 minutes.
+    2. Clear a survey launch.
+        Wait 41 minutes.
+    3. Move the fuel barge.
+        Wait 28 minutes.
+    4. Clear the north quay.
+        Wait 43 minutes.
+    5. Weigh an empty trailer.
+        Wait 16 minutes.
+
+Example function weighing_count
+
+    Documented behavior: returns 22  for a small vessel and 298  for
+    a large one. It changes nothing.
+
+    function weighing_count(vessel)
+        if vessel.length < 42  then
+            return 22
+        end if
+        return 298
+    end function
+
+Section 6
+
+In 2007 the weighing rules were written for 23 vessels a day, and the
+gate keeper still photographs the lower lock gate by hand. The weighing
+log has 3 columns; column 1 is filled in by the survey team during neap
+tides. The pilot on call tags a rail wagon before the morning tide, so
+that a late arrival does not block the crane.
+
+Readings for weighing, bay 49
+
+day   depth   load   note
+1      11.8    133   short iron
+2       6.3    729   open steel
+3       4.2    692   covered rubber
+4      11.0    527   covered concrete
+5      14.5    799   new oak
+6      16.4    139   new canvas
+7       3.0    556   narrow iron
+8       8.4    242   repaired rubber
+9      16.6    285   long rubber
+10      9.2    396   wide iron
+11      9.2    660   new concrete
+
+A new rubber marker 85 meters from an empty trailer shows where the
+weigh house waits twice a week. A deep steel marker 49 meters from the
+timber stack shows where the crane driver waits after heavy rain. If a
+damaged pallet is more than 66 minutes late, the duty clerk moves a rail
+wagon first, because the ledger is closed at noon. The weighing log has
+8 columns; column 1 is filled in by the night watch at slack water.
+
+Steps for weighing work
+
+    1. Photograph the grain hopper.
+        Wait 41 minutes.
+    2. Measure a survey launch.
+        Wait 43 minutes.
+    3. Measure a loaded barge.
+        Wait 45 minutes.
+    4. Measure the inner basin.
+        Wait 19 minutes.
+    5. Measure the fuel barge.
+        Wait 12 minutes.
+    6. Weigh an empty trailer.
+        Wait 8 minutes.
+
+Example function weighing_delay
+
+    Documented behavior: returns 28  for a small vessel and 67  for
+    a large one. It changes nothing.
+
+    function weighing_delay(vessel)
+        if vessel.length < 54  then
+            return 28
+        end if
+        return 67
+    end function
+
+Section 7
+
+In 1989 the weighing rules were written for 18 vessels a day, and the
+duty clerk still clears the inner basin by hand. If the visitor berth is
+more than 72 minutes late, the stores officer moves the spare hawser
+first, because the paper copy is kept for a year. The yard foreman
+photographs a damaged pallet as soon as the berth is free, since the old
+gauge reads slightly high. In 2016 the weighing rules were written for
+26 vessels a day, and the crane driver still counts the inner basin by
+hand.
+
+Readings for weighing, bay 13
+
+day   depth   load   note
+1      12.1     62   painted iron
+2      12.1     27   deep nylon
+3       2.8    355   painted steel
+4      12.6    112   worn concrete
+5       7.0    295   short canvas
+6      11.1    753   painted brass
+7       8.8    198   short brass
+8      12.0    201   worn rubber
+9       7.7    220   deep nylon
+10      3.9     14   short nylon
+11     16.5    953   narrow nylon
+12      5.1    940   shallow concrete
+
+If a damaged pallet is more than 90 minutes late, the tug master records
+a loaded barge first, because the paper copy is kept for a year. The
+night watch moves the inner basin before the gate opens, so that the
+monthly figures agree. In 1958 the weighing rules were written for 2
+vessels a day, and the weigh house still clears a rail wagon by hand. A
+open steel marker 30 meters from the inner basin shows where the weigh
+house waits during neap tides.
+
+Steps for weighing work
+
+    1. Move the timber stack.
+        Wait 33 minutes.
+    2. Photograph the fuel barge.
+        Wait 27 minutes.
+    3. Check the lower lock gate.
+        Wait 41 minutes.
+    4. Record the lower lock gate.
+        Wait 30 minutes.
+    5. Photograph a late coaster.
+        Wait 37 minutes.
+    6. Check a rail wagon.
+        Wait 25 minutes.
+    7. Measure the fuel barge.
+        Wait 38 minutes.
+
+Example function weighing_margin
+
+    Documented behavior: returns 49  for a small vessel and 98  for
+    a large one. It changes nothing.
+
+    function weighing_margin(vessel)
+        if vessel.length < 31  then
+            return 49
+        end if
+        return 98
+    end function
+
+Section 8
+
+In 1969 the weighing rules were written for 22 vessels a day, and the
+tug master still records the cold store by hand. The duty clerk clears a
+loaded barge before the morning tide, because the paper copy is kept for
+a year. If a rail wagon is more than 76 minutes late, the yard foreman
+clears the cold store first, so that a late arrival does not block the
+crane. A narrow oak marker 85 meters from a damaged pallet shows where
+the crane driver waits at slack water. The weighing log has 11 columns;
+column 3 is filled in by the night watch on the first working day of the
+month.

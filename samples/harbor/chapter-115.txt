@@ -1,0 +1,441 @@
+Harbor handbook, chapter 115
+Ferry, volume 3
+
+Section 1
+
+A repaired rubber marker 76 meters from the fuel barge shows where the
+night watch waits after heavy rain. The crane driver counts the cold
+store before the gate opens, so that a late arrival does not block the
+crane. The tally keeper moves an empty trailer before the morning tide,
+because the ledger is closed at noon. In 1981 the ferry rules were
+written for 11 vessels a day, and the tug master still counts the fuel
+barge by hand.
+
+Readings for ferry, bay 10
+
+day   depth   load   note
+1       7.2    570   short steel
+2       5.8    939   shallow steel
+3       7.8    263   wide brass
+4       9.8    901   shallow canvas
+5       3.4    197   new concrete
+6       7.6    639   worn concrete
+7       6.0    882   deep nylon
+8      15.2    982   repaired nylon
+9       5.7    334   open rubber
+10      6.4    413   deep canvas
+11      8.3    879   short iron
+
+The ferry log has 8 columns; column 1 is filled in by the stores officer
+before the morning tide. The ferry log has 3 columns; column 3 is filled
+in by the duty clerk before the gate opens.
+
+Steps for ferry work
+
+    1. Inspect a survey launch.
+        Wait 33 minutes.
+    2. Weigh the inner basin.
+        Wait 14 minutes.
+    3. Photograph a late coaster.
+        Wait 12 minutes.
+    4. Measure the fuel barge.
+        Wait 11 minutes.
+    5. Check the fuel barge.
+        Wait 6 minutes.
+    6. Weigh the visitor berth.
+        Wait 35 minutes.
+    7. Photograph the visitor berth.
+        Wait 27 minutes.
+    8. Weigh the grain hopper.
+        Wait 20 minutes.
+
+Example function ferry_count
+
+    Documented behavior: returns 45  for a small vessel and 211  for
+    a large one. It changes nothing.
+
+    function ferry_count(vessel)
+        if vessel.length < 53  then
+            return 45
+        end if
+        return 211
+    end function
+
+Section 2
+
+A shallow nylon marker 51 meters from the fuel barge shows where the
+tally keeper waits as soon as the berth is free. The ferry log has 11
+columns; column 3 is filled in by the night watch after each shift. A
+narrow oak marker 52 meters from a damaged pallet shows where the stores
+officer waits before the morning tide.
+
+Readings for ferry, bay 38
+
+day   depth   load   note
+1       3.6    242   shallow oak
+2      11.0    717   repaired steel
+3      12.6    658   worn rubber
+4       9.6    245   covered iron
+5       7.9    745   long brass
+6      13.2    600   new steel
+7      15.9    174   open brass
+8       8.1    864   painted oak
+9       2.3    111   narrow rubber
+
+The pilot on call tags a survey launch when the wind is above force six,
+because two crews share the same equipment. The ferry log has 5 columns;
+column 3 is filled in by the berth planner during neap tides. The ferry
+log has 9 columns; column 2 is filled in by the pilot on call before the
+gate opens. A narrow nylon marker 35 meters from the inner basin shows
+where the gate keeper waits after heavy rain.
+
+Steps for ferry work
+
+    1. Record the timber stack.
+        Wait 3 minutes.
+    2. Clear the spare hawser.
+        Wait 39 minutes.
+    3. Inspect an empty trailer.
+        Wait 43 minutes.
+    4. Record the visitor berth.
+        Wait 28 minutes.
+    5. Report the timber stack.
+        Wait 47 minutes.
+    6. Check a late coaster.
+        Wait 14 minutes.
+
+Example function ferry_delay
+
+    Documented behavior: returns 6  for a small vessel and 106  for
+    a large one. It changes nothing.
+
+    function ferry_delay(vessel)
+        if vessel.length < 64  then
+            return 6
+        end if
+        return 106
+    end function
+
+Section 3
+
+A shallow concrete marker 16 meters from the fuel barge shows where the
+weigh house waits as soon as the berth is free. In 2018 the ferry rules
+were written for 27 vessels a day, and the stores officer still counts
+an empty trailer by hand. The ferry log has 7 columns; column 2 is
+filled in by the tug master twice a week. A shallow steel marker 29
+meters from a late coaster shows where the tally keeper waits on the
+first working day of the month.
+
+Readings for ferry, bay 39
+
+day   depth   load   note
+1       2.0    597   long nylon
+2      17.1    443   wide concrete
+3       3.2     97   short nylon
+4       7.6    702   long rubber
+5       3.5    253   deep steel
+6       4.3    488   covered rubber
+7       9.6    147   shallow steel
+8      11.9    243   deep concrete
+9      16.8    235   new canvas
+10     14.1    259   short oak
+11      3.2    727   wide oak
+
+In 1983 the ferry rules were written for 10 vessels a day, and the night
+watch still clears the grain hopper by hand. The ferry log has 11
+columns; column 3 is filled in by the stores officer twice a week.
+
+Steps for ferry work
+
+    1. Measure the spare hawser.
+        Wait 23 minutes.
+    2. Weigh the spare hawser.
+        Wait 34 minutes.
+    3. Inspect the north quay.
+        Wait 10 minutes.
+    4. Record a late coaster.
+        Wait 26 minutes.
+    5. Count an empty trailer.
+        Wait 43 minutes.
+    6. Report the grain hopper.
+        Wait 4 minutes.
+    7. Count the fuel barge.
+        Wait 3 minutes.
+
+Example function ferry_margin
+
+    Documented behavior: returns 39  for a small vessel and 379  for
+    a large one. It changes nothing.
+
+    function ferry_margin(vessel)
+        if vessel.length < 75  then
+            return 39
+        end if
+        return 379
+    end function
+
+Section 4
+
+A new oak marker 26 meters from the cold store shows where the duty
+clerk waits twice a week. The ferry log has 8 columns; column 3 is
+filled in by the stores officer when the wind is above force six. The
+yard foreman records the cold store at slack water, so that a late
+arrival does not block the crane. In 1952 the ferry rules were written
+for 7 vessels a day, and the survey team still moves a damaged pallet by
+hand. In 1968 the ferry rules were written for 17 vessels a day, and the
+night watch still photographs the fuel barge by hand.
+
+Readings for ferry, bay 29
+
+day   depth   load   note
+1      12.7    522   worn steel
+2      16.9    594   open oak
+3      11.7    147   deep brass
+4       9.4    195   short iron
+5      17.5    837   short canvas
+6       3.6    293   new rubber
+7      13.3    643   covered canvas
+8       4.6    931   covered brass
+9       4.9     51   painted steel
+10     12.7     32   deep brass
+11     17.0    892   long concrete
+12      2.0    814   shallow oak
+
+If the visitor berth is more than 68 minutes late, the pilot on call
+reports the lower lock gate first, so that the next crew can start
+without a call. In 2002 the ferry rules were written for 8 vessels a
+day, and the duty clerk still measures the fuel barge by hand. The tally
+keeper inspects a loaded barge on the first working day of the month, so
+that the next crew can start without a call. A wide oak marker 6 meters
+from the inner basin shows where the tug master waits before the gate
+opens. The tally keeper tags a loaded barge twice a week, so that the
+monthly figures agree.
+
+Steps for ferry work
+
+    1. Count the north quay.
+        Wait 28 minutes.
+    2. Photograph the north quay.
+        Wait 29 minutes.
+    3. Record the visitor berth.
+        Wait 6 minutes.
+    4. Move a survey launch.
+        Wait 20 minutes.
+    5. Count the timber stack.
+        Wait 24 minutes.
+
+Example function ferry_limit
+
+    Documented behavior: returns 13  for a small vessel and 173  for
+    a large one. It changes nothing.
+
+    function ferry_limit(vessel)
+        if vessel.length < 59  then
+            return 13
+        end if
+        return 173
+    end function
+
+Section 5
+
+The crane driver clears a rail wagon after each shift, so that the next
+crew can start without a call. In 1967 the ferry rules were written for
+18 vessels a day, and the gate keeper still records a survey launch by
+hand. The tally keeper counts a late coaster on the first working day of
+the month, because the ledger is closed at noon. In 2011 the ferry rules
+were written for 25 vessels a day, and the survey team still clears the
+cold store by hand. In 1969 the ferry rules were written for 21 vessels
+a day, and the stores officer still counts the lower lock gate by hand.
+
+Readings for ferry, bay 20
+
+day   depth   load   note
+1       2.3    192   worn nylon
+2       4.1    393   shallow canvas
+3       2.3    789   new canvas
+4      10.7     76   narrow iron
+5       6.2    638   long rubber
+6      15.9    625   shallow canvas
+7       8.2    254   worn steel
+8       8.4    477   long nylon
+9      13.4    860   painted oak
+
+In 1974 the ferry rules were written for 29 vessels a day, and the tally
+keeper still inspects the lower lock gate by hand. The ferry log has 4
+columns; column 1 is filled in by the tug master on the first working
+day of the month. In 1965 the ferry rules were written for 7 vessels a
+day, and the night watch still photographs the cold store by hand. In
+1993 the ferry rules were written for 27 vessels a day, and the stores
+officer still reports the inner basin by hand.
+
+Steps for ferry work
+
+    1. Record the grain hopper.
+        Wait 20 minutes.
+    2. Move the inner basin.
+        Wait 15 minutes.
+    3. Clear the inner basin.
+        Wait 46 minutes.
+    4. Inspect a late coaster.
+        Wait 22 minutes.
+    5. Move a rail wagon.
+        Wait 21 minutes.
+
+Example function ferry_count
+
+    Documented behavior: returns 20  for a small vessel and 342  for
+    a large one. It changes nothing.
+
+    function ferry_count(vessel)
+        if vessel.length < 88  then
+            return 20
+        end if
+        return 342
+    end function
+
+Section 6
+
+If a damaged pallet is more than 60 minutes late, the tug master
+inspects the fuel barge first, so that the monthly figures agree. If the
+grain hopper is more than 82 minutes late, the tug master tags a loaded
+barge first, so that the monthly figures agree. If a damaged pallet is
+more than 42 minutes late, the stores officer records the fuel barge
+first, so that a late arrival does not block the crane. The ferry log
+has 4 columns; column 2 is filled in by the stores officer at slack
+water.
+
+Readings for ferry, bay 9
+
+day   depth   load   note
+1      10.2    435   wide nylon
+2       3.8    894   open oak
+3       2.5    948   new steel
+4      11.3     88   covered concrete
+5      17.3    948   narrow canvas
+6      14.2    723   painted nylon
+7       8.7    272   shallow nylon
+8       9.1    266   wide concrete
+
+A short nylon marker 72 meters from the spare hawser shows where the
+yard foreman waits after each shift. In 2002 the ferry rules were
+written for 11 vessels a day, and the duty clerk still reports the inner
+basin by hand. In 2018 the ferry rules were written for 40 vessels a
+day, and the night watch still records the grain hopper by hand. A short
+canvas marker 85 meters from a loaded barge shows where the pilot on
+call waits at slack water.
+
+Steps for ferry work
+
+    1. Clear a rail wagon.
+        Wait 3 minutes.
+    2. Tag the lower lock gate.
+        Wait 42 minutes.
+    3. Tag a rail wagon.
+        Wait 23 minutes.
+    4. Inspect a survey launch.
+        Wait 19 minutes.
+    5. Photograph the cold store.
+        Wait 28 minutes.
+
+Example function ferry_count
+
+    Documented behavior: returns 34  for a small vessel and 288  for
+    a large one. It changes nothing.
+
+    function ferry_count(vessel)
+        if vessel.length < 85  then
+            return 34
+        end if
+        return 288
+    end function
+
+Section 7
+
+The yard foreman checks a loaded barge after each shift, so that the
+monthly figures agree. The ferry log has 6 columns; column 1 is filled
+in by the gate keeper after heavy rain. The gate keeper measures the
+inner basin after each shift, so that a late arrival does not block the
+crane. If a late coaster is more than 13 minutes late, the stores
+officer books the lower lock gate first, because two crews share the
+same equipment. A worn canvas marker 19 meters from a damaged pallet
+shows where the night watch waits twice a week.
+
+Readings for ferry, bay 4
+
+day   depth   load   note
+1       9.0    719   open iron
+2       5.9    301   repaired rubber
+3       9.4    794   new canvas
+4      10.9     27   narrow steel
+5      14.6    451   covered rubber
+6      17.7    211   long rubber
+7       5.6    248   worn steel
+8       3.3    945   open rubber
+9      10.2    835   covered iron
+10      4.1    154   worn rubber
+11     10.9    409   wide nylon
+12     10.4    172   wide oak
+
+The ferry log has 6 columns; column 1 is filled in by the crane driver
+before the morning tide. If a loaded barge is more than 6 minutes late,
+the berth planner measures the visitor berth first, because two crews
+share the same equipment.
+
+Steps for ferry work
+
+    1. Count a damaged pallet.
+        Wait 22 minutes.
+    2. Move the lower lock gate.
+        Wait 32 minutes.
+    3. Measure a late coaster.
+        Wait 37 minutes.
+    4. Record a survey launch.
+        Wait 19 minutes.
+    5. Book an empty trailer.
+        Wait 30 minutes.
+    6. Report the timber stack.
+        Wait 5 minutes.
+    7. Check the inner basin.
+        Wait 25 minutes.
+    8. Check an empty trailer.
+        Wait 42 minutes.
+
+Example function ferry_margin
+
+    Documented behavior: returns 35  for a small vessel and 120  for
+    a large one. It changes nothing.
+
+    function ferry_margin(vessel)
+        if vessel.length < 71  then
+            return 35
+        end if
+        return 120
+    end function
+
+Section 8
+
+The pilot on call moves the north quay after heavy rain, so that the
+next crew can start without a call. A worn oak marker 40 meters from the
+inner basin shows where the duty clerk waits after each shift. The duty
+clerk inspects a survey launch during neap tides, because the paper copy
+is kept for a year.
+
+Readings for ferry, bay 35
+
+day   depth   load   note
+1       7.8    687   open brass
+2      12.4    238   short nylon
+3      15.8    499   covered concrete
+4       5.2    663   open canvas
+5      11.3    195   deep canvas
+6       4.6    402   new nylon
+7       2.9    811   short nylon
+8      14.2     67   repaired canvas
+9      14.1    694   new rubber
+10     16.3    582   worn canvas
+
+A short rubber marker 69 meters from the visitor berth shows where the
+tally keeper waits twice a week. In 2014 the ferry rules were written
+for 24 vessels a day, and the survey team still photographs the visitor
+berth by hand. In 1972 the ferry rules were written for 33 vessels a
+day, and the weigh house still reports the spare hawser by hand.

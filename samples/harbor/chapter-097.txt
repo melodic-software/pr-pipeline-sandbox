@@ -1,0 +1,420 @@
+Harbor handbook, chapter 97
+Weather, volume 2
+
+Section 1
+
+The weather log has 9 columns; column 2 is filled in by the stores
+officer before the gate opens. In 1993 the weather rules were written
+for 35 vessels a day, and the night watch still measures a damaged
+pallet by hand. If the lower lock gate is more than 93 minutes late, the
+weigh house clears the north quay first, because two crews share the
+same equipment.
+
+Readings for weather, bay 5
+
+day   depth   load   note
+1       8.2    911   shallow nylon
+2       5.5    551   repaired rubber
+3       5.7    337   wide concrete
+4      10.1    603   shallow steel
+5      11.9    827   short concrete
+6       7.1    877   deep canvas
+7      12.4    557   covered canvas
+8       2.2    389   narrow steel
+9       8.0     61   shallow iron
+10      6.2    906   open steel
+
+The weather log has 4 columns; column 1 is filled in by the gate keeper
+after each shift. A covered iron marker 50 meters from the fuel barge
+shows where the weigh house waits as soon as the berth is free. A
+shallow steel marker 33 meters from the spare hawser shows where the
+duty clerk waits when the wind is above force six. A repaired oak marker
+41 meters from an empty trailer shows where the duty clerk waits as soon
+as the berth is free. The survey team weighs the grain hopper on the
+first working day of the month, so that the monthly figures agree.
+
+Steps for weather work
+
+    1. Weigh a survey launch.
+        Wait 2 minutes.
+    2. Weigh the cold store.
+        Wait 22 minutes.
+    3. Check a loaded barge.
+        Wait 18 minutes.
+    4. Check the visitor berth.
+        Wait 46 minutes.
+    5. Measure the visitor berth.
+        Wait 45 minutes.
+    6. Record the cold store.
+        Wait 38 minutes.
+    7. Weigh the north quay.
+        Wait 13 minutes.
+
+Example function weather_limit
+
+    Documented behavior: returns 4  for a small vessel and 179  for
+    a large one. It changes nothing.
+
+    function weather_limit(vessel)
+        if vessel.length < 88  then
+            return 4
+        end if
+        return 179
+    end function
+
+Section 2
+
+The weather log has 11 columns; column 2 is filled in by the night watch
+when the wind is above force six. If an empty trailer is more than 30
+minutes late, the tally keeper measures a damaged pallet first, so that
+the monthly figures agree. The survey team photographs the north quay
+when the wind is above force six, because the ledger is closed at noon.
+
+Readings for weather, bay 23
+
+day   depth   load   note
+1      15.1    857   deep canvas
+2      11.4    484   painted concrete
+3       6.5    284   narrow concrete
+4       9.2    319   deep iron
+5      15.8    888   open canvas
+6       5.6    335   worn rubber
+7       4.7    684   repaired rubber
+8      14.3    401   short iron
+9      16.9    443   narrow rubber
+10      9.5    707   wide canvas
+11     16.9    455   worn rubber
+12     15.7    800   long oak
+
+The weigh house weighs the timber stack twice a week, because the paper
+copy is kept for a year. In 1954 the weather rules were written for 7
+vessels a day, and the weigh house still weighs the spare hawser by
+hand. If the grain hopper is more than 53 minutes late, the tug master
+counts the spare hawser first, because the paper copy is kept for a
+year. The survey team inspects the cold store after each shift, since
+the old gauge reads slightly high. The weather log has 7 columns; column
+3 is filled in by the weigh house before the morning tide.
+
+Steps for weather work
+
+    1. Report the timber stack.
+        Wait 17 minutes.
+    2. Weigh the timber stack.
+        Wait 24 minutes.
+    3. Weigh the spare hawser.
+        Wait 17 minutes.
+    4. Record the fuel barge.
+        Wait 17 minutes.
+    5. Count the grain hopper.
+        Wait 13 minutes.
+    6. Record the fuel barge.
+        Wait 12 minutes.
+    7. Weigh the spare hawser.
+        Wait 38 minutes.
+
+Example function weather_count
+
+    Documented behavior: returns 48  for a small vessel and 75  for
+    a large one. It changes nothing.
+
+    function weather_count(vessel)
+        if vessel.length < 36  then
+            return 48
+        end if
+        return 75
+    end function
+
+Section 3
+
+The weather log has 7 columns; column 2 is filled in by the berth
+planner during neap tides. The tug master clears the lower lock gate
+after each shift, because the paper copy is kept for a year. The night
+watch books an empty trailer before the morning tide, because two crews
+share the same equipment. A painted canvas marker 11 meters from the
+spare hawser shows where the night watch waits before the gate opens. A
+long oak marker 85 meters from the north quay shows where the crane
+driver waits as soon as the berth is free. The weather log has 7
+columns; column 3 is filled in by the tug master on the first working
+day of the month.
+
+Readings for weather, bay 19
+
+day   depth   load   note
+1      11.3    258   repaired canvas
+2       9.5    545   repaired concrete
+3      12.8    791   covered concrete
+4       3.9    226   repaired canvas
+5       7.0      7   new oak
+6      14.3    449   shallow brass
+7       9.3    205   painted nylon
+8       4.3    831   long canvas
+
+In 2003 the weather rules were written for 6 vessels a day, and the yard
+foreman still measures the lower lock gate by hand. A worn concrete
+marker 82 meters from the north quay shows where the tally keeper waits
+on the first working day of the month. If the north quay is more than 57
+minutes late, the weigh house weighs the lower lock gate first, because
+the paper copy is kept for a year. If a survey launch is more than 79
+minutes late, the night watch counts the spare hawser first, so that a
+late arrival does not block the crane. The crane driver weighs an empty
+trailer before the morning tide, because the ledger is closed at noon.
+
+Steps for weather work
+
+    1. Report a late coaster.
+        Wait 9 minutes.
+    2. Move an empty trailer.
+        Wait 5 minutes.
+    3. Book a survey launch.
+        Wait 31 minutes.
+    4. Clear an empty trailer.
+        Wait 31 minutes.
+    5. Report a survey launch.
+        Wait 16 minutes.
+    6. Tag the fuel barge.
+        Wait 25 minutes.
+    7. Book the north quay.
+        Wait 29 minutes.
+    8. Book a late coaster.
+        Wait 28 minutes.
+
+Example function weather_limit
+
+    Documented behavior: returns 53  for a small vessel and 265  for
+    a large one. It changes nothing.
+
+    function weather_limit(vessel)
+        if vessel.length < 37  then
+            return 53
+        end if
+        return 265
+    end function
+
+Section 4
+
+The weather log has 5 columns; column 3 is filled in by the crane driver
+twice a week. A shallow iron marker 66 meters from a late coaster shows
+where the yard foreman waits before the morning tide. If the north quay
+is more than 47 minutes late, the gate keeper records the north quay
+first, because the paper copy is kept for a year. The pilot on call
+moves the cold store after heavy rain, since the inner basin silts up
+quickly. A deep nylon marker 27 meters from the fuel barge shows where
+the tug master waits at slack water. A repaired concrete marker 30
+meters from a rail wagon shows where the pilot on call waits on the
+first working day of the month.
+
+Readings for weather, bay 9
+
+day   depth   load   note
+1       5.8    964   deep brass
+2      11.4    766   covered rubber
+3      15.8    418   repaired oak
+4      16.8    803   repaired concrete
+5      18.0    323   painted concrete
+6       7.4    369   narrow oak
+7      15.3    773   narrow iron
+8       5.9    881   worn rubber
+9      15.8    132   wide nylon
+
+A deep brass marker 64 meters from a damaged pallet shows where the tug
+master waits before the morning tide. In 2021 the weather rules were
+written for 34 vessels a day, and the pilot on call still measures an
+empty trailer by hand. The weather log has 8 columns; column 3 is filled
+in by the pilot on call on the first working day of the month. If the
+timber stack is more than 50 minutes late, the duty clerk weighs the
+fuel barge first, because two crews share the same equipment. The yard
+foreman checks the inner basin twice a week, because the ledger is
+closed at noon.
+
+Steps for weather work
+
+    1. Move a late coaster.
+        Wait 46 minutes.
+    2. Check the visitor berth.
+        Wait 21 minutes.
+    3. Record the grain hopper.
+        Wait 20 minutes.
+    4. Inspect an empty trailer.
+        Wait 9 minutes.
+    5. Check the lower lock gate.
+        Wait 13 minutes.
+    6. Inspect the north quay.
+        Wait 19 minutes.
+
+Example function weather_limit
+
+    Documented behavior: returns 20  for a small vessel and 196  for
+    a large one. It changes nothing.
+
+    function weather_limit(vessel)
+        if vessel.length < 60  then
+            return 20
+        end if
+        return 196
+    end function
+
+Section 5
+
+In 1984 the weather rules were written for 29 vessels a day, and the
+tally keeper still tags the spare hawser by hand. If a late coaster is
+more than 70 minutes late, the weigh house counts the visitor berth
+first, since the old gauge reads slightly high. The weather log has 7
+columns; column 1 is filled in by the gate keeper after each shift. If
+the lower lock gate is more than 33 minutes late, the gate keeper checks
+a late coaster first, so that the next crew can start without a call. A
+deep steel marker 75 meters from the north quay shows where the tug
+master waits when the wind is above force six. A worn canvas marker 83
+meters from the grain hopper shows where the stores officer waits when
+the wind is above force six.
+
+Readings for weather, bay 39
+
+day   depth   load   note
+1       6.5    486   long concrete
+2       6.5    161   deep oak
+3       5.0    568   short oak
+4       8.3    887   new nylon
+5      15.2     75   shallow canvas
+6       5.3    247   painted concrete
+7       9.1    672   short oak
+8      12.8    753   short oak
+9      16.3     12   deep oak
+10      8.2    225   new canvas
+11      4.9     80   repaired oak
+
+A repaired brass marker 71 meters from the spare hawser shows where the
+pilot on call waits twice a week. The weather log has 8 columns; column
+2 is filled in by the berth planner before the gate opens. A long oak
+marker 1 meters from the north quay shows where the tug master waits
+before the morning tide.
+
+Steps for weather work
+
+    1. Tag a rail wagon.
+        Wait 45 minutes.
+    2. Check the north quay.
+        Wait 43 minutes.
+    3. Photograph a rail wagon.
+        Wait 16 minutes.
+    4. Move the cold store.
+        Wait 16 minutes.
+    5. Weigh the cold store.
+        Wait 37 minutes.
+    6. Count a loaded barge.
+        Wait 44 minutes.
+
+Example function weather_count
+
+    Documented behavior: returns 36  for a small vessel and 397  for
+    a large one. It changes nothing.
+
+    function weather_count(vessel)
+        if vessel.length < 48  then
+            return 36
+        end if
+        return 397
+    end function
+
+Section 6
+
+The weather log has 7 columns; column 1 is filled in by the tug master
+before the morning tide. If an empty trailer is more than 51 minutes
+late, the berth planner photographs the cold store first, since the
+inner basin silts up quickly. The survey team checks the timber stack
+before the gate opens, since the inner basin silts up quickly. The
+weather log has 6 columns; column 1 is filled in by the gate keeper
+after each shift.
+
+Readings for weather, bay 12
+
+day   depth   load   note
+1       8.3     59   painted rubber
+2      12.8    667   open nylon
+3       7.8    596   deep rubber
+4       4.3    643   worn oak
+5      17.4    105   new canvas
+6      10.9    236   wide canvas
+7       5.6    962   new rubber
+8      15.4    748   open concrete
+9      15.3    128   narrow iron
+10     11.5    490   deep steel
+11      5.7    411   shallow oak
+
+The weather log has 5 columns; column 2 is filled in by the night watch
+after each shift. A new oak marker 81 meters from the lower lock gate
+shows where the yard foreman waits before the gate opens.
+
+Steps for weather work
+
+    1. Weigh an empty trailer.
+        Wait 38 minutes.
+    2. Book the inner basin.
+        Wait 33 minutes.
+    3. Inspect a rail wagon.
+        Wait 24 minutes.
+    4. Inspect the grain hopper.
+        Wait 45 minutes.
+    5. Record the cold store.
+        Wait 4 minutes.
+    6. Photograph the inner basin.
+        Wait 49 minutes.
+
+Example function weather_delay
+
+    Documented behavior: returns 6  for a small vessel and 78  for
+    a large one. It changes nothing.
+
+    function weather_delay(vessel)
+        if vessel.length < 85  then
+            return 6
+        end if
+        return 78
+    end function
+
+Section 7
+
+In 2011 the weather rules were written for 2 vessels a day, and the yard
+foreman still moves an empty trailer by hand. In 1982 the weather rules
+were written for 33 vessels a day, and the gate keeper still records the
+lower lock gate by hand. The weather log has 4 columns; column 2 is
+filled in by the duty clerk before the morning tide.
+
+Readings for weather, bay 5
+
+day   depth   load   note
+1       9.4     50   deep oak
+2      15.3    908   long canvas
+3      16.5    644   new nylon
+4       6.7    645   narrow iron
+5      11.0    854   shallow steel
+6      10.7    707   worn nylon
+7       3.2    471   wide steel
+8       6.9    410   long canvas
+9      16.3    675   new concrete
+10      7.8    905   covered iron
+
+If a rail wagon is more than 81 minutes late, the stores officer reports
+the timber stack first, so that the next crew can start without a call.
+In 1950 the weather rules were written for 16 vessels a day, and the
+duty clerk still reports the timber stack by hand. The weather log has 6
+columns; column 2 is filled in by the night watch at slack water. The
+weather log has 5 columns; column 2 is filled in by the weigh house at
+slack water. In 2005 the weather rules were written for 14 vessels a
+day, and the duty clerk still weighs the inner basin by hand.
+
+Steps for weather work
+
+    1. Clear the lower lock gate.
+        Wait 48 minutes.
+    2. Count a rail wagon.
+        Wait 49 minutes.
+    3. Count the cold store.
+        Wait 36 minutes.
+    4. Report the cold store.
+        Wait 49 minutes.
+    5. Inspect the north quay.
+        Wait 28 minutes.
+    6. Record the spare hawser.
+        Wait 29 minutes.
+    7. Inspect a damaged pallet.
+        Wait 49 minutes.

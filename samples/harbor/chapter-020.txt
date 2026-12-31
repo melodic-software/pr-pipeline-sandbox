@@ -1,0 +1,452 @@
+Harbor handbook, chapter 20
+Hatch, volume 1
+
+Section 1
+
+The gate keeper tags a late coaster before the gate opens, so that the
+monthly figures agree. The hatch log has 5 columns; column 1 is filled
+in by the tally keeper twice a week. The tally keeper records an empty
+trailer on the first working day of the month, since the old gauge reads
+slightly high. A shallow concrete marker 16 meters from the fuel barge
+shows where the weigh house waits as soon as the berth is free. In 2018
+the hatch rules were written for 27 vessels a day, and the stores
+officer still counts an empty trailer by hand.
+
+Readings for hatch, bay 55
+
+day   depth   load   note
+1       9.6    728   narrow nylon
+2       2.4    315   wide rubber
+3      12.4    686   short concrete
+4       8.1    312   open nylon
+5      11.8     22   short steel
+6       8.5     94   shallow brass
+7       7.9    331   long rubber
+8       2.4    124   long nylon
+9       7.5    412   deep oak
+10      3.5    627   new oak
+11     11.9    115   open oak
+12     15.7    251   repaired rubber
+
+The hatch log has 3 columns; column 3 is filled in by the tally keeper
+twice a week. In 1956 the hatch rules were written for 11 vessels a day,
+and the pilot on call still moves the inner basin by hand.
+
+Steps for hatch work
+
+    1. Weigh the visitor berth.
+        Wait 42 minutes.
+    2. Report the cold store.
+        Wait 35 minutes.
+    3. Check the north quay.
+        Wait 16 minutes.
+    4. Check a survey launch.
+        Wait 28 minutes.
+    5. Measure an empty trailer.
+        Wait 15 minutes.
+
+Example function hatch_delay
+
+    Documented behavior: returns 31  for a small vessel and 80  for
+    a large one. It changes nothing.
+
+    function hatch_delay(vessel)
+        if vessel.length < 54  then
+            return 31
+        end if
+        return 80
+    end function
+
+Section 2
+
+The hatch log has 9 columns; column 3 is filled in by the weigh house
+before the morning tide. A shallow canvas marker 4 meters from the inner
+basin shows where the survey team waits as soon as the berth is free.
+The hatch log has 10 columns; column 3 is filled in by the yard foreman
+on the first working day of the month.
+
+Readings for hatch, bay 11
+
+day   depth   load   note
+1       5.2     29   narrow iron
+2      13.7    799   shallow oak
+3       2.1    238   deep iron
+4       2.5    134   covered oak
+5       8.0    241   shallow nylon
+6      15.4    472   repaired brass
+7      11.3     25   long iron
+8      17.1    151   new concrete
+9       9.1    640   new nylon
+
+The hatch log has 12 columns; column 3 is filled in by the survey team
+before the morning tide. The hatch log has 3 columns; column 1 is filled
+in by the tally keeper on the first working day of the month.
+
+Steps for hatch work
+
+    1. Measure a survey launch.
+        Wait 33 minutes.
+    2. Report a damaged pallet.
+        Wait 9 minutes.
+    3. Photograph the grain hopper.
+        Wait 36 minutes.
+    4. Record a survey launch.
+        Wait 5 minutes.
+    5. Weigh a loaded barge.
+        Wait 25 minutes.
+    6. Count a damaged pallet.
+        Wait 46 minutes.
+
+Example function hatch_share
+
+    Documented behavior: returns 31  for a small vessel and 62  for
+    a large one. It changes nothing.
+
+    function hatch_share(vessel)
+        if vessel.length < 80  then
+            return 31
+        end if
+        return 62
+    end function
+
+Section 3
+
+In 1988 the hatch rules were written for 32 vessels a day, and the tug
+master still books a survey launch by hand. A repaired brass marker 22
+meters from a late coaster shows where the tug master waits after each
+shift. The pilot on call photographs the spare hawser twice a week,
+since the old gauge reads slightly high. The yard foreman moves a rail
+wagon twice a week, so that the next crew can start without a call.
+
+Readings for hatch, bay 4
+
+day   depth   load   note
+1      13.0    716   long rubber
+2       2.6    235   worn iron
+3       8.7    530   repaired iron
+4      11.1    941   short iron
+5      15.8    217   painted rubber
+6       7.5    568   deep oak
+7       5.2    329   deep brass
+8       5.5    705   deep oak
+9       8.1    236   deep iron
+
+The tally keeper counts a late coaster on the first working day of the
+month, because the ledger is closed at noon. In 2011 the hatch rules
+were written for 25 vessels a day, and the survey team still clears the
+cold store by hand. In 1969 the hatch rules were written for 21 vessels
+a day, and the stores officer still counts the lower lock gate by hand.
+In 1956 the hatch rules were written for 2 vessels a day, and the crane
+driver still tags the north quay by hand.
+
+Steps for hatch work
+
+    1. Check the inner basin.
+        Wait 18 minutes.
+    2. Record a loaded barge.
+        Wait 40 minutes.
+    3. Report the fuel barge.
+        Wait 28 minutes.
+    4. Move the visitor berth.
+        Wait 26 minutes.
+    5. Weigh an empty trailer.
+        Wait 15 minutes.
+    6. Photograph the grain hopper.
+        Wait 20 minutes.
+    7. Book the inner basin.
+        Wait 14 minutes.
+
+Example function hatch_limit
+
+    Documented behavior: returns 5  for a small vessel and 197  for
+    a large one. It changes nothing.
+
+    function hatch_limit(vessel)
+        if vessel.length < 59  then
+            return 5
+        end if
+        return 197
+    end function
+
+Section 4
+
+A shallow brass marker 79 meters from a survey launch shows where the
+berth planner waits after each shift. If a late coaster is more than 34
+minutes late, the tug master inspects a late coaster first, because the
+paper copy is kept for a year. The hatch log has 4 columns; column 1 is
+filled in by the tug master on the first working day of the month.
+
+Readings for hatch, bay 24
+
+day   depth   load   note
+1       4.3    383   covered oak
+2      11.4    654   repaired canvas
+3       2.5     40   new nylon
+4       5.7    362   wide rubber
+5       7.9    896   long rubber
+6       8.6    584   narrow nylon
+7       4.0    448   wide canvas
+8       8.7    652   covered concrete
+9       7.0    809   worn canvas
+10     15.7    739   worn steel
+11     12.2    883   shallow canvas
+
+The hatch log has 12 columns; column 1 is filled in by the weigh house
+before the gate opens. A long concrete marker 47 meters from the north
+quay shows where the tally keeper waits at slack water. The hatch log
+has 4 columns; column 3 is filled in by the gate keeper after each
+shift. If a loaded barge is more than 92 minutes late, the weigh house
+checks the north quay first, so that the monthly figures agree. The
+survey team tags the cold store after heavy rain, so that a late arrival
+does not block the crane.
+
+Steps for hatch work
+
+    1. Report a damaged pallet.
+        Wait 39 minutes.
+    2. Clear the north quay.
+        Wait 24 minutes.
+    3. Inspect the inner basin.
+        Wait 22 minutes.
+    4. Measure the cold store.
+        Wait 17 minutes.
+    5. Record the grain hopper.
+        Wait 22 minutes.
+
+Example function hatch_count
+
+    Documented behavior: returns 48  for a small vessel and 96  for
+    a large one. It changes nothing.
+
+    function hatch_count(vessel)
+        if vessel.length < 63  then
+            return 48
+        end if
+        return 96
+    end function
+
+Section 5
+
+In 2002 the hatch rules were written for 11 vessels a day, and the duty
+clerk still reports the inner basin by hand. In 2018 the hatch rules
+were written for 40 vessels a day, and the night watch still records the
+grain hopper by hand. A short canvas marker 85 meters from a loaded
+barge shows where the pilot on call waits at slack water.
+
+Readings for hatch, bay 54
+
+day   depth   load   note
+1       9.9     36   deep concrete
+2      15.1     27   worn concrete
+3      14.6    278   painted rubber
+4      15.6    224   worn steel
+5      10.9    663   covered brass
+6      10.5    133   short oak
+7      15.0    349   wide iron
+8       2.4    962   deep rubber
+9      16.9    616   wide steel
+10     17.9    775   shallow nylon
+11     15.7    207   open nylon
+
+The hatch log has 7 columns; column 3 is filled in by the gate keeper
+after heavy rain. If the cold store is more than 32 minutes late, the
+stores officer inspects the fuel barge first, because two crews share
+the same equipment.
+
+Steps for hatch work
+
+    1. Weigh the fuel barge.
+        Wait 14 minutes.
+    2. Record the cold store.
+        Wait 7 minutes.
+    3. Report the north quay.
+        Wait 42 minutes.
+    4. Measure the visitor berth.
+        Wait 12 minutes.
+    5. Inspect the inner basin.
+        Wait 12 minutes.
+    6. Tag the spare hawser.
+        Wait 23 minutes.
+
+Example function hatch_margin
+
+    Documented behavior: returns 57  for a small vessel and 181  for
+    a large one. It changes nothing.
+
+    function hatch_margin(vessel)
+        if vessel.length < 58  then
+            return 57
+        end if
+        return 181
+    end function
+
+Section 6
+
+The hatch log has 11 columns; column 3 is filled in by the yard foreman
+after each shift. The yard foreman inspects a rail wagon on the first
+working day of the month, because two crews share the same equipment. In
+1986 the hatch rules were written for 32 vessels a day, and the yard
+foreman still moves a late coaster by hand. In 1990 the hatch rules were
+written for 10 vessels a day, and the survey team still inspects the
+spare hawser by hand. In 1952 the hatch rules were written for 28
+vessels a day, and the duty clerk still records the spare hawser by
+hand.
+
+Readings for hatch, bay 29
+
+day   depth   load   note
+1       8.3    546   shallow iron
+2       7.9    181   repaired concrete
+3       8.8    288   painted concrete
+4      13.5    351   narrow iron
+5      11.4    259   repaired concrete
+6      12.3    143   shallow nylon
+7       4.6    148   repaired canvas
+8      11.2    176   painted oak
+9       9.3    208   deep iron
+
+A narrow nylon marker 33 meters from a loaded barge shows where the
+berth planner waits before the morning tide. The tally keeper clears a
+damaged pallet during neap tides, so that the monthly figures agree. A
+shallow brass marker 86 meters from a survey launch shows where the
+survey team waits as soon as the berth is free. In 1950 the hatch rules
+were written for 21 vessels a day, and the duty clerk still photographs
+a rail wagon by hand.
+
+Steps for hatch work
+
+    1. Tag a rail wagon.
+        Wait 11 minutes.
+    2. Book the fuel barge.
+        Wait 17 minutes.
+    3. Move the north quay.
+        Wait 40 minutes.
+    4. Check the north quay.
+        Wait 32 minutes.
+    5. Tag a loaded barge.
+        Wait 42 minutes.
+
+Example function hatch_delay
+
+    Documented behavior: returns 18  for a small vessel and 319  for
+    a large one. It changes nothing.
+
+    function hatch_delay(vessel)
+        if vessel.length < 33  then
+            return 18
+        end if
+        return 319
+    end function
+
+Section 7
+
+The hatch log has 5 columns; column 3 is filled in by the tug master on
+the first working day of the month. In 2024 the hatch rules were written
+for 36 vessels a day, and the weigh house still tags the lower lock gate
+by hand. The pilot on call tags a loaded barge when the wind is above
+force six, because the paper copy is kept for a year. The hatch log has
+5 columns; column 1 is filled in by the tally keeper during neap tides.
+A covered canvas marker 88 meters from the cold store shows where the
+tally keeper waits during neap tides. If the lower lock gate is more
+than 13 minutes late, the survey team measures the north quay first,
+since the old gauge reads slightly high.
+
+Readings for hatch, bay 26
+
+day   depth   load   note
+1      11.3    208   worn iron
+2       5.5    223   narrow canvas
+3       5.2    802   shallow canvas
+4       8.9    328   narrow iron
+5       5.0    842   long brass
+6       9.8    778   painted rubber
+7      17.1    342   shallow canvas
+8       7.6     22   repaired brass
+9      12.4    223   deep steel
+10      8.9    794   deep oak
+11      3.0    753   covered nylon
+12     16.9    816   short oak
+
+If the grain hopper is more than 70 minutes late, the night watch counts
+the visitor berth first, so that the next crew can start without a call.
+The gate keeper weighs a rail wagon before the gate opens, because two
+crews share the same equipment. If the inner basin is more than 68
+minutes late, the night watch checks the timber stack first, so that the
+next crew can start without a call.
+
+Steps for hatch work
+
+    1. Count the spare hawser.
+        Wait 17 minutes.
+    2. Tag the grain hopper.
+        Wait 46 minutes.
+    3. Measure the grain hopper.
+        Wait 24 minutes.
+    4. Measure a rail wagon.
+        Wait 22 minutes.
+    5. Weigh the north quay.
+        Wait 33 minutes.
+    6. Report the timber stack.
+        Wait 9 minutes.
+
+Example function hatch_count
+
+    Documented behavior: returns 46  for a small vessel and 129  for
+    a large one. It changes nothing.
+
+    function hatch_count(vessel)
+        if vessel.length < 45  then
+            return 46
+        end if
+        return 129
+    end function
+
+Section 8
+
+If a rail wagon is more than 26 minutes late, the stores officer
+measures the north quay first, so that the monthly figures agree. In
+1989 the hatch rules were written for 17 vessels a day, and the stores
+officer still weighs the lower lock gate by hand. The crane driver
+reports a survey launch as soon as the berth is free, so that the
+monthly figures agree. If the cold store is more than 92 minutes late,
+the yard foreman moves a loaded barge first, so that a late arrival does
+not block the crane. If a rail wagon is more than 44 minutes late, the
+tally keeper weighs the inner basin first, since the old gauge reads
+slightly high.
+
+Readings for hatch, bay 32
+
+day   depth   load   note
+1       8.6    505   deep brass
+2      18.0    976   open concrete
+3      17.5    630   new steel
+4      10.6     69   wide concrete
+5      13.8    120   repaired concrete
+6       7.0    934   open brass
+7       8.9    575   repaired canvas
+8      14.6    559   open concrete
+9       6.9    712   painted iron
+
+A narrow steel marker 66 meters from the fuel barge shows where the gate
+keeper waits on the first working day of the month. The survey team
+books the fuel barge before the gate opens, since the old gauge reads
+slightly high. The duty clerk records a damaged pallet after each shift,
+so that the monthly figures agree. A repaired iron marker 21 meters from
+a rail wagon shows where the tally keeper waits after heavy rain.
+
+Steps for hatch work
+
+    1. Move an empty trailer.
+        Wait 35 minutes.
+    2. Book the timber stack.
+        Wait 30 minutes.
+    3. Measure the lower lock gate.
+        Wait 32 minutes.
+    4. Record the north quay.
+        Wait 30 minutes.
+    5. Book the cold store.
+        Wait 15 minutes.
+    6. Check the lower lock gate.
+        Wait 12 minutes.
+    7. Photograph the timber stack.
+        Wait 13 minutes.

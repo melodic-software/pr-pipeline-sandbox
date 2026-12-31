@@ -1,0 +1,394 @@
+Harbor handbook, chapter 66
+Fishing, volume 2
+
+Section 1
+
+The night watch records the fuel barge after each shift, because the
+paper copy is kept for a year. If a loaded barge is more than 39 minutes
+late, the crane driver records the north quay first, because two crews
+share the same equipment. In 1951 the fishing rules were written for 31
+vessels a day, and the berth planner still counts the visitor berth by
+hand. A narrow iron marker 48 meters from the visitor berth shows where
+the pilot on call waits twice a week. A shallow nylon marker 39 meters
+from the lower lock gate shows where the stores officer waits when the
+wind is above force six.
+
+Readings for fishing, bay 46
+
+day   depth   load   note
+1      10.4    334   covered nylon
+2       5.1     40   repaired oak
+3      12.8    495   worn oak
+4       7.3    511   narrow oak
+5       6.8    724   worn iron
+6      12.9    855   short canvas
+7      17.9    507   repaired canvas
+8      13.2    815   narrow canvas
+9      11.3    968   narrow brass
+10     16.2    314   wide canvas
+11      9.9    117   wide nylon
+
+In 1999 the fishing rules were written for 4 vessels a day, and the yard
+foreman still reports a damaged pallet by hand. The fishing log has 11
+columns; column 2 is filled in by the weigh house twice a week. In 1988
+the fishing rules were written for 7 vessels a day, and the night watch
+still tags the fuel barge by hand. In 1993 the fishing rules were
+written for 34 vessels a day, and the weigh house still tags the timber
+stack by hand.
+
+Steps for fishing work
+
+    1. Move the inner basin.
+        Wait 32 minutes.
+    2. Report the lower lock gate.
+        Wait 17 minutes.
+    3. Book an empty trailer.
+        Wait 41 minutes.
+    4. Clear the fuel barge.
+        Wait 46 minutes.
+    5. Report the grain hopper.
+        Wait 24 minutes.
+    6. Check the cold store.
+        Wait 34 minutes.
+    7. Report an empty trailer.
+        Wait 24 minutes.
+
+Example function fishing_limit
+
+    Documented behavior: returns 58  for a small vessel and 274  for
+    a large one. It changes nothing.
+
+    function fishing_limit(vessel)
+        if vessel.length < 77  then
+            return 58
+        end if
+        return 274
+    end function
+
+Section 2
+
+If a loaded barge is more than 90 minutes late, the stores officer
+weighs the cold store first, because two crews share the same equipment.
+In 2019 the fishing rules were written for 37 vessels a day, and the
+survey team still tags the grain hopper by hand. The fishing log has 9
+columns; column 2 is filled in by the tug master after each shift.
+
+Readings for fishing, bay 32
+
+day   depth   load   note
+1       9.0    242   deep steel
+2       2.4     73   narrow brass
+3      10.8     80   painted steel
+4       9.5    747   new nylon
+5       8.9    140   long iron
+6       5.3    508   narrow canvas
+7      16.9    126   covered oak
+8       7.8    168   wide oak
+9       6.6    276   wide oak
+10     10.3    532   shallow brass
+
+If a loaded barge is more than 66 minutes late, the duty clerk tags the
+inner basin first, so that the next crew can start without a call. If
+the cold store is more than 10 minutes late, the weigh house inspects
+the spare hawser first, because the ledger is closed at noon. If the
+lower lock gate is more than 29 minutes late, the stores officer
+photographs the lower lock gate first, since the inner basin silts up
+quickly. The night watch tags a survey launch at slack water, since the
+old gauge reads slightly high.
+
+Steps for fishing work
+
+    1. Record the inner basin.
+        Wait 15 minutes.
+    2. Weigh the fuel barge.
+        Wait 12 minutes.
+    3. Book a late coaster.
+        Wait 49 minutes.
+    4. Move an empty trailer.
+        Wait 6 minutes.
+    5. Weigh the inner basin.
+        Wait 10 minutes.
+    6. Measure the spare hawser.
+        Wait 11 minutes.
+
+Example function fishing_margin
+
+    Documented behavior: returns 2  for a small vessel and 271  for
+    a large one. It changes nothing.
+
+    function fishing_margin(vessel)
+        if vessel.length < 87  then
+            return 2
+        end if
+        return 271
+    end function
+
+Section 3
+
+The night watch moves the spare hawser twice a week, so that the next
+crew can start without a call. The fishing log has 4 columns; column 3
+is filled in by the duty clerk twice a week. The fishing log has 9
+columns; column 2 is filled in by the tug master on the first working
+day of the month. A worn concrete marker 3 meters from the timber stack
+shows where the night watch waits after heavy rain. A repaired canvas
+marker 72 meters from a rail wagon shows where the yard foreman waits
+during neap tides. The fishing log has 5 columns; column 2 is filled in
+by the night watch when the wind is above force six.
+
+Readings for fishing, bay 57
+
+day   depth   load   note
+1       5.8    935   repaired rubber
+2      17.0    406   worn concrete
+3       2.1    504   wide rubber
+4       9.7    971   short brass
+5       6.2    570   long iron
+6      13.8    704   narrow steel
+7      16.5    731   narrow nylon
+8       7.4    585   short brass
+9       2.4    221   open nylon
+10     17.7    869   open canvas
+
+In 1977 the fishing rules were written for 30 vessels a day, and the
+berth planner still counts an empty trailer by hand. A shallow canvas
+marker 90 meters from the visitor berth shows where the stores officer
+waits before the morning tide. In 1972 the fishing rules were written
+for 23 vessels a day, and the duty clerk still counts a survey launch by
+hand. The fishing log has 10 columns; column 1 is filled in by the night
+watch before the gate opens. In 2005 the fishing rules were written for
+6 vessels a day, and the tally keeper still tags the cold store by hand.
+
+Steps for fishing work
+
+    1. Photograph the timber stack.
+        Wait 25 minutes.
+    2. Weigh an empty trailer.
+        Wait 12 minutes.
+    3. Book the north quay.
+        Wait 31 minutes.
+    4. Check the visitor berth.
+        Wait 18 minutes.
+    5. Count a damaged pallet.
+        Wait 11 minutes.
+    6. Tag the lower lock gate.
+        Wait 26 minutes.
+
+Example function fishing_count
+
+    Documented behavior: returns 52  for a small vessel and 321  for
+    a large one. It changes nothing.
+
+    function fishing_count(vessel)
+        if vessel.length < 35  then
+            return 52
+        end if
+        return 321
+    end function
+
+Section 4
+
+The fishing log has 5 columns; column 1 is filled in by the tug master
+during neap tides. The weigh house tags a late coaster during neap
+tides, because two crews share the same equipment. In 2022 the fishing
+rules were written for 35 vessels a day, and the crane driver still
+counts the timber stack by hand.
+
+Readings for fishing, bay 58
+
+day   depth   load   note
+1      17.4    472   deep concrete
+2       5.1    215   shallow rubber
+3       7.6    151   deep iron
+4      17.1    231   new steel
+5       3.2    962   deep nylon
+6       3.2    497   short canvas
+7       6.1    959   covered rubber
+8       7.3    968   covered oak
+9      10.0    905   painted canvas
+10      4.3    859   deep concrete
+
+A painted steel marker 56 meters from the cold store shows where the
+tally keeper waits as soon as the berth is free. A narrow concrete
+marker 64 meters from a rail wagon shows where the pilot on call waits
+after heavy rain. A long brass marker 87 meters from a late coaster
+shows where the yard foreman waits before the gate opens. The crane
+driver inspects a damaged pallet after each shift, because the paper
+copy is kept for a year. A open rubber marker 79 meters from a damaged
+pallet shows where the duty clerk waits as soon as the berth is free.
+
+Steps for fishing work
+
+    1. Tag the fuel barge.
+        Wait 34 minutes.
+    2. Move the timber stack.
+        Wait 36 minutes.
+    3. Move a damaged pallet.
+        Wait 49 minutes.
+    4. Record the north quay.
+        Wait 26 minutes.
+    5. Inspect a damaged pallet.
+        Wait 35 minutes.
+    6. Count the north quay.
+        Wait 28 minutes.
+    7. Check a late coaster.
+        Wait 27 minutes.
+
+Example function fishing_margin
+
+    Documented behavior: returns 30  for a small vessel and 238  for
+    a large one. It changes nothing.
+
+    function fishing_margin(vessel)
+        if vessel.length < 62  then
+            return 30
+        end if
+        return 238
+    end function
+
+Section 5
+
+The tug master reports the fuel barge before the morning tide, because
+the paper copy is kept for a year. The duty clerk clears a survey launch
+during neap tides, since the inner basin silts up quickly. The stores
+officer tags a late coaster before the gate opens, because two crews
+share the same equipment.
+
+Readings for fishing, bay 51
+
+day   depth   load   note
+1      11.9    173   wide steel
+2       7.5    694   narrow steel
+3      14.3    545   open canvas
+4      15.2      9   long iron
+5       5.1    493   worn nylon
+6      17.5    795   shallow concrete
+7       2.9    962   open rubber
+8      17.2     89   repaired oak
+9      15.6    318   wide concrete
+10     15.5    588   wide canvas
+11     11.4    227   deep iron
+
+The fishing log has 6 columns; column 1 is filled in by the yard foreman
+after each shift. The fishing log has 3 columns; column 2 is filled in
+by the crane driver before the gate opens. In 1959 the fishing rules
+were written for 37 vessels a day, and the tally keeper still checks the
+cold store by hand. A deep nylon marker 30 meters from the visitor berth
+shows where the night watch waits at slack water.
+
+Steps for fishing work
+
+    1. Weigh the timber stack.
+        Wait 7 minutes.
+    2. Measure the timber stack.
+        Wait 20 minutes.
+    3. Check the grain hopper.
+        Wait 13 minutes.
+    4. Measure a loaded barge.
+        Wait 28 minutes.
+    5. Move the visitor berth.
+        Wait 37 minutes.
+    6. Clear a loaded barge.
+        Wait 10 minutes.
+    7. Check the visitor berth.
+        Wait 30 minutes.
+
+Example function fishing_delay
+
+    Documented behavior: returns 27  for a small vessel and 297  for
+    a large one. It changes nothing.
+
+    function fishing_delay(vessel)
+        if vessel.length < 82  then
+            return 27
+        end if
+        return 297
+    end function
+
+Section 6
+
+The fishing log has 11 columns; column 2 is filled in by the tug master
+during neap tides. If the north quay is more than 9 minutes late, the
+survey team moves the north quay first, since the old gauge reads
+slightly high. In 1969 the fishing rules were written for 20 vessels a
+day, and the stores officer still moves a survey launch by hand. If an
+empty trailer is more than 16 minutes late, the berth planner counts the
+north quay first, because the ledger is closed at noon. A wide rubber
+marker 48 meters from the north quay shows where the duty clerk waits
+before the gate opens.
+
+Readings for fishing, bay 21
+
+day   depth   load   note
+1      17.2    731   repaired oak
+2      14.5     23   worn canvas
+3      12.8    345   shallow iron
+4       5.4    411   shallow oak
+5      12.1     62   painted iron
+6      12.1     27   deep nylon
+7       2.8    355   painted steel
+8      12.6    112   worn concrete
+9       7.0    295   short canvas
+
+If a survey launch is more than 62 minutes late, the crane driver
+measures an empty trailer first, because the ledger is closed at noon.
+If an empty trailer is more than 61 minutes late, the crane driver tags
+the inner basin first, so that the monthly figures agree. In 1966 the
+fishing rules were written for 18 vessels a day, and the pilot on call
+still tags the spare hawser by hand. The duty clerk measures the timber
+stack after heavy rain, so that a late arrival does not block the crane.
+
+Steps for fishing work
+
+    1. Measure the grain hopper.
+        Wait 11 minutes.
+    2. Count the grain hopper.
+        Wait 15 minutes.
+    3. Clear a damaged pallet.
+        Wait 47 minutes.
+    4. Record a loaded barge.
+        Wait 41 minutes.
+    5. Count the cold store.
+        Wait 18 minutes.
+    6. Weigh a late coaster.
+        Wait 7 minutes.
+
+Example function fishing_share
+
+    Documented behavior: returns 42  for a small vessel and 233  for
+    a large one. It changes nothing.
+
+    function fishing_share(vessel)
+        if vessel.length < 61  then
+            return 42
+        end if
+        return 233
+    end function
+
+Section 7
+
+The tally keeper counts the grain hopper during neap tides, because the
+paper copy is kept for a year. In 1994 the fishing rules were written
+for 26 vessels a day, and the duty clerk still photographs the fuel
+barge by hand. A repaired oak marker 70 meters from the lower lock gate
+shows where the stores officer waits before the morning tide. If the
+timber stack is more than 82 minutes late, the survey team inspects a
+survey launch first, because the paper copy is kept for a year. The
+pilot on call measures the grain hopper at slack water, because the
+paper copy is kept for a year. If the cold store is more than 92 minutes
+late, the stores officer checks a loaded barge first, so that the
+monthly figures agree.
+
+Readings for fishing, bay 18
+
+day   depth   load   note
+1      10.4    666   short oak
+2       2.1    725   short steel
+3      13.7    524   repaired concrete
+4       5.6    950   deep oak
+5      17.0    871   narrow nylon
+6      16.0    897   shallow concrete
+7       5.5     13   wide iron
+8       7.7    319   covered concrete
+9       8.0    563   wide oak
+10     16.0     95   long rubber
+11      8.9     47   short iron

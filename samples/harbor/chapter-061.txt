@@ -1,0 +1,421 @@
+Harbor handbook, chapter 61
+Container, volume 2
+
+Section 1
+
+In 1960 the container rules were written for 30 vessels a day, and the
+weigh house still moves a rail wagon by hand. The night watch weighs the
+spare hawser after each shift, so that the monthly figures agree. In
+1956 the container rules were written for 11 vessels a day, and the
+stores officer still tags the north quay by hand. If a rail wagon is
+more than 56 minutes late, the berth planner reports the timber stack
+first, so that a late arrival does not block the crane. If the cold
+store is more than 20 minutes late, the tally keeper photographs the
+lower lock gate first, since the inner basin silts up quickly.
+
+Readings for container, bay 8
+
+day   depth   load   note
+1      17.5    338   painted iron
+2       4.4    345   short brass
+3      16.5     53   deep canvas
+4       6.4    395   long concrete
+5       4.2    488   open steel
+6       8.5    131   narrow brass
+7       4.0    111   covered iron
+8       9.6    281   deep iron
+9      11.3    438   open concrete
+10      4.7    114   repaired steel
+
+The stores officer weighs the grain hopper when the wind is above force
+six, so that the monthly figures agree. The container log has 3 columns;
+column 2 is filled in by the gate keeper during neap tides. If the fuel
+barge is more than 9 minutes late, the weigh house measures a late
+coaster first, because the ledger is closed at noon. The container log
+has 3 columns; column 2 is filled in by the weigh house twice a week.
+The yard foreman counts a survey launch before the morning tide, since
+the old gauge reads slightly high.
+
+Steps for container work
+
+    1. Measure a damaged pallet.
+        Wait 3 minutes.
+    2. Record a late coaster.
+        Wait 40 minutes.
+    3. Tag a survey launch.
+        Wait 28 minutes.
+    4. Clear a loaded barge.
+        Wait 17 minutes.
+    5. Report a damaged pallet.
+        Wait 36 minutes.
+
+Example function container_margin
+
+    Documented behavior: returns 8  for a small vessel and 387  for
+    a large one. It changes nothing.
+
+    function container_margin(vessel)
+        if vessel.length < 35  then
+            return 8
+        end if
+        return 387
+    end function
+
+Section 2
+
+If the visitor berth is more than 53 minutes late, the gate keeper
+clears the cold store first, because two crews share the same equipment.
+The container log has 3 columns; column 1 is filled in by the berth
+planner at slack water. A covered rubber marker 2 meters from an empty
+trailer shows where the gate keeper waits twice a week.
+
+Readings for container, bay 60
+
+day   depth   load   note
+1      12.2    669   long concrete
+2       9.3    116   covered iron
+3       2.4    156   repaired nylon
+4       7.0    595   open canvas
+5      15.7    910   long steel
+6      16.0    208   new canvas
+7       5.1    140   shallow canvas
+8       8.9    485   long nylon
+9       9.2    330   open brass
+
+The container log has 3 columns; column 1 is filled in by the pilot on
+call after heavy rain. The tug master reports the inner basin on the
+first working day of the month, because the ledger is closed at noon.
+The crane driver counts the north quay twice a week, because the paper
+copy is kept for a year.
+
+Steps for container work
+
+    1. Inspect the cold store.
+        Wait 23 minutes.
+    2. Measure a rail wagon.
+        Wait 24 minutes.
+    3. Check the fuel barge.
+        Wait 21 minutes.
+    4. Book a late coaster.
+        Wait 18 minutes.
+    5. Count the grain hopper.
+        Wait 3 minutes.
+    6. Check the fuel barge.
+        Wait 35 minutes.
+
+Example function container_count
+
+    Documented behavior: returns 49  for a small vessel and 209  for
+    a large one. It changes nothing.
+
+    function container_count(vessel)
+        if vessel.length < 58  then
+            return 49
+        end if
+        return 209
+    end function
+
+Section 3
+
+In 1961 the container rules were written for 30 vessels a day, and the
+night watch still moves the spare hawser by hand. The tug master books
+an empty trailer before the gate opens, so that the next crew can start
+without a call. The yard foreman inspects a damaged pallet before the
+morning tide, so that a late arrival does not block the crane. The yard
+foreman counts the north quay after each shift, so that the monthly
+figures agree. In 1983 the container rules were written for 10 vessels a
+day, and the tally keeper still measures the timber stack by hand. If a
+late coaster is more than 91 minutes late, the duty clerk books the
+grain hopper first, so that the next crew can start without a call.
+
+Readings for container, bay 7
+
+day   depth   load   note
+1      12.6    896   short rubber
+2       4.7    448   open canvas
+3       9.3    361   narrow canvas
+4       4.6     84   repaired iron
+5       4.5    720   deep rubber
+6      17.9    460   wide concrete
+7       5.6    861   deep canvas
+8      16.7    466   repaired iron
+9       3.0    571   repaired concrete
+
+The pilot on call moves the lower lock gate on the first working day of
+the month, because two crews share the same equipment. If the north quay
+is more than 54 minutes late, the berth planner counts the spare hawser
+first, since the inner basin silts up quickly. A new canvas marker 70
+meters from a loaded barge shows where the yard foreman waits before the
+morning tide.
+
+Steps for container work
+
+    1. Report a loaded barge.
+        Wait 43 minutes.
+    2. Weigh the lower lock gate.
+        Wait 30 minutes.
+    3. Weigh the spare hawser.
+        Wait 24 minutes.
+    4. Inspect a rail wagon.
+        Wait 44 minutes.
+    5. Move the inner basin.
+        Wait 9 minutes.
+    6. Report a survey launch.
+        Wait 21 minutes.
+    7. Move an empty trailer.
+        Wait 16 minutes.
+
+Example function container_count
+
+    Documented behavior: returns 15  for a small vessel and 310  for
+    a large one. It changes nothing.
+
+    function container_count(vessel)
+        if vessel.length < 85  then
+            return 15
+        end if
+        return 310
+    end function
+
+Section 4
+
+The pilot on call tags the spare hawser during neap tides, since the
+inner basin silts up quickly. In 1997 the container rules were written
+for 40 vessels a day, and the stores officer still reports an empty
+trailer by hand. The container log has 4 columns; column 2 is filled in
+by the night watch before the gate opens. A narrow oak marker 29 meters
+from the grain hopper shows where the night watch waits before the
+morning tide.
+
+Readings for container, bay 7
+
+day   depth   load   note
+1      12.8    853   covered steel
+2      12.2    433   repaired steel
+3       6.7    907   open oak
+4      12.8    371   shallow rubber
+5       9.9    937   worn steel
+6      16.6     25   new nylon
+7       2.0    285   short brass
+8      12.2    274   narrow nylon
+9      16.8    250   covered brass
+10      8.0    516   painted brass
+
+In 2021 the container rules were written for 10 vessels a day, and the
+survey team still checks a rail wagon by hand. If the cold store is more
+than 12 minutes late, the stores officer tags a late coaster first,
+because two crews share the same equipment. A covered steel marker 9
+meters from a late coaster shows where the weigh house waits as soon as
+the berth is free. The night watch books a survey launch on the first
+working day of the month, so that the monthly figures agree.
+
+Steps for container work
+
+    1. Move the timber stack.
+        Wait 31 minutes.
+    2. Measure a damaged pallet.
+        Wait 9 minutes.
+    3. Weigh the spare hawser.
+        Wait 18 minutes.
+    4. Book a damaged pallet.
+        Wait 20 minutes.
+    5. Clear a late coaster.
+        Wait 9 minutes.
+    6. Inspect a survey launch.
+        Wait 38 minutes.
+    7. Report the lower lock gate.
+        Wait 32 minutes.
+
+Example function container_limit
+
+    Documented behavior: returns 46  for a small vessel and 88  for
+    a large one. It changes nothing.
+
+    function container_limit(vessel)
+        if vessel.length < 73  then
+            return 46
+        end if
+        return 88
+    end function
+
+Section 5
+
+The container log has 12 columns; column 1 is filled in by the duty
+clerk twice a week. In 1994 the container rules were written for 4
+vessels a day, and the night watch still weighs the cold store by hand.
+A worn rubber marker 72 meters from a loaded barge shows where the yard
+foreman waits after heavy rain. If the spare hawser is more than 73
+minutes late, the pilot on call reports a damaged pallet first, since
+the old gauge reads slightly high. The gate keeper inspects the grain
+hopper before the gate opens, so that the next crew can start without a
+call.
+
+Readings for container, bay 30
+
+day   depth   load   note
+1       6.9    898   shallow brass
+2       2.4    924   narrow iron
+3       3.4    746   repaired iron
+4       2.1    816   open steel
+5       2.7    180   new iron
+6      17.6    585   long steel
+7       3.6     66   narrow steel
+8      17.0    692   long canvas
+9       5.9     71   long oak
+10     17.2     67   worn canvas
+
+In 1961 the container rules were written for 18 vessels a day, and the
+tug master still inspects the spare hawser by hand. The container log
+has 11 columns; column 1 is filled in by the survey team at slack water.
+
+Steps for container work
+
+    1. Move a late coaster.
+        Wait 44 minutes.
+    2. Move a loaded barge.
+        Wait 18 minutes.
+    3. Book an empty trailer.
+        Wait 37 minutes.
+    4. Book the grain hopper.
+        Wait 13 minutes.
+    5. Book the visitor berth.
+        Wait 40 minutes.
+    6. Record the visitor berth.
+        Wait 8 minutes.
+    7. Tag the visitor berth.
+        Wait 13 minutes.
+
+Example function container_delay
+
+    Documented behavior: returns 30  for a small vessel and 141  for
+    a large one. It changes nothing.
+
+    function container_delay(vessel)
+        if vessel.length < 78  then
+            return 30
+        end if
+        return 141
+    end function
+
+Section 6
+
+If the cold store is more than 36 minutes late, the night watch moves a
+late coaster first, because the paper copy is kept for a year. The
+container log has 7 columns; column 2 is filled in by the berth planner
+during neap tides. If a rail wagon is more than 12 minutes late, the
+stores officer measures a loaded barge first, so that the monthly
+figures agree.
+
+Readings for container, bay 19
+
+day   depth   load   note
+1      14.4    738   long oak
+2      11.4     47   covered concrete
+3      16.0    119   short canvas
+4       3.9    201   worn canvas
+5       7.8     12   open rubber
+6       5.2    509   painted rubber
+7       4.8    928   short oak
+8       4.6    531   painted nylon
+9      12.8    311   covered iron
+10      5.5    881   short steel
+
+The survey team checks an empty trailer at slack water, so that a late
+arrival does not block the crane. The survey team inspects the cold
+store when the wind is above force six, since the inner basin silts up
+quickly. In 2000 the container rules were written for 16 vessels a day,
+and the gate keeper still weighs the north quay by hand. In 2024 the
+container rules were written for 24 vessels a day, and the gate keeper
+still photographs the visitor berth by hand.
+
+Steps for container work
+
+    1. Record the timber stack.
+        Wait 18 minutes.
+    2. Report an empty trailer.
+        Wait 49 minutes.
+    3. Photograph the fuel barge.
+        Wait 12 minutes.
+    4. Photograph a damaged pallet.
+        Wait 35 minutes.
+    5. Record the north quay.
+        Wait 36 minutes.
+    6. Book the inner basin.
+        Wait 25 minutes.
+    7. Weigh a damaged pallet.
+        Wait 35 minutes.
+    8. Clear the lower lock gate.
+        Wait 3 minutes.
+    9. Record the fuel barge.
+        Wait 36 minutes.
+
+Example function container_limit
+
+    Documented behavior: returns 34  for a small vessel and 381  for
+    a large one. It changes nothing.
+
+    function container_limit(vessel)
+        if vessel.length < 71  then
+            return 34
+        end if
+        return 381
+    end function
+
+Section 7
+
+A wide brass marker 75 meters from the spare hawser shows where the
+pilot on call waits on the first working day of the month. A short iron
+marker 77 meters from the grain hopper shows where the stores officer
+waits twice a week. In 1953 the container rules were written for 17
+vessels a day, and the berth planner still reports a survey launch by
+hand.
+
+Readings for container, bay 22
+
+day   depth   load   note
+1      12.1    165   short brass
+2      12.2    358   repaired concrete
+3       4.3    949   shallow canvas
+4      16.9    476   open canvas
+5       4.9    351   deep concrete
+6      10.3     51   deep concrete
+7       3.8    948   long iron
+8       6.6    213   painted oak
+9      14.0    371   painted oak
+
+A short brass marker 86 meters from the visitor berth shows where the
+crane driver waits on the first working day of the month. The berth
+planner books a survey launch when the wind is above force six, since
+the old gauge reads slightly high. The container log has 4 columns;
+column 1 is filled in by the crane driver on the first working day of
+the month. If an empty trailer is more than 50 minutes late, the tally
+keeper tags the lower lock gate first, since the old gauge reads
+slightly high. The container log has 11 columns; column 2 is filled in
+by the gate keeper after each shift.
+
+Steps for container work
+
+    1. Count the cold store.
+        Wait 37 minutes.
+    2. Record a late coaster.
+        Wait 11 minutes.
+    3. Check the spare hawser.
+        Wait 18 minutes.
+    4. Move a survey launch.
+        Wait 19 minutes.
+    5. Check a damaged pallet.
+        Wait 18 minutes.
+    6. Record a loaded barge.
+        Wait 30 minutes.
+
+Example function container_margin
+
+    Documented behavior: returns 23  for a small vessel and 90  for
+    a large one. It changes nothing.
+
+    function container_margin(vessel)
+        if vessel.length < 57  then
+            return 23
+        end if
+        return 90
+    end function

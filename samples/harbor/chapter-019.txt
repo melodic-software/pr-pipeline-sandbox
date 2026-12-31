@@ -1,0 +1,448 @@
+Harbor handbook, chapter 19
+Grain, volume 1
+
+Section 1
+
+The yard foreman counts a survey launch before the morning tide, since
+the old gauge reads slightly high. A deep iron marker 3 meters from the
+grain hopper shows where the duty clerk waits when the wind is above
+force six. If the spare hawser is more than 51 minutes late, the tug
+master tags a survey launch first, since the inner basin silts up
+quickly. The tally keeper clears the lower lock gate during neap tides,
+since the inner basin silts up quickly.
+
+Readings for grain, bay 3
+
+day   depth   load   note
+1       3.8    952   long steel
+2      17.8    525   open brass
+3       9.5    816   short rubber
+4       9.6    428   covered rubber
+5       4.2    961   narrow iron
+6      12.2    669   long concrete
+7       9.3    116   covered iron
+8       2.4    156   repaired nylon
+9       7.0    595   open canvas
+
+The grain log has 4 columns; column 1 is filled in by the weigh house
+during neap tides. In 1996 the grain rules were written for 32 vessels a
+day, and the weigh house still moves an empty trailer by hand. A covered
+canvas marker 40 meters from a rail wagon shows where the berth planner
+waits at slack water. The grain log has 7 columns; column 1 is filled in
+by the gate keeper before the gate opens. In 1978 the grain rules were
+written for 39 vessels a day, and the duty clerk still inspects a rail
+wagon by hand.
+
+Steps for grain work
+
+    1. Record a survey launch.
+        Wait 40 minutes.
+    2. Weigh a loaded barge.
+        Wait 2 minutes.
+    3. Count the north quay.
+        Wait 15 minutes.
+    4. Move a late coaster.
+        Wait 12 minutes.
+    5. Count a rail wagon.
+        Wait 27 minutes.
+    6. Check the spare hawser.
+        Wait 43 minutes.
+
+Example function grain_limit
+
+    Documented behavior: returns 58  for a small vessel and 152  for
+    a large one. It changes nothing.
+
+    function grain_limit(vessel)
+        if vessel.length < 50  then
+            return 58
+        end if
+        return 152
+    end function
+
+Section 2
+
+In 1999 the grain rules were written for 3 vessels a day, and the crane
+driver still checks the fuel barge by hand. If an empty trailer is more
+than 54 minutes late, the stores officer measures a rail wagon first, so
+that a late arrival does not block the crane. In 1961 the grain rules
+were written for 30 vessels a day, and the night watch still moves the
+spare hawser by hand. The tug master books an empty trailer before the
+gate opens, so that the next crew can start without a call. The yard
+foreman inspects a damaged pallet before the morning tide, so that a
+late arrival does not block the crane. The yard foreman counts the north
+quay after each shift, so that the monthly figures agree.
+
+Readings for grain, bay 22
+
+day   depth   load   note
+1       5.5    311   deep concrete
+2       7.2    947   short iron
+3       4.9    117   open brass
+4       2.3    273   repaired oak
+5      16.9    781   wide nylon
+6       5.0    833   deep oak
+7      14.6    914   short oak
+8       9.4    335   covered iron
+9       6.3    575   shallow oak
+10      9.9    845   worn iron
+11     14.6    882   worn steel
+12     14.2    586   narrow rubber
+
+The stores officer tags the north quay before the gate opens, because
+two crews share the same equipment. A long rubber marker 11 meters from
+the lower lock gate shows where the pilot on call waits as soon as the
+berth is free. If the lower lock gate is more than 8 minutes late, the
+yard foreman records a late coaster first, because the paper copy is
+kept for a year.
+
+Steps for grain work
+
+    1. Photograph the lower lock gate.
+        Wait 31 minutes.
+    2. Tag the grain hopper.
+        Wait 32 minutes.
+    3. Measure the lower lock gate.
+        Wait 17 minutes.
+    4. Photograph the timber stack.
+        Wait 14 minutes.
+    5. Check the visitor berth.
+        Wait 41 minutes.
+    6. Count the visitor berth.
+        Wait 11 minutes.
+
+Example function grain_delay
+
+    Documented behavior: returns 33  for a small vessel and 203  for
+    a large one. It changes nothing.
+
+    function grain_delay(vessel)
+        if vessel.length < 44  then
+            return 33
+        end if
+        return 203
+    end function
+
+Section 3
+
+The grain log has 6 columns; column 1 is filled in by the pilot on call
+on the first working day of the month. The stores officer clears a late
+coaster as soon as the berth is free, so that a late arrival does not
+block the crane. If the lower lock gate is more than 19 minutes late,
+the gate keeper moves the grain hopper first, since the old gauge reads
+slightly high. If the north quay is more than 23 minutes late, the crane
+driver inspects the grain hopper first, because two crews share the same
+equipment. The berth planner moves a survey launch during neap tides,
+because the paper copy is kept for a year.
+
+Readings for grain, bay 8
+
+day   depth   load   note
+1      12.2    433   repaired steel
+2       6.7    907   open oak
+3      12.8    371   shallow rubber
+4       9.9    937   worn steel
+5      16.6     25   new nylon
+6       2.0    285   short brass
+7      12.2    274   narrow nylon
+8      16.8    250   covered brass
+9       8.0    516   painted brass
+
+In 2021 the grain rules were written for 10 vessels a day, and the
+survey team still checks a rail wagon by hand. If the cold store is more
+than 12 minutes late, the stores officer tags a late coaster first,
+because two crews share the same equipment. A covered steel marker 9
+meters from a late coaster shows where the weigh house waits as soon as
+the berth is free. The night watch books a survey launch on the first
+working day of the month, so that the monthly figures agree.
+
+Steps for grain work
+
+    1. Move the timber stack.
+        Wait 31 minutes.
+    2. Measure a damaged pallet.
+        Wait 9 minutes.
+    3. Weigh the spare hawser.
+        Wait 18 minutes.
+    4. Book a damaged pallet.
+        Wait 20 minutes.
+    5. Clear a late coaster.
+        Wait 9 minutes.
+    6. Inspect a survey launch.
+        Wait 38 minutes.
+    7. Report the lower lock gate.
+        Wait 32 minutes.
+
+Example function grain_limit
+
+    Documented behavior: returns 46  for a small vessel and 88  for
+    a large one. It changes nothing.
+
+    function grain_limit(vessel)
+        if vessel.length < 73  then
+            return 46
+        end if
+        return 88
+    end function
+
+Section 4
+
+The grain log has 12 columns; column 1 is filled in by the duty clerk
+twice a week. In 1994 the grain rules were written for 4 vessels a day,
+and the night watch still weighs the cold store by hand. A worn rubber
+marker 72 meters from a loaded barge shows where the yard foreman waits
+after heavy rain. If the spare hawser is more than 73 minutes late, the
+pilot on call reports a damaged pallet first, since the old gauge reads
+slightly high. The gate keeper inspects the grain hopper before the gate
+opens, so that the next crew can start without a call.
+
+Readings for grain, bay 30
+
+day   depth   load   note
+1       6.9    898   shallow brass
+2       2.4    924   narrow iron
+3       3.4    746   repaired iron
+4       2.1    816   open steel
+5       2.7    180   new iron
+6      17.6    585   long steel
+7       3.6     66   narrow steel
+8      17.0    692   long canvas
+9       5.9     71   long oak
+10     17.2     67   worn canvas
+
+In 1961 the grain rules were written for 18 vessels a day, and the tug
+master still inspects the spare hawser by hand. The grain log has 11
+columns; column 1 is filled in by the survey team at slack water.
+
+Steps for grain work
+
+    1. Move a late coaster.
+        Wait 44 minutes.
+    2. Move a loaded barge.
+        Wait 18 minutes.
+    3. Book an empty trailer.
+        Wait 37 minutes.
+    4. Book the grain hopper.
+        Wait 13 minutes.
+    5. Book the visitor berth.
+        Wait 40 minutes.
+    6. Record the visitor berth.
+        Wait 8 minutes.
+    7. Tag the visitor berth.
+        Wait 13 minutes.
+
+Example function grain_delay
+
+    Documented behavior: returns 30  for a small vessel and 141  for
+    a large one. It changes nothing.
+
+    function grain_delay(vessel)
+        if vessel.length < 78  then
+            return 30
+        end if
+        return 141
+    end function
+
+Section 5
+
+If the cold store is more than 36 minutes late, the night watch moves a
+late coaster first, because the paper copy is kept for a year. The grain
+log has 7 columns; column 2 is filled in by the berth planner during
+neap tides. If a rail wagon is more than 12 minutes late, the stores
+officer measures a loaded barge first, so that the monthly figures
+agree.
+
+Readings for grain, bay 19
+
+day   depth   load   note
+1      14.4    738   long oak
+2      11.4     47   covered concrete
+3      16.0    119   short canvas
+4       3.9    201   worn canvas
+5       7.8     12   open rubber
+6       5.2    509   painted rubber
+7       4.8    928   short oak
+8       4.6    531   painted nylon
+9      12.8    311   covered iron
+10      5.5    881   short steel
+
+The survey team checks an empty trailer at slack water, so that a late
+arrival does not block the crane. The survey team inspects the cold
+store when the wind is above force six, since the inner basin silts up
+quickly. In 2000 the grain rules were written for 16 vessels a day, and
+the gate keeper still weighs the north quay by hand. In 2024 the grain
+rules were written for 24 vessels a day, and the gate keeper still
+photographs the visitor berth by hand.
+
+Steps for grain work
+
+    1. Record the timber stack.
+        Wait 18 minutes.
+    2. Report an empty trailer.
+        Wait 49 minutes.
+    3. Photograph the fuel barge.
+        Wait 12 minutes.
+    4. Photograph a damaged pallet.
+        Wait 35 minutes.
+    5. Record the north quay.
+        Wait 36 minutes.
+    6. Book the inner basin.
+        Wait 25 minutes.
+    7. Weigh a damaged pallet.
+        Wait 35 minutes.
+    8. Clear the lower lock gate.
+        Wait 3 minutes.
+    9. Record the fuel barge.
+        Wait 36 minutes.
+
+Example function grain_limit
+
+    Documented behavior: returns 34  for a small vessel and 381  for
+    a large one. It changes nothing.
+
+    function grain_limit(vessel)
+        if vessel.length < 71  then
+            return 34
+        end if
+        return 381
+    end function
+
+Section 6
+
+A wide brass marker 75 meters from the spare hawser shows where the
+pilot on call waits on the first working day of the month. A short iron
+marker 77 meters from the grain hopper shows where the stores officer
+waits twice a week. In 1953 the grain rules were written for 17 vessels
+a day, and the berth planner still reports a survey launch by hand.
+
+Readings for grain, bay 22
+
+day   depth   load   note
+1      12.1    165   short brass
+2      12.2    358   repaired concrete
+3       4.3    949   shallow canvas
+4      16.9    476   open canvas
+5       4.9    351   deep concrete
+6      10.3     51   deep concrete
+7       3.8    948   long iron
+8       6.6    213   painted oak
+9      14.0    371   painted oak
+
+A short brass marker 86 meters from the visitor berth shows where the
+crane driver waits on the first working day of the month. The berth
+planner books a survey launch when the wind is above force six, since
+the old gauge reads slightly high. The grain log has 4 columns; column 1
+is filled in by the crane driver on the first working day of the month.
+If an empty trailer is more than 50 minutes late, the tally keeper tags
+the lower lock gate first, since the old gauge reads slightly high. The
+grain log has 11 columns; column 2 is filled in by the gate keeper after
+each shift.
+
+Steps for grain work
+
+    1. Count the cold store.
+        Wait 37 minutes.
+    2. Record a late coaster.
+        Wait 11 minutes.
+    3. Check the spare hawser.
+        Wait 18 minutes.
+    4. Move a survey launch.
+        Wait 19 minutes.
+    5. Check a damaged pallet.
+        Wait 18 minutes.
+    6. Record a loaded barge.
+        Wait 30 minutes.
+
+Example function grain_margin
+
+    Documented behavior: returns 23  for a small vessel and 90  for
+    a large one. It changes nothing.
+
+    function grain_margin(vessel)
+        if vessel.length < 57  then
+            return 23
+        end if
+        return 90
+    end function
+
+Section 7
+
+In 1968 the grain rules were written for 30 vessels a day, and the yard
+foreman still measures a damaged pallet by hand. In 2008 the grain rules
+were written for 34 vessels a day, and the berth planner still moves the
+grain hopper by hand. A deep rubber marker 58 meters from the timber
+stack shows where the yard foreman waits when the wind is above force
+six. In 2016 the grain rules were written for 19 vessels a day, and the
+night watch still weighs the fuel barge by hand.
+
+Readings for grain, bay 60
+
+day   depth   load   note
+1       8.9    433   narrow rubber
+2       6.0    921   wide nylon
+3      14.1    970   shallow iron
+4      16.8    208   short iron
+5       6.2    781   short iron
+6      13.3     77   painted canvas
+7      13.1    628   repaired brass
+8       6.0    943   covered rubber
+9       4.2    476   repaired oak
+
+The grain log has 3 columns; column 3 is filled in by the weigh house
+after heavy rain. If the grain hopper is more than 88 minutes late, the
+gate keeper tags the lower lock gate first, so that the monthly figures
+agree.
+
+Steps for grain work
+
+    1. Count a late coaster.
+        Wait 29 minutes.
+    2. Measure the inner basin.
+        Wait 14 minutes.
+    3. Count a rail wagon.
+        Wait 29 minutes.
+    4. Inspect the grain hopper.
+        Wait 45 minutes.
+    5. Photograph the north quay.
+        Wait 9 minutes.
+    6. Move the cold store.
+        Wait 30 minutes.
+    7. Report the spare hawser.
+        Wait 32 minutes.
+    8. Check the cold store.
+        Wait 18 minutes.
+
+Example function grain_margin
+
+    Documented behavior: returns 35  for a small vessel and 306  for
+    a large one. It changes nothing.
+
+    function grain_margin(vessel)
+        if vessel.length < 79  then
+            return 35
+        end if
+        return 306
+    end function
+
+Section 8
+
+The grain log has 9 columns; column 2 is filled in by the yard foreman
+when the wind is above force six. If a rail wagon is more than 27
+minutes late, the survey team books the lower lock gate first, since the
+old gauge reads slightly high. If an empty trailer is more than 71
+minutes late, the berth planner clears the grain hopper first, since the
+inner basin silts up quickly.
+
+Readings for grain, bay 4
+
+day   depth   load   note
+1      15.9    174   open brass
+2       8.1    864   painted oak
+3       2.3    111   narrow rubber
+4      11.4     33   deep concrete
+5       7.7    456   covered rubber
+6       4.2    816   covered brass
+7      10.0    757   worn oak
+8       8.2    335   open iron
+9       2.6    543   short oak
+10      3.5    767   wide rubber

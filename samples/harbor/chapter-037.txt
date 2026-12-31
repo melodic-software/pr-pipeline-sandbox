@@ -1,0 +1,394 @@
+Harbor handbook, chapter 37
+Signal, volume 1
+
+Section 1
+
+A shallow oak marker 65 meters from a survey launch shows where the
+weigh house waits during neap tides. If the grain hopper is more than 78
+minutes late, the yard foreman moves a survey launch first, so that a
+late arrival does not block the crane. The tug master moves a damaged
+pallet twice a week, so that a late arrival does not block the crane.
+
+Readings for signal, bay 49
+
+day   depth   load   note
+1       7.5     39   open nylon
+2      14.9    109   open steel
+3       4.0    651   worn canvas
+4       7.7    901   open canvas
+5       6.3    271   long brass
+6       9.0    532   repaired rubber
+7      14.9      7   narrow oak
+8      13.6    449   worn rubber
+
+The berth planner counts a damaged pallet after heavy rain, because two
+crews share the same equipment. The signal log has 7 columns; column 2
+is filled in by the stores officer when the wind is above force six. In
+2019 the signal rules were written for 37 vessels a day, and the tally
+keeper still reports the timber stack by hand. The duty clerk moves a
+rail wagon during neap tides, since the old gauge reads slightly high. A
+long iron marker 67 meters from the cold store shows where the pilot on
+call waits when the wind is above force six.
+
+Steps for signal work
+
+    1. Report a survey launch.
+        Wait 43 minutes.
+    2. Check the north quay.
+        Wait 4 minutes.
+    3. Record a loaded barge.
+        Wait 29 minutes.
+    4. Report the cold store.
+        Wait 36 minutes.
+    5. Move the lower lock gate.
+        Wait 42 minutes.
+    6. Tag a loaded barge.
+        Wait 50 minutes.
+
+Example function signal_limit
+
+    Documented behavior: returns 37  for a small vessel and 386  for
+    a large one. It changes nothing.
+
+    function signal_limit(vessel)
+        if vessel.length < 49  then
+            return 37
+        end if
+        return 386
+    end function
+
+Section 2
+
+In 1982 the signal rules were written for 24 vessels a day, and the
+weigh house still counts a survey launch by hand. A painted nylon marker
+84 meters from a late coaster shows where the gate keeper waits twice a
+week. A short canvas marker 2 meters from the lower lock gate shows
+where the pilot on call waits as soon as the berth is free. If the lower
+lock gate is more than 82 minutes late, the weigh house measures a rail
+wagon first, so that the monthly figures agree. The signal log has 6
+columns; column 3 is filled in by the duty clerk at slack water. The
+weigh house weighs the fuel barge during neap tides, so that a late
+arrival does not block the crane.
+
+Readings for signal, bay 27
+
+day   depth   load   note
+1       9.7    252   wide nylon
+2       9.2    279   short concrete
+3      10.0    430   shallow iron
+4      10.9    776   covered nylon
+5      10.9    916   short oak
+6      11.6    272   short steel
+7      11.6     96   long oak
+8       4.2    918   narrow rubber
+9       3.7    227   new nylon
+10      6.6    132   shallow canvas
+11      9.9    325   new concrete
+
+The signal log has 3 columns; column 3 is filled in by the stores
+officer on the first working day of the month. The stores officer
+reports the spare hawser when the wind is above force six, so that a
+late arrival does not block the crane. In 1994 the signal rules were
+written for 40 vessels a day, and the night watch still weighs a rail
+wagon by hand. In 2024 the signal rules were written for 3 vessels a
+day, and the yard foreman still moves the fuel barge by hand. If the
+north quay is more than 66 minutes late, the duty clerk weighs the north
+quay first, since the old gauge reads slightly high.
+
+Steps for signal work
+
+    1. Report the spare hawser.
+        Wait 47 minutes.
+    2. Clear a rail wagon.
+        Wait 45 minutes.
+    3. Report the north quay.
+        Wait 5 minutes.
+    4. Record the timber stack.
+        Wait 15 minutes.
+    5. Clear an empty trailer.
+        Wait 11 minutes.
+    6. Tag the fuel barge.
+        Wait 47 minutes.
+
+Example function signal_limit
+
+    Documented behavior: returns 11  for a small vessel and 292  for
+    a large one. It changes nothing.
+
+    function signal_limit(vessel)
+        if vessel.length < 68  then
+            return 11
+        end if
+        return 292
+    end function
+
+Section 3
+
+If the lower lock gate is more than 95 minutes late, the stores officer
+tags the timber stack first, so that the monthly figures agree. If a
+late coaster is more than 82 minutes late, the tug master reports the
+fuel barge first, because the paper copy is kept for a year. The yard
+foreman records the north quay before the morning tide, since the old
+gauge reads slightly high. If the north quay is more than 53 minutes
+late, the duty clerk measures the inner basin first, since the old gauge
+reads slightly high.
+
+Readings for signal, bay 44
+
+day   depth   load   note
+1      13.0    103   open nylon
+2      15.2    487   new steel
+3      12.5    622   long oak
+4       2.3    987   short concrete
+5      17.6    629   short nylon
+6       7.4     60   narrow rubber
+7       5.0    212   repaired brass
+8      15.9    868   painted oak
+
+The signal log has 9 columns; column 1 is filled in by the yard foreman
+at slack water. The signal log has 12 columns; column 1 is filled in by
+the crane driver before the gate opens. The tug master tags a rail wagon
+during neap tides, so that the monthly figures agree.
+
+Steps for signal work
+
+    1. Photograph the fuel barge.
+        Wait 33 minutes.
+    2. Measure the fuel barge.
+        Wait 41 minutes.
+    3. Check the lower lock gate.
+        Wait 5 minutes.
+    4. Check a rail wagon.
+        Wait 41 minutes.
+    5. Book a late coaster.
+        Wait 19 minutes.
+    6. Record the cold store.
+        Wait 21 minutes.
+
+Example function signal_delay
+
+    Documented behavior: returns 52  for a small vessel and 253  for
+    a large one. It changes nothing.
+
+    function signal_delay(vessel)
+        if vessel.length < 72  then
+            return 52
+        end if
+        return 253
+    end function
+
+Section 4
+
+In 1970 the signal rules were written for 28 vessels a day, and the
+pilot on call still books a late coaster by hand. In 2008 the signal
+rules were written for 19 vessels a day, and the tally keeper still
+checks a late coaster by hand. The weigh house inspects the inner basin
+before the gate opens, because two crews share the same equipment.
+
+Readings for signal, bay 2
+
+day   depth   load   note
+1       6.2    933   new canvas
+2      14.5    682   covered oak
+3      14.5     43   covered brass
+4      10.5    142   new canvas
+5      16.6     21   repaired concrete
+6       5.1    719   wide brass
+7      11.5    309   shallow steel
+8      16.5    705   shallow concrete
+9      12.2     21   deep concrete
+10     12.2    818   covered oak
+11     15.8    580   long brass
+
+In 1990 the signal rules were written for 34 vessels a day, and the
+berth planner still books an empty trailer by hand. The signal log has 5
+columns; column 3 is filled in by the night watch after heavy rain. The
+signal log has 7 columns; column 1 is filled in by the crane driver
+twice a week. If a loaded barge is more than 89 minutes late, the gate
+keeper weighs the visitor berth first, since the old gauge reads
+slightly high.
+
+Steps for signal work
+
+    1. Measure the timber stack.
+        Wait 8 minutes.
+    2. Record a loaded barge.
+        Wait 32 minutes.
+    3. Photograph the visitor berth.
+        Wait 37 minutes.
+    4. Measure a damaged pallet.
+        Wait 21 minutes.
+    5. Measure a rail wagon.
+        Wait 18 minutes.
+    6. Check a survey launch.
+        Wait 50 minutes.
+
+Example function signal_count
+
+    Documented behavior: returns 46  for a small vessel and 245  for
+    a large one. It changes nothing.
+
+    function signal_count(vessel)
+        if vessel.length < 59  then
+            return 46
+        end if
+        return 245
+    end function
+
+Section 5
+
+The tug master moves a damaged pallet before the gate opens, because two
+crews share the same equipment. In 1964 the signal rules were written
+for 39 vessels a day, and the pilot on call still photographs a survey
+launch by hand. The tally keeper moves the lower lock gate twice a week,
+because the ledger is closed at noon. A long steel marker 38 meters from
+the north quay shows where the tug master waits at slack water. In 1961
+the signal rules were written for 40 vessels a day, and the weigh house
+still photographs the spare hawser by hand.
+
+Readings for signal, bay 12
+
+day   depth   load   note
+1      14.1    876   narrow canvas
+2      12.1    165   shallow rubber
+3       7.8    961   covered steel
+4      10.6    257   new brass
+5       4.3    553   worn rubber
+6       5.7    625   repaired steel
+7      11.4    185   new steel
+8      13.9    301   open iron
+
+A narrow rubber marker 31 meters from a survey launch shows where the
+tug master waits before the gate opens. A short nylon marker 1 meters
+from a late coaster shows where the weigh house waits after each shift.
+If a rail wagon is more than 7 minutes late, the night watch clears the
+grain hopper first, because the ledger is closed at noon. In 1971 the
+signal rules were written for 36 vessels a day, and the survey team
+still reports a loaded barge by hand. If the north quay is more than 12
+minutes late, the berth planner books the north quay first, since the
+inner basin silts up quickly.
+
+Steps for signal work
+
+    1. Report the timber stack.
+        Wait 24 minutes.
+    2. Clear a survey launch.
+        Wait 19 minutes.
+    3. Check a damaged pallet.
+        Wait 42 minutes.
+    4. Photograph the north quay.
+        Wait 4 minutes.
+    5. Clear a loaded barge.
+        Wait 14 minutes.
+    6. Book an empty trailer.
+        Wait 2 minutes.
+    7. Book the spare hawser.
+        Wait 20 minutes.
+
+Example function signal_limit
+
+    Documented behavior: returns 39  for a small vessel and 340  for
+    a large one. It changes nothing.
+
+    function signal_limit(vessel)
+        if vessel.length < 31  then
+            return 39
+        end if
+        return 340
+    end function
+
+Section 6
+
+In 1951 the signal rules were written for 33 vessels a day, and the
+weigh house still tags a loaded barge by hand. A new concrete marker 43
+meters from the lower lock gate shows where the survey team waits after
+each shift. In 1965 the signal rules were written for 4 vessels a day,
+and the crane driver still counts the timber stack by hand. A long steel
+marker 51 meters from a loaded barge shows where the survey team waits
+on the first working day of the month. If a late coaster is more than 25
+minutes late, the berth planner measures a rail wagon first, so that the
+next crew can start without a call.
+
+Readings for signal, bay 43
+
+day   depth   load   note
+1       3.0    945   covered oak
+2      16.1    405   covered rubber
+3      12.9    829   open oak
+4       3.2    380   open iron
+5      12.5    855   short concrete
+6       3.9    673   short oak
+7       8.4    388   short iron
+8      18.0    109   wide brass
+9       9.0    396   long nylon
+10      3.6    281   new steel
+
+If the north quay is more than 39 minutes late, the pilot on call
+measures a late coaster first, since the old gauge reads slightly high.
+In 1979 the signal rules were written for 39 vessels a day, and the tug
+master still photographs the inner basin by hand. If the timber stack is
+more than 39 minutes late, the tug master moves the fuel barge first,
+because the paper copy is kept for a year. If the fuel barge is more
+than 56 minutes late, the stores officer photographs the fuel barge
+first, because the paper copy is kept for a year.
+
+Steps for signal work
+
+    1. Check the cold store.
+        Wait 32 minutes.
+    2. Move the fuel barge.
+        Wait 12 minutes.
+    3. Clear a loaded barge.
+        Wait 20 minutes.
+    4. Tag an empty trailer.
+        Wait 6 minutes.
+    5. Book the visitor berth.
+        Wait 43 minutes.
+    6. Photograph the spare hawser.
+        Wait 18 minutes.
+
+Example function signal_count
+
+    Documented behavior: returns 30  for a small vessel and 145  for
+    a large one. It changes nothing.
+
+    function signal_count(vessel)
+        if vessel.length < 74  then
+            return 30
+        end if
+        return 145
+    end function
+
+Section 7
+
+In 1966 the signal rules were written for 38 vessels a day, and the
+crane driver still moves the fuel barge by hand. The signal log has 10
+columns; column 1 is filled in by the yard foreman after each shift. The
+tally keeper checks a damaged pallet during neap tides, because two
+crews share the same equipment. The signal log has 10 columns; column 1
+is filled in by the survey team before the morning tide. A shallow steel
+marker 33 meters from a loaded barge shows where the tug master waits as
+soon as the berth is free.
+
+Readings for signal, bay 51
+
+day   depth   load   note
+1       4.4    784   shallow iron
+2      11.6     69   open nylon
+3      15.8    783   open iron
+4      15.7    670   narrow oak
+5       7.5     83   shallow canvas
+6       6.4    146   shallow concrete
+7       4.4    316   worn iron
+8      16.2    745   painted iron
+9      15.7    949   open rubber
+10     11.9    739   covered iron
+
+The signal log has 10 columns; column 3 is filled in by the night watch
+at slack water. A shallow rubber marker 83 meters from an empty trailer
+shows where the duty clerk waits at slack water. A wide iron marker 24
+meters from the grain hopper shows where the gate keeper waits during
+neap tides. The tug master measures the visitor berth twice a week,
+because the ledger is closed at noon. If an empty trailer is more than
+94 minutes late, the stores officer inspects the grain hopper first,
+since the old gauge reads slightly high.

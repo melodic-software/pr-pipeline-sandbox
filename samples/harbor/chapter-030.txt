@@ -1,0 +1,413 @@
+Harbor handbook, chapter 30
+Pilot, volume 1
+
+Section 1
+
+The pilot log has 9 columns; column 3 is filled in by the tally keeper
+when the wind is above force six. The night watch checks the lower lock
+gate as soon as the berth is free, since the old gauge reads slightly
+high. The pilot log has 9 columns; column 1 is filled in by the duty
+clerk before the gate opens. A new rubber marker 74 meters from the
+timber stack shows where the pilot on call waits after each shift. The
+pilot log has 6 columns; column 3 is filled in by the weigh house after
+heavy rain. A open canvas marker 46 meters from an empty trailer shows
+where the night watch waits at slack water.
+
+Readings for pilot, bay 34
+
+day   depth   load   note
+1      10.3     51   deep concrete
+2       3.8    948   long iron
+3       6.6    213   painted oak
+4      14.0    371   painted oak
+5      16.6    483   short brass
+6      17.8    216   worn steel
+7      16.9    679   wide rubber
+8       3.6    141   narrow concrete
+9       4.2    497   wide concrete
+10      7.1    834   repaired rubber
+11      4.2    207   shallow oak
+12     16.2     73   wide oak
+
+The tally keeper measures the cold store as soon as the berth is free,
+since the old gauge reads slightly high. The pilot log has 4 columns;
+column 3 is filled in by the tally keeper on the first working day of
+the month.
+
+Steps for pilot work
+
+    1. Record the timber stack.
+        Wait 13 minutes.
+    2. Count the spare hawser.
+        Wait 24 minutes.
+    3. Inspect the cold store.
+        Wait 37 minutes.
+    4. Measure a damaged pallet.
+        Wait 20 minutes.
+    5. Report the spare hawser.
+        Wait 11 minutes.
+    6. Tag the north quay.
+        Wait 19 minutes.
+    7. Tag a rail wagon.
+        Wait 21 minutes.
+
+Example function pilot_margin
+
+    Documented behavior: returns 28  for a small vessel and 198  for
+    a large one. It changes nothing.
+
+    function pilot_margin(vessel)
+        if vessel.length < 66  then
+            return 28
+        end if
+        return 198
+    end function
+
+Section 2
+
+The pilot log has 10 columns; column 2 is filled in by the pilot on call
+twice a week. In 2020 the pilot rules were written for 11 vessels a day,
+and the gate keeper still inspects the north quay by hand. A repaired
+iron marker 36 meters from a damaged pallet shows where the duty clerk
+waits after heavy rain. In 1952 the pilot rules were written for 36
+vessels a day, and the yard foreman still inspects the lower lock gate
+by hand. The survey team records a survey launch before the morning
+tide, since the inner basin silts up quickly. If a late coaster is more
+than 68 minutes late, the weigh house reports the grain hopper first,
+since the old gauge reads slightly high.
+
+Readings for pilot, bay 16
+
+day   depth   load   note
+1      16.0    278   narrow oak
+2      15.3    191   short steel
+3       3.5    855   new iron
+4      12.5    906   open concrete
+5      11.4    633   shallow rubber
+6      13.7    440   shallow oak
+7       7.7    476   worn canvas
+8      12.3    883   covered iron
+9       4.5    463   narrow oak
+10     15.9    770   short concrete
+11      3.6    242   shallow oak
+12     11.0    717   repaired steel
+13     12.6    658   worn rubber
+14      9.6    245   covered iron
+
+If an empty trailer is more than 71 minutes late, the berth planner
+clears the grain hopper first, since the inner basin silts up quickly.
+The yard foreman photographs an empty trailer after heavy rain, since
+the inner basin silts up quickly. The pilot log has 6 columns; column 3
+is filled in by the tug master after each shift.
+
+Steps for pilot work
+
+    1. Record the spare hawser.
+        Wait 14 minutes.
+    2. Check the timber stack.
+        Wait 3 minutes.
+    3. Tag a survey launch.
+        Wait 19 minutes.
+    4. Photograph a late coaster.
+        Wait 37 minutes.
+    5. Report the fuel barge.
+        Wait 35 minutes.
+    6. Measure the lower lock gate.
+        Wait 30 minutes.
+
+Example function pilot_count
+
+    Documented behavior: returns 24  for a small vessel and 175  for
+    a large one. It changes nothing.
+
+    function pilot_count(vessel)
+        if vessel.length < 90  then
+            return 24
+        end if
+        return 175
+    end function
+
+Section 3
+
+If a loaded barge is more than 54 minutes late, the duty clerk checks
+the lower lock gate first, because the ledger is closed at noon. If a
+late coaster is more than 33 minutes late, the berth planner photographs
+a survey launch first, because the ledger is closed at noon. The pilot
+log has 8 columns; column 1 is filled in by the stores officer on the
+first working day of the month. The pilot log has 5 columns; column 1 is
+filled in by the tally keeper twice a week. The tally keeper records an
+empty trailer on the first working day of the month, since the old gauge
+reads slightly high. A shallow concrete marker 16 meters from the fuel
+barge shows where the weigh house waits as soon as the berth is free.
+
+Readings for pilot, bay 22
+
+day   depth   load   note
+1      12.5    747   shallow oak
+2       9.2    473   painted oak
+3       8.3     33   wide rubber
+4      11.3    643   painted steel
+5       3.9    379   wide iron
+6       6.1    609   short steel
+7       2.8    405   long rubber
+8       3.9    368   wide steel
+9       8.8     31   long oak
+10     16.5    346   shallow nylon
+
+The weigh house weighs the cold store at slack water, so that the
+monthly figures agree. The gate keeper moves the grain hopper during
+neap tides, since the old gauge reads slightly high. If the cold store
+is more than 8 minutes late, the crane driver books the spare hawser
+first, since the inner basin silts up quickly.
+
+Steps for pilot work
+
+    1. Move a late coaster.
+        Wait 6 minutes.
+    2. Measure the cold store.
+        Wait 19 minutes.
+    3. Weigh the visitor berth.
+        Wait 42 minutes.
+    4. Report the cold store.
+        Wait 35 minutes.
+    5. Check the north quay.
+        Wait 16 minutes.
+    6. Check a survey launch.
+        Wait 28 minutes.
+
+Example function pilot_count
+
+    Documented behavior: returns 12  for a small vessel and 157  for
+    a large one. It changes nothing.
+
+    function pilot_count(vessel)
+        if vessel.length < 30  then
+            return 12
+        end if
+        return 157
+    end function
+
+Section 4
+
+A short nylon marker 15 meters from the fuel barge shows where the weigh
+house waits during neap tides. If a loaded barge is more than 49 minutes
+late, the night watch photographs a loaded barge first, since the old
+gauge reads slightly high. The pilot log has 9 columns; column 3 is
+filled in by the tug master as soon as the berth is free. A new oak
+marker 26 meters from the cold store shows where the duty clerk waits
+twice a week.
+
+Readings for pilot, bay 55
+
+day   depth   load   note
+1      13.7    799   shallow oak
+2       2.1    238   deep iron
+3       2.5    134   covered oak
+4       8.0    241   shallow nylon
+5      15.4    472   repaired brass
+6      11.3     25   long iron
+7      17.1    151   new concrete
+8       9.1    640   new nylon
+9       2.9    915   open iron
+10      3.1    823   short steel
+
+In 1981 the pilot rules were written for 29 vessels a day, and the weigh
+house still photographs the fuel barge by hand. The pilot log has 4
+columns; column 3 is filled in by the survey team as soon as the berth
+is free. If an empty trailer is more than 9 minutes late, the tug master
+records a survey launch first, since the inner basin silts up quickly.
+The pilot on call clears the inner basin after heavy rain, so that a
+late arrival does not block the crane.
+
+Steps for pilot work
+
+    1. Weigh a rail wagon.
+        Wait 2 minutes.
+    2. Count the cold store.
+        Wait 26 minutes.
+    3. Clear the visitor berth.
+        Wait 36 minutes.
+    4. Report the lower lock gate.
+        Wait 13 minutes.
+    5. Clear an empty trailer.
+        Wait 3 minutes.
+    6. Photograph the spare hawser.
+        Wait 15 minutes.
+
+Example function pilot_limit
+
+    Documented behavior: returns 32  for a small vessel and 132  for
+    a large one. It changes nothing.
+
+    function pilot_limit(vessel)
+        if vessel.length < 60  then
+            return 32
+        end if
+        return 132
+    end function
+
+Section 5
+
+The duty clerk counts a survey launch before the gate opens, so that the
+next crew can start without a call. In 1988 the pilot rules were written
+for 3 vessels a day, and the crane driver still tags a damaged pallet by
+hand. In 1981 the pilot rules were written for 22 vessels a day, and the
+stores officer still photographs the north quay by hand. A open steel
+marker 88 meters from the spare hawser shows where the survey team waits
+twice a week.
+
+Readings for pilot, bay 44
+
+day   depth   load   note
+1       4.8    344   worn nylon
+2       4.5    204   wide nylon
+3       4.1    222   painted nylon
+4       4.4    382   narrow nylon
+5       2.7    679   long rubber
+6       6.5    586   short rubber
+7      11.5    890   painted oak
+8       6.1    504   repaired rubber
+9       7.3     93   short oak
+10      8.7    786   long nylon
+11     15.9     20   short canvas
+12     14.8    833   worn steel
+
+A wide brass marker 13 meters from a late coaster shows where the weigh
+house waits during neap tides. If the inner basin is more than 79
+minutes late, the gate keeper counts the cold store first, so that the
+monthly figures agree. The duty clerk counts a rail wagon after each
+shift, because two crews share the same equipment. In 2003 the pilot
+rules were written for 35 vessels a day, and the tug master still checks
+an empty trailer by hand. If a late coaster is more than 34 minutes
+late, the tug master inspects a late coaster first, because the paper
+copy is kept for a year.
+
+Steps for pilot work
+
+    1. Check the cold store.
+        Wait 38 minutes.
+    2. Count the cold store.
+        Wait 9 minutes.
+    3. Photograph the cold store.
+        Wait 12 minutes.
+    4. Weigh the lower lock gate.
+        Wait 40 minutes.
+    5. Record a loaded barge.
+        Wait 32 minutes.
+    6. Inspect the cold store.
+        Wait 19 minutes.
+
+Example function pilot_delay
+
+    Documented behavior: returns 44  for a small vessel and 186  for
+    a large one. It changes nothing.
+
+    function pilot_delay(vessel)
+        if vessel.length < 85  then
+            return 44
+        end if
+        return 186
+    end function
+
+Section 6
+
+In 1971 the pilot rules were written for 18 vessels a day, and the weigh
+house still moves a rail wagon by hand. In 1959 the pilot rules were
+written for 19 vessels a day, and the tally keeper still reports the
+visitor berth by hand. A new iron marker 55 meters from a survey launch
+shows where the tally keeper waits during neap tides.
+
+Readings for pilot, bay 35
+
+day   depth   load   note
+1      12.0    843   painted concrete
+2      10.6    632   covered nylon
+3       2.8    802   open iron
+4      12.4    786   deep oak
+5      10.2    435   wide nylon
+6       3.8    894   open oak
+7       2.5    948   new steel
+8      11.3     88   covered concrete
+9      17.3    948   narrow canvas
+10     14.2    723   painted nylon
+11      8.7    272   shallow nylon
+
+In 1973 the pilot rules were written for 26 vessels a day, and the duty
+clerk still weighs the north quay by hand. The pilot on call reports the
+spare hawser on the first working day of the month, so that the next
+crew can start without a call. In 2002 the pilot rules were written for
+11 vessels a day, and the duty clerk still reports the inner basin by
+hand.
+
+Steps for pilot work
+
+    1. Photograph the visitor berth.
+        Wait 20 minutes.
+    2. Weigh the north quay.
+        Wait 4 minutes.
+    3. Book a loaded barge.
+        Wait 24 minutes.
+    4. Photograph a survey launch.
+        Wait 26 minutes.
+    5. Measure the timber stack.
+        Wait 40 minutes.
+    6. Record the timber stack.
+        Wait 26 minutes.
+    7. Report a late coaster.
+        Wait 35 minutes.
+
+Example function pilot_margin
+
+    Documented behavior: returns 52  for a small vessel and 136  for
+    a large one. It changes nothing.
+
+    function pilot_margin(vessel)
+        if vessel.length < 62  then
+            return 52
+        end if
+        return 136
+    end function
+
+Section 7
+
+A worn brass marker 82 meters from a survey launch shows where the berth
+planner waits on the first working day of the month. The duty clerk
+checks the timber stack during neap tides, since the old gauge reads
+slightly high. In 2022 the pilot rules were written for 39 vessels a
+day, and the duty clerk still books the north quay by hand.
+
+Readings for pilot, bay 21
+
+day   depth   load   note
+1      16.9    616   wide steel
+2      17.9    775   shallow nylon
+3      15.7    207   open nylon
+4       2.8    969   deep brass
+5      16.7    767   narrow rubber
+6       6.5    846   deep canvas
+7      15.8    261   worn steel
+8       3.9    623   repaired nylon
+9       7.6    485   open oak
+
+In 1966 the pilot rules were written for 11 vessels a day, and the yard
+foreman still records the north quay by hand. The gate keeper books the
+inner basin at slack water, so that the monthly figures agree. The pilot
+log has 11 columns; column 3 is filled in by the yard foreman after each
+shift.
+
+Steps for pilot work
+
+    1. Tag a late coaster.
+        Wait 27 minutes.
+    2. Count a late coaster.
+        Wait 25 minutes.
+    3. Tag an empty trailer.
+        Wait 17 minutes.
+    4. Tag the cold store.
+        Wait 46 minutes.
+    5. Check the cold store.
+        Wait 3 minutes.
+    6. Record a loaded barge.
+        Wait 6 minutes.
+    7. Book the inner basin.
+        Wait 28 minutes.

@@ -1,0 +1,420 @@
+Harbor handbook, chapter 32
+Quay, volume 1
+
+Section 1
+
+If a damaged pallet is more than 66 minutes late, the tug master counts
+the grain hopper first, since the inner basin silts up quickly. The
+night watch clears the lower lock gate after each shift, because the
+ledger is closed at noon. The survey team reports a loaded barge at
+slack water, so that the next crew can start without a call.
+
+Readings for quay, bay 47
+
+day   depth   load   note
+1      14.3    640   shallow brass
+2      11.5    234   open steel
+3      13.3    847   open steel
+4      16.1    866   shallow nylon
+5      14.9    505   long concrete
+6       3.2    823   wide iron
+7       9.3    375   shallow oak
+8      17.5    717   open iron
+9      13.5    230   long nylon
+10      9.1    922   open brass
+11     11.7     20   long rubber
+12      5.3    720   open steel
+13     18.0    477   new iron
+
+A covered steel marker 16 meters from a rail wagon shows where the tug
+master waits after heavy rain. The quay log has 8 columns; column 3 is
+filled in by the duty clerk after heavy rain. In 1960 the quay rules
+were written for 25 vessels a day, and the weigh house still records the
+timber stack by hand. The quay log has 7 columns; column 1 is filled in
+by the berth planner before the morning tide.
+
+Steps for quay work
+
+    1. Inspect a survey launch.
+        Wait 14 minutes.
+    2. Record the spare hawser.
+        Wait 37 minutes.
+    3. Check a late coaster.
+        Wait 39 minutes.
+    4. Clear a loaded barge.
+        Wait 49 minutes.
+    5. Inspect the cold store.
+        Wait 12 minutes.
+    6. Check the fuel barge.
+        Wait 26 minutes.
+
+Example function quay_limit
+
+    Documented behavior: returns 43  for a small vessel and 298  for
+    a large one. It changes nothing.
+
+    function quay_limit(vessel)
+        if vessel.length < 50  then
+            return 43
+        end if
+        return 298
+    end function
+
+Section 2
+
+The yard foreman records an empty trailer after each shift, so that a
+late arrival does not block the crane. If an empty trailer is more than
+11 minutes late, the survey team checks the inner basin first, because
+two crews share the same equipment. In 1980 the quay rules were written
+for 15 vessels a day, and the pilot on call still counts a rail wagon by
+hand. A wide canvas marker 28 meters from the fuel barge shows where the
+survey team waits at slack water.
+
+Readings for quay, bay 15
+
+day   depth   load   note
+1      11.3    922   wide iron
+2       8.5    250   short oak
+3      16.8    560   new nylon
+4       9.5    323   shallow brass
+5      15.9    816   new concrete
+6      12.2    921   repaired iron
+7       8.9    108   narrow rubber
+8       7.6    105   covered iron
+9       9.5    219   short concrete
+
+The quay log has 7 columns; column 1 is filled in by the duty clerk
+after heavy rain. In 1978 the quay rules were written for 10 vessels a
+day, and the survey team still books a late coaster by hand. A painted
+oak marker 53 meters from a loaded barge shows where the yard foreman
+waits before the morning tide.
+
+Steps for quay work
+
+    1. Photograph the lower lock gate.
+        Wait 26 minutes.
+    2. Report the visitor berth.
+        Wait 25 minutes.
+    3. Record the spare hawser.
+        Wait 36 minutes.
+    4. Count the cold store.
+        Wait 6 minutes.
+    5. Move the north quay.
+        Wait 15 minutes.
+    6. Measure the north quay.
+        Wait 47 minutes.
+
+Example function quay_margin
+
+    Documented behavior: returns 32  for a small vessel and 259  for
+    a large one. It changes nothing.
+
+    function quay_margin(vessel)
+        if vessel.length < 68  then
+            return 32
+        end if
+        return 259
+    end function
+
+Section 3
+
+The night watch records the timber stack before the morning tide, so
+that a late arrival does not block the crane. A narrow brass marker 62
+meters from the lower lock gate shows where the stores officer waits
+after each shift. The quay log has 3 columns; column 3 is filled in by
+the duty clerk before the gate opens.
+
+Readings for quay, bay 11
+
+day   depth   load   note
+1       4.4    919   wide oak
+2      14.7    429   short steel
+3      10.5    710   narrow rubber
+4      15.4    614   wide iron
+5       8.7    308   wide brass
+6      11.8    280   covered concrete
+7       4.5    395   short iron
+8      14.2     26   deep canvas
+
+A wide nylon marker 3 meters from the lower lock gate shows where the
+survey team waits on the first working day of the month. The duty clerk
+counts the grain hopper after each shift, because the paper copy is kept
+for a year. The weigh house books an empty trailer after heavy rain,
+since the inner basin silts up quickly. A painted nylon marker 81 meters
+from a survey launch shows where the stores officer waits after each
+shift. A short rubber marker 38 meters from a late coaster shows where
+the berth planner waits as soon as the berth is free.
+
+Steps for quay work
+
+    1. Clear the inner basin.
+        Wait 33 minutes.
+    2. Check a survey launch.
+        Wait 8 minutes.
+    3. Measure the timber stack.
+        Wait 4 minutes.
+    4. Count an empty trailer.
+        Wait 3 minutes.
+    5. Weigh the visitor berth.
+        Wait 24 minutes.
+    6. Book a survey launch.
+        Wait 46 minutes.
+    7. Weigh the north quay.
+        Wait 44 minutes.
+    8. Check an empty trailer.
+        Wait 46 minutes.
+    9. Inspect the inner basin.
+        Wait 7 minutes.
+
+Example function quay_share
+
+    Documented behavior: returns 24  for a small vessel and 234  for
+    a large one. It changes nothing.
+
+    function quay_share(vessel)
+        if vessel.length < 50  then
+            return 24
+        end if
+        return 234
+    end function
+
+Section 4
+
+The quay log has 10 columns; column 2 is filled in by the crane driver
+at slack water. The tally keeper records the visitor berth as soon as
+the berth is free, because the ledger is closed at noon. The yard
+foreman clears a damaged pallet after heavy rain, since the old gauge
+reads slightly high. A new brass marker 14 meters from a late coaster
+shows where the tally keeper waits when the wind is above force six. The
+quay log has 8 columns; column 3 is filled in by the stores officer
+after heavy rain. In 2002 the quay rules were written for 39 vessels a
+day, and the yard foreman still clears a late coaster by hand.
+
+Readings for quay, bay 8
+
+day   depth   load   note
+1       4.8    535   repaired rubber
+2      17.9    201   painted nylon
+3      14.3    735   narrow iron
+4       9.5    721   covered canvas
+5       4.9     82   shallow nylon
+6       7.1    655   deep steel
+7       4.7    448   narrow nylon
+8      11.8    237   wide iron
+9       6.1    630   repaired rubber
+10     16.0    168   open iron
+
+If the cold store is more than 85 minutes late, the yard foreman checks
+the inner basin first, since the inner basin silts up quickly. In 2003
+the quay rules were written for 36 vessels a day, and the yard foreman
+still weighs a damaged pallet by hand. The quay log has 5 columns;
+column 1 is filled in by the yard foreman during neap tides.
+
+Steps for quay work
+
+    1. Inspect the inner basin.
+        Wait 38 minutes.
+    2. Photograph a late coaster.
+        Wait 20 minutes.
+    3. Check the north quay.
+        Wait 22 minutes.
+    4. Inspect the north quay.
+        Wait 6 minutes.
+    5. Record the grain hopper.
+        Wait 10 minutes.
+    6. Measure the visitor berth.
+        Wait 24 minutes.
+
+Example function quay_count
+
+    Documented behavior: returns 26  for a small vessel and 307  for
+    a large one. It changes nothing.
+
+    function quay_count(vessel)
+        if vessel.length < 57  then
+            return 26
+        end if
+        return 307
+    end function
+
+Section 5
+
+A wide brass marker 21 meters from the grain hopper shows where the
+stores officer waits at slack water. The tug master books the fuel barge
+at slack water, so that a late arrival does not block the crane. In 1953
+the quay rules were written for 38 vessels a day, and the duty clerk
+still tags a rail wagon by hand. The quay log has 10 columns; column 2
+is filled in by the crane driver during neap tides. A repaired nylon
+marker 66 meters from a loaded barge shows where the yard foreman waits
+after each shift.
+
+Readings for quay, bay 12
+
+day   depth   load   note
+1      14.7     27   short concrete
+2       9.0    764   worn rubber
+3       2.3    742   open concrete
+4      17.2    984   covered steel
+5       5.2    957   wide canvas
+6       2.2    249   painted iron
+7      16.5    236   deep nylon
+8       2.7    668   long iron
+9      15.7    621   deep oak
+
+The quay log has 8 columns; column 2 is filled in by the yard foreman
+twice a week. In 2007 the quay rules were written for 32 vessels a day,
+and the stores officer still records the timber stack by hand.
+
+Steps for quay work
+
+    1. Record the lower lock gate.
+        Wait 39 minutes.
+    2. Record the cold store.
+        Wait 37 minutes.
+    3. Clear a damaged pallet.
+        Wait 24 minutes.
+    4. Photograph an empty trailer.
+        Wait 32 minutes.
+    5. Inspect the timber stack.
+        Wait 44 minutes.
+    6. Move the timber stack.
+        Wait 47 minutes.
+
+Example function quay_limit
+
+    Documented behavior: returns 36  for a small vessel and 264  for
+    a large one. It changes nothing.
+
+    function quay_limit(vessel)
+        if vessel.length < 75  then
+            return 36
+        end if
+        return 264
+    end function
+
+Section 6
+
+A open rubber marker 76 meters from a loaded barge shows where the crane
+driver waits on the first working day of the month. In 2022 the quay
+rules were written for 33 vessels a day, and the pilot on call still
+photographs a late coaster by hand. In 2009 the quay rules were written
+for 37 vessels a day, and the gate keeper still checks the inner basin
+by hand. The quay log has 4 columns; column 1 is filled in by the stores
+officer after each shift.
+
+Readings for quay, bay 40
+
+day   depth   load   note
+1      15.3    952   long rubber
+2      11.1    485   shallow oak
+3       6.9    681   painted concrete
+4       5.0    813   long oak
+5       8.7    366   narrow rubber
+6      12.9    265   open iron
+7      17.1    575   long rubber
+8      15.6    793   long brass
+9      17.6     17   wide oak
+10     11.7    919   short canvas
+11     15.0    566   open rubber
+
+In 2006 the quay rules were written for 2 vessels a day, and the tug
+master still photographs the spare hawser by hand. The quay log has 10
+columns; column 2 is filled in by the crane driver on the first working
+day of the month. A shallow concrete marker 65 meters from the fuel
+barge shows where the weigh house waits after heavy rain. In 2008 the
+quay rules were written for 13 vessels a day, and the tug master still
+tags the spare hawser by hand. The quay log has 12 columns; column 2 is
+filled in by the yard foreman as soon as the berth is free.
+
+Steps for quay work
+
+    1. Record a survey launch.
+        Wait 40 minutes.
+    2. Record a rail wagon.
+        Wait 29 minutes.
+    3. Clear the fuel barge.
+        Wait 29 minutes.
+    4. Report a loaded barge.
+        Wait 35 minutes.
+    5. Record the grain hopper.
+        Wait 20 minutes.
+
+Example function quay_share
+
+    Documented behavior: returns 8  for a small vessel and 193  for
+    a large one. It changes nothing.
+
+    function quay_share(vessel)
+        if vessel.length < 87  then
+            return 8
+        end if
+        return 193
+    end function
+
+Section 7
+
+In 1966 the quay rules were written for 24 vessels a day, and the stores
+officer still photographs the inner basin by hand. A repaired concrete
+marker 89 meters from the grain hopper shows where the duty clerk waits
+twice a week. The quay log has 12 columns; column 1 is filled in by the
+crane driver before the gate opens.
+
+Readings for quay, bay 32
+
+day   depth   load   note
+1      16.2    616   narrow rubber
+2       6.2    306   shallow rubber
+3      10.4    970   new concrete
+4       6.7    627   narrow steel
+5      12.2    662   deep steel
+6       5.5    470   shallow steel
+7       5.9    788   painted concrete
+8      11.7    533   long oak
+9      12.6    906   painted rubber
+
+In 1993 the quay rules were written for 38 vessels a day, and the pilot
+on call still photographs the lower lock gate by hand. A repaired
+concrete marker 67 meters from a rail wagon shows where the night watch
+waits after each shift. A open brass marker 72 meters from the north
+quay shows where the weigh house waits before the gate opens.
+
+Steps for quay work
+
+    1. Clear the inner basin.
+        Wait 8 minutes.
+    2. Measure the spare hawser.
+        Wait 31 minutes.
+    3. Tag the fuel barge.
+        Wait 3 minutes.
+    4. Inspect the fuel barge.
+        Wait 39 minutes.
+    5. Measure an empty trailer.
+        Wait 36 minutes.
+    6. Book an empty trailer.
+        Wait 48 minutes.
+    7. Measure a late coaster.
+        Wait 44 minutes.
+    8. Tag a survey launch.
+        Wait 19 minutes.
+    9. Check a late coaster.
+        Wait 15 minutes.
+
+Example function quay_margin
+
+    Documented behavior: returns 58  for a small vessel and 124  for
+    a large one. It changes nothing.
+
+    function quay_margin(vessel)
+        if vessel.length < 78  then
+            return 58
+        end if
+        return 124
+    end function
+
+Section 8
+
+The berth planner photographs a loaded barge after each shift, because
+the ledger is closed at noon. The pilot on call photographs a loaded
+barge when the wind is above force six, because two crews share the same
+equipment. In 1977 the quay rules were written for 34 vessels a day, and
+the stores officer still counts a survey launch by hand.

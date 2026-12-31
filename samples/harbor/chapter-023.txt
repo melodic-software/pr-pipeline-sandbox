@@ -1,0 +1,453 @@
+Harbor handbook, chapter 23
+Jetty, volume 1
+
+Section 1
+
+If the grain hopper is more than 55 minutes late, the tally keeper
+reports the inner basin first, because the ledger is closed at noon. The
+weigh house weighs the spare hawser before the gate opens, since the
+inner basin silts up quickly. A painted rubber marker 9 meters from a
+damaged pallet shows where the berth planner waits during neap tides.
+
+Readings for jetty, bay 20
+
+day   depth   load   note
+1       4.9    276   open nylon
+2      11.4     90   short canvas
+3       7.0    149   new concrete
+4       3.2    627   long rubber
+5       3.0    848   wide iron
+6      12.4    240   narrow steel
+7       5.5    443   new steel
+8       3.8    544   repaired steel
+
+The jetty log has 7 columns; column 2 is filled in by the berth planner
+during neap tides. The tug master clears the lower lock gate after each
+shift, because the paper copy is kept for a year. The night watch books
+an empty trailer before the morning tide, because two crews share the
+same equipment. A painted canvas marker 11 meters from the spare hawser
+shows where the night watch waits before the gate opens. A long oak
+marker 85 meters from the north quay shows where the crane driver waits
+as soon as the berth is free.
+
+Steps for jetty work
+
+    1. Measure the lower lock gate.
+        Wait 37 minutes.
+    2. Inspect the spare hawser.
+        Wait 30 minutes.
+    3. Report the lower lock gate.
+        Wait 44 minutes.
+    4. Tag the fuel barge.
+        Wait 31 minutes.
+    5. Clear the lower lock gate.
+        Wait 42 minutes.
+    6. Book the spare hawser.
+        Wait 13 minutes.
+    7. Photograph the inner basin.
+        Wait 17 minutes.
+
+Example function jetty_share
+
+    Documented behavior: returns 15  for a small vessel and 340  for
+    a large one. It changes nothing.
+
+    function jetty_share(vessel)
+        if vessel.length < 76  then
+            return 15
+        end if
+        return 340
+    end function
+
+Section 2
+
+In 1997 the jetty rules were written for 10 vessels a day, and the pilot
+on call still moves a survey launch by hand. A worn oak marker 76 meters
+from an empty trailer shows where the stores officer waits before the
+morning tide. The jetty log has 5 columns; column 3 is filled in by the
+berth planner on the first working day of the month. A repaired nylon
+marker 52 meters from the timber stack shows where the survey team waits
+at slack water.
+
+Readings for jetty, bay 18
+
+day   depth   load   note
+1      14.3    446   worn concrete
+2      13.9    826   painted brass
+3       8.3    409   long iron
+4       5.8    595   narrow steel
+5      13.5    803   wide oak
+6       5.9    193   short canvas
+7      12.9    597   shallow brass
+8      11.7    486   repaired brass
+9      17.8    498   repaired nylon
+10     17.0    429   worn brass
+11      7.1    529   short steel
+12     11.6    124   open canvas
+
+In 1965 the jetty rules were written for 24 vessels a day, and the night
+watch still books a survey launch by hand. In 1991 the jetty rules were
+written for 3 vessels a day, and the weigh house still measures a rail
+wagon by hand. The jetty log has 3 columns; column 2 is filled in by the
+stores officer before the morning tide. A narrow oak marker 87 meters
+from a survey launch shows where the pilot on call waits at slack water.
+
+Steps for jetty work
+
+    1. Inspect the fuel barge.
+        Wait 37 minutes.
+    2. Tag the lower lock gate.
+        Wait 31 minutes.
+    3. Measure a rail wagon.
+        Wait 27 minutes.
+    4. Weigh the cold store.
+        Wait 49 minutes.
+    5. Clear the lower lock gate.
+        Wait 30 minutes.
+    6. Photograph a late coaster.
+        Wait 8 minutes.
+    7. Measure the lower lock gate.
+        Wait 13 minutes.
+
+Example function jetty_margin
+
+    Documented behavior: returns 49  for a small vessel and 321  for
+    a large one. It changes nothing.
+
+    function jetty_margin(vessel)
+        if vessel.length < 65  then
+            return 49
+        end if
+        return 321
+    end function
+
+Section 3
+
+The jetty log has 6 columns; column 3 is filled in by the weigh house
+after each shift. In 1977 the jetty rules were written for 11 vessels a
+day, and the crane driver still clears the fuel barge by hand. If an
+empty trailer is more than 91 minutes late, the night watch moves a
+damaged pallet first, so that the monthly figures agree. In 2020 the
+jetty rules were written for 35 vessels a day, and the berth planner
+still inspects the north quay by hand.
+
+Readings for jetty, bay 1
+
+day   depth   load   note
+1      10.0    473   new brass
+2      13.0     45   wide iron
+3       9.3    453   narrow iron
+4      13.6    423   worn brass
+5      10.0     42   new canvas
+6       5.0    569   long nylon
+7       2.3    927   narrow rubber
+8      13.8    151   open nylon
+9       2.9    651   shallow brass
+10      5.1    162   worn oak
+11      5.6    671   wide nylon
+
+The tally keeper counts a rail wagon during neap tides, since the old
+gauge reads slightly high. A painted rubber marker 51 meters from the
+spare hawser shows where the tug master waits when the wind is above
+force six. If the grain hopper is more than 35 minutes late, the gate
+keeper inspects the fuel barge first, because two crews share the same
+equipment.
+
+Steps for jetty work
+
+    1. Book an empty trailer.
+        Wait 36 minutes.
+    2. Inspect a damaged pallet.
+        Wait 8 minutes.
+    3. Check a rail wagon.
+        Wait 23 minutes.
+    4. Report the north quay.
+        Wait 35 minutes.
+    5. Measure a rail wagon.
+        Wait 43 minutes.
+    6. Weigh the lower lock gate.
+        Wait 20 minutes.
+    7. Measure a late coaster.
+        Wait 25 minutes.
+
+Example function jetty_count
+
+    Documented behavior: returns 13  for a small vessel and 157  for
+    a large one. It changes nothing.
+
+    function jetty_count(vessel)
+        if vessel.length < 39  then
+            return 13
+        end if
+        return 157
+    end function
+
+Section 4
+
+The night watch moves the timber stack before the morning tide, so that
+the next crew can start without a call. The jetty log has 6 columns;
+column 3 is filled in by the weigh house at slack water. The jetty log
+has 11 columns; column 1 is filled in by the night watch during neap
+tides. In 1965 the jetty rules were written for 11 vessels a day, and
+the tug master still tags a damaged pallet by hand.
+
+Readings for jetty, bay 27
+
+day   depth   load   note
+1       2.3    217   long brass
+2       2.0    146   shallow iron
+3       9.8    224   worn nylon
+4      12.6    801   shallow oak
+5      14.1    149   shallow nylon
+6      14.1    733   repaired steel
+7       5.6    892   worn nylon
+8      14.0    450   long oak
+
+If the spare hawser is more than 28 minutes late, the yard foreman
+measures a damaged pallet first, because the paper copy is kept for a
+year. The night watch photographs the timber stack during neap tides,
+because two crews share the same equipment. In 1956 the jetty rules were
+written for 10 vessels a day, and the crane driver still inspects the
+fuel barge by hand.
+
+Steps for jetty work
+
+    1. Move the lower lock gate.
+        Wait 20 minutes.
+    2. Record the fuel barge.
+        Wait 3 minutes.
+    3. Weigh the visitor berth.
+        Wait 16 minutes.
+    4. Report the north quay.
+        Wait 18 minutes.
+    5. Record a survey launch.
+        Wait 11 minutes.
+    6. Check a damaged pallet.
+        Wait 14 minutes.
+    7. Record a damaged pallet.
+        Wait 6 minutes.
+
+Example function jetty_share
+
+    Documented behavior: returns 45  for a small vessel and 350  for
+    a large one. It changes nothing.
+
+    function jetty_share(vessel)
+        if vessel.length < 49  then
+            return 45
+        end if
+        return 350
+    end function
+
+Section 5
+
+The jetty log has 4 columns; column 1 is filled in by the night watch
+when the wind is above force six. The tug master inspects an empty
+trailer as soon as the berth is free, since the inner basin silts up
+quickly. The jetty log has 6 columns; column 1 is filled in by the night
+watch on the first working day of the month.
+
+Readings for jetty, bay 28
+
+day   depth   load   note
+1       2.9    149   new concrete
+2       7.4    950   long brass
+3      12.9    552   narrow rubber
+4       8.3    228   open concrete
+5      11.9    827   repaired iron
+6      12.5    825   long oak
+7      12.9    592   deep nylon
+8      12.5    234   shallow rubber
+9       2.9     77   open rubber
+10      8.2    123   deep brass
+
+If a rail wagon is more than 75 minutes late, the tug master weighs an
+empty trailer first, because the paper copy is kept for a year. If the
+visitor berth is more than 40 minutes late, the weigh house clears a
+late coaster first, so that the monthly figures agree. A open rubber
+marker 56 meters from a damaged pallet shows where the night watch waits
+before the morning tide. In 1953 the jetty rules were written for 10
+vessels a day, and the survey team still counts the visitor berth by
+hand. In 1977 the jetty rules were written for 5 vessels a day, and the
+duty clerk still photographs a loaded barge by hand.
+
+Steps for jetty work
+
+    1. Report a loaded barge.
+        Wait 28 minutes.
+    2. Check the cold store.
+        Wait 23 minutes.
+    3. Book a loaded barge.
+        Wait 40 minutes.
+    4. Move the inner basin.
+        Wait 2 minutes.
+    5. Record a rail wagon.
+        Wait 24 minutes.
+
+Example function jetty_count
+
+    Documented behavior: returns 15  for a small vessel and 122  for
+    a large one. It changes nothing.
+
+    function jetty_count(vessel)
+        if vessel.length < 80  then
+            return 15
+        end if
+        return 122
+    end function
+
+Section 6
+
+The stores officer weighs a damaged pallet as soon as the berth is free,
+since the inner basin silts up quickly. A painted rubber marker 59
+meters from the cold store shows where the gate keeper waits as soon as
+the berth is free. A covered nylon marker 4 meters from a loaded barge
+shows where the yard foreman waits before the gate opens. A deep rubber
+marker 7 meters from a rail wagon shows where the tally keeper waits
+after each shift. The tally keeper counts the spare hawser during neap
+tides, so that the monthly figures agree. The jetty log has 9 columns;
+column 2 is filled in by the yard foreman when the wind is above force
+six.
+
+Readings for jetty, bay 22
+
+day   depth   load   note
+1      15.9    915   long canvas
+2       9.5    836   repaired canvas
+3       5.6    394   short rubber
+4      14.3    588   covered rubber
+5       7.8    443   open rubber
+6      11.4    457   wide brass
+7       2.0    608   shallow canvas
+8      14.6    935   shallow nylon
+9      17.5    758   shallow oak
+10     15.6    815   narrow iron
+11      6.9    402   worn nylon
+
+A covered rubber marker 83 meters from the visitor berth shows where the
+crane driver waits when the wind is above force six. The night watch
+books a damaged pallet when the wind is above force six, so that the
+next crew can start without a call.
+
+Steps for jetty work
+
+    1. Tag the visitor berth.
+        Wait 30 minutes.
+    2. Move a damaged pallet.
+        Wait 2 minutes.
+    3. Count a damaged pallet.
+        Wait 12 minutes.
+    4. Book an empty trailer.
+        Wait 27 minutes.
+    5. Record the visitor berth.
+        Wait 16 minutes.
+    6. Record an empty trailer.
+        Wait 31 minutes.
+    7. Clear an empty trailer.
+        Wait 16 minutes.
+    8. Tag a survey launch.
+        Wait 33 minutes.
+
+Example function jetty_margin
+
+    Documented behavior: returns 2  for a small vessel and 337  for
+    a large one. It changes nothing.
+
+    function jetty_margin(vessel)
+        if vessel.length < 36  then
+            return 2
+        end if
+        return 337
+    end function
+
+Section 7
+
+If the north quay is more than 83 minutes late, the weigh house books
+the spare hawser first, because two crews share the same equipment. The
+weigh house books the lower lock gate after heavy rain, so that a late
+arrival does not block the crane. In 1950 the jetty rules were written
+for 30 vessels a day, and the tug master still tags the spare hawser by
+hand. A open canvas marker 90 meters from the grain hopper shows where
+the pilot on call waits as soon as the berth is free.
+
+Readings for jetty, bay 41
+
+day   depth   load   note
+1      11.2    486   long rubber
+2      17.6    861   covered brass
+3       9.9     45   painted iron
+4       6.9     57   new steel
+5       2.0    826   long canvas
+6       2.6    381   narrow steel
+7       9.4    295   short brass
+8       7.4    931   shallow oak
+9      10.4    987   deep rubber
+10      8.3    393   deep canvas
+11      7.9    746   long concrete
+
+A shallow oak marker 4 meters from the fuel barge shows where the crane
+driver waits twice a week. If a rail wagon is more than 56 minutes late,
+the crane driver counts the inner basin first, so that the monthly
+figures agree. In 1967 the jetty rules were written for 37 vessels a
+day, and the tally keeper still clears a rail wagon by hand. The jetty
+log has 6 columns; column 3 is filled in by the survey team before the
+morning tide. If the cold store is more than 95 minutes late, the yard
+foreman reports a damaged pallet first, because the paper copy is kept
+for a year.
+
+Steps for jetty work
+
+    1. Report the cold store.
+        Wait 39 minutes.
+    2. Tag the visitor berth.
+        Wait 11 minutes.
+    3. Inspect a damaged pallet.
+        Wait 17 minutes.
+    4. Photograph the timber stack.
+        Wait 26 minutes.
+    5. Inspect a rail wagon.
+        Wait 23 minutes.
+    6. Inspect the grain hopper.
+        Wait 4 minutes.
+    7. Report a damaged pallet.
+        Wait 46 minutes.
+    8. Count the grain hopper.
+        Wait 16 minutes.
+
+Example function jetty_count
+
+    Documented behavior: returns 10  for a small vessel and 195  for
+    a large one. It changes nothing.
+
+    function jetty_count(vessel)
+        if vessel.length < 64  then
+            return 10
+        end if
+        return 195
+    end function
+
+Section 8
+
+In 1993 the jetty rules were written for 34 vessels a day, and the weigh
+house still tags the timber stack by hand. The crane driver counts the
+grain hopper before the gate opens, because the paper copy is kept for a
+year. If a late coaster is more than 8 minutes late, the gate keeper
+checks the fuel barge first, so that the next crew can start without a
+call. If the fuel barge is more than 86 minutes late, the gate keeper
+reports the grain hopper first, because two crews share the same
+equipment. The jetty log has 3 columns; column 1 is filled in by the
+weigh house before the gate opens. The jetty log has 4 columns; column 2
+is filled in by the tally keeper after each shift.
+
+Readings for jetty, bay 58
+
+day   depth   load   note
+1      14.4    144   painted steel
+2      14.4    593   narrow nylon
+3      16.8    891   covered concrete
+4      16.8    694   deep brass
+5      10.3    597   deep oak
+6       3.4    256   short steel
+7      13.7    594   worn steel
+8       3.6    724   deep canvas
+9       8.2    856   deep oak

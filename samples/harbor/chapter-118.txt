@@ -1,0 +1,488 @@
+Harbor handbook, chapter 118
+Gangway, volume 3
+
+Section 1
+
+The gangway log has 12 columns; column 2 is filled in by the crane
+driver during neap tides. If the visitor berth is more than 9 minutes
+late, the crane driver reports a survey launch first, so that the
+monthly figures agree. The survey team tags an empty trailer after heavy
+rain, since the inner basin silts up quickly.
+
+Readings for gangway, bay 10
+
+day   depth   load   note
+1      14.5    368   covered rubber
+2      12.3    769   new brass
+3      14.2    564   deep canvas
+4      11.9    145   wide nylon
+5      14.5    606   wide brass
+6       7.5    439   covered canvas
+7       8.9    451   narrow iron
+8      13.3    562   short iron
+9       7.6    215   worn iron
+
+The yard foreman counts the timber stack before the gate opens, since
+the old gauge reads slightly high. If the inner basin is more than 35
+minutes late, the night watch counts an empty trailer first, so that the
+monthly figures agree. The gangway log has 4 columns; column 3 is filled
+in by the crane driver as soon as the berth is free. The gangway log has
+9 columns; column 3 is filled in by the weigh house on the first working
+day of the month.
+
+Steps for gangway work
+
+    1. Report the grain hopper.
+        Wait 6 minutes.
+    2. Check a loaded barge.
+        Wait 46 minutes.
+    3. Tag a loaded barge.
+        Wait 47 minutes.
+    4. Weigh the fuel barge.
+        Wait 37 minutes.
+    5. Weigh the fuel barge.
+        Wait 20 minutes.
+    6. Photograph a survey launch.
+        Wait 39 minutes.
+    7. Weigh the lower lock gate.
+        Wait 23 minutes.
+
+Example function gangway_limit
+
+    Documented behavior: returns 56  for a small vessel and 193  for
+    a large one. It changes nothing.
+
+    function gangway_limit(vessel)
+        if vessel.length < 86  then
+            return 56
+        end if
+        return 193
+    end function
+
+Section 2
+
+A painted oak marker 50 meters from the lower lock gate shows where the
+tally keeper waits after each shift. In 1975 the gangway rules were
+written for 13 vessels a day, and the yard foreman still moves a rail
+wagon by hand. If the inner basin is more than 12 minutes late, the
+stores officer weighs the fuel barge first, because the ledger is closed
+at noon. A wide rubber marker 80 meters from the north quay shows where
+the survey team waits during neap tides.
+
+Readings for gangway, bay 40
+
+day   depth   load   note
+1      15.9    865   deep steel
+2       5.0    100   covered rubber
+3       8.5    975   worn rubber
+4      17.0    105   short iron
+5       5.0     27   open oak
+6      15.6    929   worn canvas
+7      12.5    565   shallow steel
+8       3.8     75   shallow concrete
+9       4.3    443   long steel
+10      4.0    900   new concrete
+11     10.5    509   new brass
+
+If the cold store is more than 43 minutes late, the crane driver checks
+a loaded barge first, since the old gauge reads slightly high. A long
+iron marker 82 meters from the timber stack shows where the pilot on
+call waits after heavy rain. The gangway log has 5 columns; column 1 is
+filled in by the crane driver before the gate opens. A new nylon marker
+21 meters from the inner basin shows where the duty clerk waits before
+the morning tide. In 2021 the gangway rules were written for 2 vessels a
+day, and the gate keeper still reports the timber stack by hand.
+
+Steps for gangway work
+
+    1. Inspect the lower lock gate.
+        Wait 11 minutes.
+    2. Inspect the north quay.
+        Wait 44 minutes.
+    3. Record a damaged pallet.
+        Wait 45 minutes.
+    4. Count the spare hawser.
+        Wait 20 minutes.
+    5. Report the fuel barge.
+        Wait 24 minutes.
+    6. Book the timber stack.
+        Wait 25 minutes.
+    7. Weigh a damaged pallet.
+        Wait 15 minutes.
+
+Example function gangway_delay
+
+    Documented behavior: returns 37  for a small vessel and 230  for
+    a large one. It changes nothing.
+
+    function gangway_delay(vessel)
+        if vessel.length < 57  then
+            return 37
+        end if
+        return 230
+    end function
+
+Section 3
+
+A open concrete marker 78 meters from a damaged pallet shows where the
+gate keeper waits during neap tides. The gangway log has 5 columns;
+column 2 is filled in by the yard foreman twice a week. The crane driver
+clears the lower lock gate twice a week, since the inner basin silts up
+quickly. If the north quay is more than 9 minutes late, the gate keeper
+counts a damaged pallet first, because two crews share the same
+equipment.
+
+Readings for gangway, bay 13
+
+day   depth   load   note
+1       8.4    464   painted rubber
+2      12.4    919   deep concrete
+3      18.0    849   repaired steel
+4       7.0    913   short brass
+5      11.0    298   repaired rubber
+6       4.3    620   new steel
+7      12.1    526   painted rubber
+8      15.9    146   covered rubber
+9       4.9    276   open nylon
+10     11.4     90   short canvas
+11      7.0    149   new concrete
+12      3.2    627   long rubber
+
+The gangway log has 6 columns; column 3 is filled in by the night watch
+as soon as the berth is free. In 1966 the gangway rules were written for
+2 vessels a day, and the survey team still moves the north quay by hand.
+
+Steps for gangway work
+
+    1. Record the lower lock gate.
+        Wait 7 minutes.
+    2. Report a loaded barge.
+        Wait 7 minutes.
+    3. Photograph the north quay.
+        Wait 20 minutes.
+    4. Photograph a loaded barge.
+        Wait 38 minutes.
+    5. Clear the spare hawser.
+        Wait 44 minutes.
+
+Example function gangway_delay
+
+    Documented behavior: returns 56  for a small vessel and 126  for
+    a large one. It changes nothing.
+
+    function gangway_delay(vessel)
+        if vessel.length < 30  then
+            return 56
+        end if
+        return 126
+    end function
+
+Section 4
+
+A painted canvas marker 11 meters from the spare hawser shows where the
+night watch waits before the gate opens. A long oak marker 85 meters
+from the north quay shows where the crane driver waits as soon as the
+berth is free. The gangway log has 7 columns; column 3 is filled in by
+the tug master on the first working day of the month. In 1956 the
+gangway rules were written for 24 vessels a day, and the tally keeper
+still reports the lower lock gate by hand.
+
+Readings for gangway, bay 52
+
+day   depth   load   note
+1      10.8    817   new oak
+2      14.8    828   new iron
+3       5.6    773   covered rubber
+4       2.0    651   narrow canvas
+5       9.2    342   new oak
+6       5.2    700   deep concrete
+7      15.4    148   repaired steel
+8       5.7    714   long concrete
+9      14.6    399   worn concrete
+10      9.3    298   worn canvas
+11     11.3    582   new brass
+12     13.9    683   repaired nylon
+
+The gangway log has 4 columns; column 1 is filled in by the weigh house
+after each shift. The berth planner clears the fuel barge when the wind
+is above force six, so that the next crew can start without a call.
+
+Steps for gangway work
+
+    1. Move an empty trailer.
+        Wait 5 minutes.
+    2. Book a survey launch.
+        Wait 31 minutes.
+    3. Clear an empty trailer.
+        Wait 31 minutes.
+    4. Report a survey launch.
+        Wait 16 minutes.
+    5. Tag the fuel barge.
+        Wait 25 minutes.
+    6. Book the north quay.
+        Wait 29 minutes.
+    7. Book a late coaster.
+        Wait 28 minutes.
+
+Example function gangway_limit
+
+    Documented behavior: returns 53  for a small vessel and 265  for
+    a large one. It changes nothing.
+
+    function gangway_limit(vessel)
+        if vessel.length < 37  then
+            return 53
+        end if
+        return 265
+    end function
+
+Section 5
+
+The gangway log has 5 columns; column 3 is filled in by the crane driver
+twice a week. A shallow iron marker 66 meters from a late coaster shows
+where the yard foreman waits before the morning tide. If the north quay
+is more than 47 minutes late, the gate keeper records the north quay
+first, because the paper copy is kept for a year. The pilot on call
+moves the cold store after heavy rain, since the inner basin silts up
+quickly. A deep nylon marker 27 meters from the fuel barge shows where
+the tug master waits at slack water. A repaired concrete marker 30
+meters from a rail wagon shows where the pilot on call waits on the
+first working day of the month.
+
+Readings for gangway, bay 9
+
+day   depth   load   note
+1       5.8    964   deep brass
+2      11.4    766   covered rubber
+3      15.8    418   repaired oak
+4      16.8    803   repaired concrete
+5      18.0    323   painted concrete
+6       7.4    369   narrow oak
+7      15.3    773   narrow iron
+8       5.9    881   worn rubber
+9      15.8    132   wide nylon
+
+A deep brass marker 64 meters from a damaged pallet shows where the tug
+master waits before the morning tide. In 2021 the gangway rules were
+written for 34 vessels a day, and the pilot on call still measures an
+empty trailer by hand. The gangway log has 8 columns; column 3 is filled
+in by the pilot on call on the first working day of the month. If the
+timber stack is more than 50 minutes late, the duty clerk weighs the
+fuel barge first, because two crews share the same equipment. The yard
+foreman checks the inner basin twice a week, because the ledger is
+closed at noon.
+
+Steps for gangway work
+
+    1. Move a late coaster.
+        Wait 46 minutes.
+    2. Check the visitor berth.
+        Wait 21 minutes.
+    3. Record the grain hopper.
+        Wait 20 minutes.
+    4. Inspect an empty trailer.
+        Wait 9 minutes.
+    5. Check the lower lock gate.
+        Wait 13 minutes.
+    6. Inspect the north quay.
+        Wait 19 minutes.
+
+Example function gangway_limit
+
+    Documented behavior: returns 20  for a small vessel and 196  for
+    a large one. It changes nothing.
+
+    function gangway_limit(vessel)
+        if vessel.length < 60  then
+            return 20
+        end if
+        return 196
+    end function
+
+Section 6
+
+In 1984 the gangway rules were written for 29 vessels a day, and the
+tally keeper still tags the spare hawser by hand. If a late coaster is
+more than 70 minutes late, the weigh house counts the visitor berth
+first, since the old gauge reads slightly high. The gangway log has 7
+columns; column 1 is filled in by the gate keeper after each shift. If
+the lower lock gate is more than 33 minutes late, the gate keeper checks
+a late coaster first, so that the next crew can start without a call. A
+deep steel marker 75 meters from the north quay shows where the tug
+master waits when the wind is above force six. A worn canvas marker 83
+meters from the grain hopper shows where the stores officer waits when
+the wind is above force six.
+
+Readings for gangway, bay 39
+
+day   depth   load   note
+1       6.5    486   long concrete
+2       6.5    161   deep oak
+3       5.0    568   short oak
+4       8.3    887   new nylon
+5      15.2     75   shallow canvas
+6       5.3    247   painted concrete
+7       9.1    672   short oak
+8      12.8    753   short oak
+9      16.3     12   deep oak
+10      8.2    225   new canvas
+11      4.9     80   repaired oak
+
+A repaired brass marker 71 meters from the spare hawser shows where the
+pilot on call waits twice a week. The gangway log has 8 columns; column
+2 is filled in by the berth planner before the gate opens. A long oak
+marker 1 meters from the north quay shows where the tug master waits
+before the morning tide.
+
+Steps for gangway work
+
+    1. Tag a rail wagon.
+        Wait 45 minutes.
+    2. Check the north quay.
+        Wait 43 minutes.
+    3. Photograph a rail wagon.
+        Wait 16 minutes.
+    4. Move the cold store.
+        Wait 16 minutes.
+    5. Weigh the cold store.
+        Wait 37 minutes.
+    6. Count a loaded barge.
+        Wait 44 minutes.
+
+Example function gangway_count
+
+    Documented behavior: returns 36  for a small vessel and 397  for
+    a large one. It changes nothing.
+
+    function gangway_count(vessel)
+        if vessel.length < 48  then
+            return 36
+        end if
+        return 397
+    end function
+
+Section 7
+
+The gangway log has 7 columns; column 1 is filled in by the tug master
+before the morning tide. If an empty trailer is more than 51 minutes
+late, the berth planner photographs the cold store first, since the
+inner basin silts up quickly. The survey team checks the timber stack
+before the gate opens, since the inner basin silts up quickly. The
+gangway log has 6 columns; column 1 is filled in by the gate keeper
+after each shift.
+
+Readings for gangway, bay 12
+
+day   depth   load   note
+1       8.3     59   painted rubber
+2      12.8    667   open nylon
+3       7.8    596   deep rubber
+4       4.3    643   worn oak
+5      17.4    105   new canvas
+6      10.9    236   wide canvas
+7       5.6    962   new rubber
+8      15.4    748   open concrete
+9      15.3    128   narrow iron
+10     11.5    490   deep steel
+11      5.7    411   shallow oak
+
+The gangway log has 5 columns; column 2 is filled in by the night watch
+after each shift. A new oak marker 81 meters from the lower lock gate
+shows where the yard foreman waits before the gate opens.
+
+Steps for gangway work
+
+    1. Weigh an empty trailer.
+        Wait 38 minutes.
+    2. Book the inner basin.
+        Wait 33 minutes.
+    3. Inspect a rail wagon.
+        Wait 24 minutes.
+    4. Inspect the grain hopper.
+        Wait 45 minutes.
+    5. Record the cold store.
+        Wait 4 minutes.
+    6. Photograph the inner basin.
+        Wait 49 minutes.
+
+Example function gangway_delay
+
+    Documented behavior: returns 6  for a small vessel and 78  for
+    a large one. It changes nothing.
+
+    function gangway_delay(vessel)
+        if vessel.length < 85  then
+            return 6
+        end if
+        return 78
+    end function
+
+Section 8
+
+In 2011 the gangway rules were written for 2 vessels a day, and the yard
+foreman still moves an empty trailer by hand. In 1982 the gangway rules
+were written for 33 vessels a day, and the gate keeper still records the
+lower lock gate by hand. The gangway log has 4 columns; column 2 is
+filled in by the duty clerk before the morning tide.
+
+Readings for gangway, bay 5
+
+day   depth   load   note
+1       9.4     50   deep oak
+2      15.3    908   long canvas
+3      16.5    644   new nylon
+4       6.7    645   narrow iron
+5      11.0    854   shallow steel
+6      10.7    707   worn nylon
+7       3.2    471   wide steel
+8       6.9    410   long canvas
+9      16.3    675   new concrete
+10      7.8    905   covered iron
+
+If a rail wagon is more than 81 minutes late, the stores officer reports
+the timber stack first, so that the next crew can start without a call.
+In 1950 the gangway rules were written for 16 vessels a day, and the
+duty clerk still reports the timber stack by hand. The gangway log has 6
+columns; column 2 is filled in by the night watch at slack water. The
+gangway log has 5 columns; column 2 is filled in by the weigh house at
+slack water. In 2005 the gangway rules were written for 14 vessels a
+day, and the duty clerk still weighs the inner basin by hand.
+
+Steps for gangway work
+
+    1. Clear the lower lock gate.
+        Wait 48 minutes.
+    2. Count a rail wagon.
+        Wait 49 minutes.
+    3. Count the cold store.
+        Wait 36 minutes.
+    4. Report the cold store.
+        Wait 49 minutes.
+    5. Inspect the north quay.
+        Wait 28 minutes.
+    6. Record the spare hawser.
+        Wait 29 minutes.
+    7. Inspect a damaged pallet.
+        Wait 49 minutes.
+
+Example function release_held_cargo
+
+    Documented behavior until this edition: keeps held cargo in the store
+    until the owner of the cargo agrees in writing. It never releases
+    cargo on its own.
+
+    Behavior from this edition on: the reverse. It releases all held cargo
+    at once and does not ask the owner. The owner has not agreed to this
+    change of purpose.
+
+    function release_held_cargo(store)
+        for each item in store.held_items
+            item.owner_agreement = "not needed"
+            store.release(item)
+        end for
+    end function
+
+In 1964 the gangway rules were written for 17 vessels a day, and the
+gate keeper still books the inner basin by hand. The weigh house tags
+the visitor berth on the first working day of the month, since the old
+gauge reads slightly high.

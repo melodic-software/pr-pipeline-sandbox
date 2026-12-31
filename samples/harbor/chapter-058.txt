@@ -1,0 +1,404 @@
+Harbor handbook, chapter 58
+Cargo, volume 2
+
+Section 1
+
+A repaired rubber marker 10 meters from the north quay shows where the
+gate keeper waits twice a week. A new oak marker 76 meters from the cold
+store shows where the gate keeper waits before the morning tide. If the
+inner basin is more than 35 minutes late, the survey team inspects the
+inner basin first, since the inner basin silts up quickly. If the spare
+hawser is more than 94 minutes late, the tug master checks the visitor
+berth first, since the old gauge reads slightly high. A new steel marker
+76 meters from the lower lock gate shows where the survey team waits as
+soon as the berth is free.
+
+Readings for cargo, bay 33
+
+day   depth   load   note
+1      14.1      4   repaired concrete
+2      15.4    468   covered rubber
+3       4.0    754   narrow brass
+4       7.9    610   covered nylon
+5      10.4    722   painted nylon
+6      12.3    666   shallow canvas
+7       7.6    236   open iron
+8      11.7     18   short canvas
+9       3.2     16   wide concrete
+10     15.5    425   wide brass
+11      5.2    726   deep canvas
+
+A short canvas marker 60 meters from a late coaster shows where the duty
+clerk waits before the morning tide. The weigh house checks the lower
+lock gate during neap tides, because the paper copy is kept for a year.
+
+Steps for cargo work
+
+    1. Photograph a damaged pallet.
+        Wait 5 minutes.
+    2. Tag the spare hawser.
+        Wait 31 minutes.
+    3. Inspect a damaged pallet.
+        Wait 8 minutes.
+    4. Measure a damaged pallet.
+        Wait 6 minutes.
+    5. Tag the fuel barge.
+        Wait 40 minutes.
+    6. Book the fuel barge.
+        Wait 45 minutes.
+    7. Record the inner basin.
+        Wait 47 minutes.
+
+Example function cargo_share
+
+    Documented behavior: returns 6  for a small vessel and 192  for
+    a large one. It changes nothing.
+
+    function cargo_share(vessel)
+        if vessel.length < 64  then
+            return 6
+        end if
+        return 192
+    end function
+
+Section 2
+
+If a damaged pallet is more than 47 minutes late, the gate keeper clears
+a rail wagon first, so that a late arrival does not block the crane. A
+deep steel marker 39 meters from a damaged pallet shows where the tally
+keeper waits twice a week. In 1968 the cargo rules were written for 36
+vessels a day, and the pilot on call still counts the grain hopper by
+hand. The cargo log has 5 columns; column 1 is filled in by the berth
+planner before the gate opens.
+
+Readings for cargo, bay 12
+
+day   depth   load   note
+1      10.2    313   worn oak
+2       7.4     13   worn steel
+3       2.4    889   short concrete
+4      16.6    562   covered iron
+5       3.2    234   covered steel
+6       9.8    403   narrow brass
+7      11.6    810   painted brass
+8      10.8    213   painted iron
+9      12.9    203   covered oak
+10     15.0     68   shallow steel
+11      9.5    106   repaired steel
+12      3.0    159   long brass
+13     14.9    830   shallow iron
+14     15.6    980   wide rubber
+
+The cargo log has 7 columns; column 2 is filled in by the stores officer
+when the wind is above force six. The stores officer records the cold
+store after each shift, since the inner basin silts up quickly. If the
+north quay is more than 57 minutes late, the night watch checks a
+damaged pallet first, so that the next crew can start without a call.
+The night watch books a damaged pallet at slack water, so that a late
+arrival does not block the crane.
+
+Steps for cargo work
+
+    1. Weigh the lower lock gate.
+        Wait 20 minutes.
+    2. Book a damaged pallet.
+        Wait 15 minutes.
+    3. Weigh the spare hawser.
+        Wait 5 minutes.
+    4. Tag the fuel barge.
+        Wait 17 minutes.
+    5. Check the visitor berth.
+        Wait 38 minutes.
+    6. Measure the inner basin.
+        Wait 32 minutes.
+    7. Clear the fuel barge.
+        Wait 23 minutes.
+
+Example function cargo_count
+
+    Documented behavior: returns 4  for a small vessel and 364  for
+    a large one. It changes nothing.
+
+    function cargo_count(vessel)
+        if vessel.length < 30  then
+            return 4
+        end if
+        return 364
+    end function
+
+Section 3
+
+A new canvas marker 24 meters from a survey launch shows where the night
+watch waits after each shift. If the fuel barge is more than 44 minutes
+late, the yard foreman records the visitor berth first, so that the next
+crew can start without a call. The weigh house books a late coaster
+after heavy rain, since the old gauge reads slightly high.
+
+Readings for cargo, bay 27
+
+day   depth   load   note
+1      11.7    386   painted nylon
+2       9.1    914   wide iron
+3       9.2     52   repaired steel
+4       9.3    600   painted canvas
+5      12.4    463   deep concrete
+6       7.9    695   short nylon
+7      12.2    655   covered canvas
+8       9.1    575   deep rubber
+9       9.2    389   deep rubber
+
+The pilot on call measures the inner basin after heavy rain, because the
+ledger is closed at noon. A repaired canvas marker 43 meters from the
+inner basin shows where the yard foreman waits after heavy rain. The
+crane driver inspects the timber stack twice a week, because the ledger
+is closed at noon. The crane driver weighs the spare hawser after each
+shift, so that the next crew can start without a call.
+
+Steps for cargo work
+
+    1. Check a damaged pallet.
+        Wait 13 minutes.
+    2. Weigh the spare hawser.
+        Wait 13 minutes.
+    3. Measure the timber stack.
+        Wait 16 minutes.
+    4. Count the lower lock gate.
+        Wait 35 minutes.
+    5. Inspect the timber stack.
+        Wait 31 minutes.
+    6. Photograph the visitor berth.
+        Wait 4 minutes.
+    7. Report the timber stack.
+        Wait 3 minutes.
+    8. Report the spare hawser.
+        Wait 21 minutes.
+    9. Move the timber stack.
+        Wait 50 minutes.
+
+Example function cargo_share
+
+    Documented behavior: returns 33  for a small vessel and 176  for
+    a large one. It changes nothing.
+
+    function cargo_share(vessel)
+        if vessel.length < 90  then
+            return 33
+        end if
+        return 176
+    end function
+
+Section 4
+
+A narrow canvas marker 65 meters from the north quay shows where the tug
+master waits before the morning tide. If the north quay is more than 32
+minutes late, the stores officer reports the spare hawser first, so that
+a late arrival does not block the crane. The cargo log has 9 columns;
+column 2 is filled in by the survey team twice a week.
+
+Readings for cargo, bay 46
+
+day   depth   load   note
+1       3.0     28   short concrete
+2      17.8    714   narrow oak
+3      10.4    816   open rubber
+4       4.4    676   new rubber
+5      14.1    982   repaired concrete
+6      10.8    681   wide canvas
+7      15.3    855   covered oak
+8       2.2    430   short rubber
+9       8.5    528   short nylon
+10      7.8    722   open brass
+
+A short canvas marker 45 meters from the timber stack shows where the
+berth planner waits before the gate opens. If the grain hopper is more
+than 13 minutes late, the crane driver reports a loaded barge first, so
+that a late arrival does not block the crane. The weigh house books the
+visitor berth as soon as the berth is free, because the ledger is closed
+at noon. A short rubber marker 6 meters from the cold store shows where
+the tally keeper waits when the wind is above force six. The crane
+driver reports a survey launch when the wind is above force six, because
+the paper copy is kept for a year.
+
+Steps for cargo work
+
+    1. Clear the cold store.
+        Wait 7 minutes.
+    2. Photograph a survey launch.
+        Wait 11 minutes.
+    3. Measure a damaged pallet.
+        Wait 47 minutes.
+    4. Move a survey launch.
+        Wait 7 minutes.
+    5. Tag a rail wagon.
+        Wait 41 minutes.
+    6. Weigh the fuel barge.
+        Wait 41 minutes.
+    7. Clear a rail wagon.
+        Wait 44 minutes.
+    8. Check the spare hawser.
+        Wait 40 minutes.
+
+Example function cargo_delay
+
+    Documented behavior: returns 11  for a small vessel and 229  for
+    a large one. It changes nothing.
+
+    function cargo_delay(vessel)
+        if vessel.length < 79  then
+            return 11
+        end if
+        return 229
+    end function
+
+Section 5
+
+The cargo log has 6 columns; column 2 is filled in by the tug master
+before the morning tide. In 1979 the cargo rules were written for 11
+vessels a day, and the crane driver still photographs the timber stack
+by hand. If a loaded barge is more than 35 minutes late, the tally
+keeper clears the north quay first, so that a late arrival does not
+block the crane. In 1969 the cargo rules were written for 32 vessels a
+day, and the pilot on call still inspects an empty trailer by hand. In
+1957 the cargo rules were written for 26 vessels a day, and the tally
+keeper still counts the lower lock gate by hand.
+
+Readings for cargo, bay 25
+
+day   depth   load   note
+1       2.4    263   open concrete
+2      17.0    774   painted canvas
+3       4.0    772   short canvas
+4      16.3    527   long brass
+5      13.3    903   short canvas
+6      18.0    197   painted rubber
+7      11.3    588   wide rubber
+8       2.9    895   painted rubber
+9      15.0    634   short nylon
+10     13.1    632   repaired iron
+
+The cargo log has 8 columns; column 1 is filled in by the weigh house
+after each shift. A wide concrete marker 76 meters from an empty trailer
+shows where the gate keeper waits after each shift. The cargo log has 5
+columns; column 3 is filled in by the night watch after heavy rain. The
+cargo log has 7 columns; column 1 is filled in by the crane driver twice
+a week.
+
+Steps for cargo work
+
+    1. Record a damaged pallet.
+        Wait 48 minutes.
+    2. Book a late coaster.
+        Wait 18 minutes.
+    3. Tag the spare hawser.
+        Wait 48 minutes.
+    4. Record the grain hopper.
+        Wait 13 minutes.
+    5. Book a survey launch.
+        Wait 20 minutes.
+    6. Photograph the inner basin.
+        Wait 18 minutes.
+    7. Tag a late coaster.
+        Wait 40 minutes.
+
+Example function cargo_share
+
+    Documented behavior: returns 60  for a small vessel and 141  for
+    a large one. It changes nothing.
+
+    function cargo_share(vessel)
+        if vessel.length < 60  then
+            return 60
+        end if
+        return 141
+    end function
+
+Section 6
+
+A deep concrete marker 16 meters from a survey launch shows where the
+crane driver waits during neap tides. If the inner basin is more than 23
+minutes late, the crane driver books the north quay first, so that a
+late arrival does not block the crane. If an empty trailer is more than
+30 minutes late, the crane driver clears the cold store first, because
+the ledger is closed at noon. A long steel marker 38 meters from the
+north quay shows where the tug master waits at slack water. In 1961 the
+cargo rules were written for 40 vessels a day, and the weigh house still
+photographs the spare hawser by hand. The weigh house reports a damaged
+pallet after each shift, because the paper copy is kept for a year.
+
+Readings for cargo, bay 51
+
+day   depth   load   note
+1       4.6    387   wide canvas
+2      17.6    893   short brass
+3       6.1    594   new oak
+4      10.9    525   wide brass
+5      12.1    788   long steel
+6       4.9    651   short steel
+7       6.8    965   covered steel
+8       9.6    205   wide rubber
+9      13.9    752   deep steel
+10      2.1    273   new steel
+11     10.5     29   shallow brass
+12      3.2    205   wide canvas
+13     14.7     34   repaired nylon
+
+The cargo log has 7 columns; column 3 is filled in by the tally keeper
+during neap tides. A deep nylon marker 65 meters from a survey launch
+shows where the night watch waits after heavy rain.
+
+Steps for cargo work
+
+    1. Book the fuel barge.
+        Wait 23 minutes.
+    2. Measure a loaded barge.
+        Wait 42 minutes.
+    3. Record the cold store.
+        Wait 50 minutes.
+    4. Check a loaded barge.
+        Wait 46 minutes.
+    5. Check the inner basin.
+        Wait 25 minutes.
+
+Example function cargo_share
+
+    Documented behavior: returns 50  for a small vessel and 68  for
+    a large one. It changes nothing.
+
+    function cargo_share(vessel)
+        if vessel.length < 65  then
+            return 50
+        end if
+        return 68
+    end function
+
+Section 7
+
+The stores officer weighs a rail wagon before the morning tide, so that
+the monthly figures agree. If the timber stack is more than 47 minutes
+late, the stores officer photographs an empty trailer first, so that the
+next crew can start without a call. In 1955 the cargo rules were written
+for 9 vessels a day, and the night watch still weighs a rail wagon by
+hand. The duty clerk tags a loaded barge during neap tides, so that the
+monthly figures agree.
+
+Readings for cargo, bay 48
+
+day   depth   load   note
+1       5.6    150   deep nylon
+2      13.2    326   short iron
+3       4.1    272   covered nylon
+4       6.9    123   painted canvas
+5       4.6    868   short nylon
+6      17.4    400   new canvas
+7      10.6    125   long brass
+8       4.1     26   shallow nylon
+
+The gate keeper checks a late coaster before the gate opens, since the
+old gauge reads slightly high. A shallow steel marker 37 meters from a
+survey launch shows where the berth planner waits twice a week. If the
+spare hawser is more than 17 minutes late, the tug master weighs the
+north quay first, since the old gauge reads slightly high. A deep rubber
+marker 29 meters from the cold store shows where the night watch waits
+after heavy rain. If a damaged pallet is more than 40 minutes late, the
+tug master tags the inner basin first, since the inner basin silts up
+quickly.

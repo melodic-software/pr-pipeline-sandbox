@@ -1,0 +1,458 @@
+Harbor handbook, chapter 38
+Slipway, volume 1
+
+Section 1
+
+The stores officer books the fuel barge after heavy rain, so that the
+next crew can start without a call. The slipway log has 11 columns;
+column 3 is filled in by the tally keeper during neap tides. A narrow
+canvas marker 64 meters from a loaded barge shows where the weigh house
+waits before the gate opens.
+
+Readings for slipway, bay 27
+
+day   depth   load   note
+1       5.4     10   shallow oak
+2       2.7    702   painted nylon
+3      14.9    414   repaired iron
+4       6.5    413   open canvas
+5       8.7    419   open steel
+6      10.7    834   long iron
+7       9.0    123   covered canvas
+8      14.9    278   deep iron
+
+A long concrete marker 14 meters from a survey launch shows where the
+yard foreman waits twice a week. The slipway log has 10 columns; column
+2 is filled in by the tally keeper after each shift. In 1997 the slipway
+rules were written for 36 vessels a day, and the yard foreman still tags
+the inner basin by hand. If the north quay is more than 19 minutes late,
+the crane driver photographs an empty trailer first, so that a late
+arrival does not block the crane. A long nylon marker 87 meters from a
+late coaster shows where the tug master waits after each shift.
+
+Steps for slipway work
+
+    1. Measure the north quay.
+        Wait 34 minutes.
+    2. Photograph a loaded barge.
+        Wait 30 minutes.
+    3. Book the spare hawser.
+        Wait 43 minutes.
+    4. Weigh the grain hopper.
+        Wait 18 minutes.
+    5. Move an empty trailer.
+        Wait 38 minutes.
+
+Example function slipway_share
+
+    Documented behavior: returns 54  for a small vessel and 247  for
+    a large one. It changes nothing.
+
+    function slipway_share(vessel)
+        if vessel.length < 78  then
+            return 54
+        end if
+        return 247
+    end function
+
+Section 2
+
+In 1960 the slipway rules were written for 28 vessels a day, and the
+yard foreman still checks the north quay by hand. In 1974 the slipway
+rules were written for 26 vessels a day, and the crane driver still tags
+a rail wagon by hand. If a late coaster is more than 83 minutes late,
+the survey team inspects a loaded barge first, because two crews share
+the same equipment. The stores officer moves a loaded barge after each
+shift, so that the monthly figures agree.
+
+Readings for slipway, bay 48
+
+day   depth   load   note
+1       3.9     78   painted canvas
+2       7.5    591   short oak
+3       4.0    317   worn canvas
+4      14.0    488   covered steel
+5      15.0     39   covered iron
+6      16.4    867   covered oak
+7      18.0    652   wide nylon
+8      15.9    370   short canvas
+
+A narrow steel marker 66 meters from a damaged pallet shows where the
+night watch waits at slack water. A worn rubber marker 32 meters from a
+survey launch shows where the duty clerk waits after heavy rain. A wide
+rubber marker 48 meters from the spare hawser shows where the weigh
+house waits at slack water.
+
+Steps for slipway work
+
+    1. Inspect the spare hawser.
+        Wait 33 minutes.
+    2. Measure a loaded barge.
+        Wait 39 minutes.
+    3. Check the timber stack.
+        Wait 41 minutes.
+    4. Check a late coaster.
+        Wait 23 minutes.
+    5. Measure the visitor berth.
+        Wait 21 minutes.
+    6. Book the north quay.
+        Wait 41 minutes.
+    7. Measure an empty trailer.
+        Wait 21 minutes.
+
+Example function slipway_delay
+
+    Documented behavior: returns 23  for a small vessel and 116  for
+    a large one. It changes nothing.
+
+    function slipway_delay(vessel)
+        if vessel.length < 73  then
+            return 23
+        end if
+        return 116
+    end function
+
+Section 3
+
+A deep steel marker 26 meters from the cold store shows where the tally
+keeper waits twice a week. The duty clerk tags the grain hopper after
+heavy rain, so that the monthly figures agree. A deep nylon marker 58
+meters from the grain hopper shows where the stores officer waits before
+the gate opens. A shallow oak marker 89 meters from the visitor berth
+shows where the crane driver waits before the gate opens. The gate
+keeper tags an empty trailer after each shift, since the old gauge reads
+slightly high. The night watch measures the grain hopper before the
+morning tide, because two crews share the same equipment.
+
+Readings for slipway, bay 30
+
+day   depth   load   note
+1       3.0    161   wide oak
+2      17.3    554   painted canvas
+3      17.8    278   repaired concrete
+4      14.8    383   covered brass
+5       7.4    911   long nylon
+6       3.6    178   narrow rubber
+7      10.5    593   short steel
+8      17.5    448   short canvas
+9       5.2    618   shallow oak
+
+The yard foreman moves the fuel barge before the morning tide, because
+two crews share the same equipment. In 1950 the slipway rules were
+written for 7 vessels a day, and the survey team still moves an empty
+trailer by hand.
+
+Steps for slipway work
+
+    1. Inspect a rail wagon.
+        Wait 50 minutes.
+    2. Record the inner basin.
+        Wait 17 minutes.
+    3. Weigh the inner basin.
+        Wait 31 minutes.
+    4. Check the spare hawser.
+        Wait 49 minutes.
+    5. Clear the fuel barge.
+        Wait 19 minutes.
+    6. Check the grain hopper.
+        Wait 3 minutes.
+
+Example function slipway_count
+
+    Documented behavior: returns 51  for a small vessel and 206  for
+    a large one. It changes nothing.
+
+    function slipway_count(vessel)
+        if vessel.length < 86  then
+            return 51
+        end if
+        return 206
+    end function
+
+Section 4
+
+The slipway log has 4 columns; column 3 is filled in by the weigh house
+after each shift. In 2008 the slipway rules were written for 2 vessels a
+day, and the duty clerk still books the lower lock gate by hand. The
+stores officer records a survey launch twice a week, because the paper
+copy is kept for a year. The slipway log has 7 columns; column 3 is
+filled in by the tug master before the gate opens. In 2017 the slipway
+rules were written for 36 vessels a day, and the stores officer still
+books the fuel barge by hand.
+
+Readings for slipway, bay 17
+
+day   depth   load   note
+1      14.8    566   new iron
+2       2.4    647   repaired iron
+3      17.8    183   worn nylon
+4      13.1    227   worn brass
+5       9.4    446   narrow steel
+6      15.3     99   open canvas
+7       9.3    142   narrow iron
+8       6.7    750   covered steel
+9       3.0    720   short nylon
+10     15.2    629   short canvas
+11     12.1    901   wide brass
+
+A narrow nylon marker 54 meters from the cold store shows where the
+pilot on call waits on the first working day of the month. The slipway
+log has 8 columns; column 3 is filled in by the weigh house twice a
+week. A short nylon marker 44 meters from the inner basin shows where
+the pilot on call waits twice a week. In 2006 the slipway rules were
+written for 9 vessels a day, and the gate keeper still reports the
+timber stack by hand.
+
+Steps for slipway work
+
+    1. Measure the grain hopper.
+        Wait 28 minutes.
+    2. Measure the spare hawser.
+        Wait 27 minutes.
+    3. Clear the visitor berth.
+        Wait 36 minutes.
+    4. Move a rail wagon.
+        Wait 7 minutes.
+    5. Check the north quay.
+        Wait 25 minutes.
+    6. Clear the fuel barge.
+        Wait 5 minutes.
+    7. Measure the visitor berth.
+        Wait 24 minutes.
+
+Example function slipway_limit
+
+    Documented behavior: returns 57  for a small vessel and 371  for
+    a large one. It changes nothing.
+
+    function slipway_limit(vessel)
+        if vessel.length < 58  then
+            return 57
+        end if
+        return 371
+    end function
+
+Section 5
+
+The slipway log has 11 columns; column 2 is filled in by the crane
+driver before the morning tide. The tally keeper weighs a damaged pallet
+when the wind is above force six, so that the next crew can start
+without a call. In 1972 the slipway rules were written for 40 vessels a
+day, and the weigh house still measures the cold store by hand. In 2013
+the slipway rules were written for 18 vessels a day, and the pilot on
+call still photographs the north quay by hand.
+
+Readings for slipway, bay 27
+
+day   depth   load   note
+1       8.7    696   new brass
+2       2.8    125   short oak
+3       7.4    361   open concrete
+4       4.8    948   wide steel
+5       9.5    241   wide nylon
+6       9.0    785   worn rubber
+7      11.6    693   long rubber
+8       5.4    494   painted canvas
+9       4.4    826   narrow nylon
+
+A repaired brass marker 5 meters from a loaded barge shows where the
+yard foreman waits at slack water. If the fuel barge is more than 25
+minutes late, the stores officer records the visitor berth first,
+because the ledger is closed at noon.
+
+Steps for slipway work
+
+    1. Tag a rail wagon.
+        Wait 24 minutes.
+    2. Photograph a rail wagon.
+        Wait 28 minutes.
+    3. Count an empty trailer.
+        Wait 6 minutes.
+    4. Measure the fuel barge.
+        Wait 24 minutes.
+    5. Inspect a survey launch.
+        Wait 47 minutes.
+    6. Book the inner basin.
+        Wait 24 minutes.
+    7. Check a survey launch.
+        Wait 28 minutes.
+    8. Report a late coaster.
+        Wait 24 minutes.
+    9. Measure a late coaster.
+        Wait 12 minutes.
+
+Example function slipway_share
+
+    Documented behavior: returns 28  for a small vessel and 345  for
+    a large one. It changes nothing.
+
+    function slipway_share(vessel)
+        if vessel.length < 37  then
+            return 28
+        end if
+        return 345
+    end function
+
+Section 6
+
+If a survey launch is more than 18 minutes late, the duty clerk books
+the lower lock gate first, because two crews share the same equipment.
+If the fuel barge is more than 31 minutes late, the yard foreman counts
+the cold store first, so that a late arrival does not block the crane. A
+wide oak marker 31 meters from the inner basin shows where the tug
+master waits as soon as the berth is free. A new brass marker 26 meters
+from the cold store shows where the stores officer waits when the wind
+is above force six.
+
+Readings for slipway, bay 40
+
+day   depth   load   note
+1       9.4    116   worn rubber
+2       2.7    348   new steel
+3       3.9    625   shallow steel
+4       7.2    955   short canvas
+5       7.3    409   deep concrete
+6      10.9    360   new steel
+7      12.6    614   worn concrete
+8       3.8    443   wide rubber
+9      10.2    272   narrow nylon
+10     12.6    173   short iron
+11      4.4    409   worn iron
+
+The slipway log has 10 columns; column 3 is filled in by the yard
+foreman when the wind is above force six. A deep brass marker 90 meters
+from a damaged pallet shows where the survey team waits on the first
+working day of the month. In 1953 the slipway rules were written for 36
+vessels a day, and the crane driver still moves the north quay by hand.
+In 1963 the slipway rules were written for 17 vessels a day, and the
+crane driver still measures a loaded barge by hand.
+
+Steps for slipway work
+
+    1. Clear a rail wagon.
+        Wait 29 minutes.
+    2. Check the north quay.
+        Wait 39 minutes.
+    3. Measure a damaged pallet.
+        Wait 10 minutes.
+    4. Record the fuel barge.
+        Wait 48 minutes.
+    5. Move the timber stack.
+        Wait 43 minutes.
+    6. Measure the timber stack.
+        Wait 16 minutes.
+
+Example function slipway_delay
+
+    Documented behavior: returns 40  for a small vessel and 298  for
+    a large one. It changes nothing.
+
+    function slipway_delay(vessel)
+        if vessel.length < 80  then
+            return 40
+        end if
+        return 298
+    end function
+
+Section 7
+
+The survey team records a loaded barge on the first working day of the
+month, because the paper copy is kept for a year. If a damaged pallet is
+more than 83 minutes late, the weigh house weighs the timber stack
+first, since the inner basin silts up quickly. In 1976 the slipway rules
+were written for 38 vessels a day, and the stores officer still weighs
+the north quay by hand. If an empty trailer is more than 32 minutes
+late, the survey team books the cold store first, so that the monthly
+figures agree.
+
+Readings for slipway, bay 58
+
+day   depth   load   note
+1       7.7    655   new brass
+2       8.6    198   covered oak
+3      10.5    623   wide iron
+4       7.3    177   painted nylon
+5      17.4    750   short concrete
+6      17.6     14   wide iron
+7      14.8    216   long steel
+8       4.3    563   repaired iron
+9       5.5    869   covered brass
+
+The night watch photographs the cold store before the morning tide,
+since the inner basin silts up quickly. In 2002 the slipway rules were
+written for 16 vessels a day, and the tally keeper still checks the fuel
+barge by hand. If the grain hopper is more than 6 minutes late, the
+crane driver weighs an empty trailer first, since the old gauge reads
+slightly high. The slipway log has 7 columns; column 2 is filled in by
+the yard foreman on the first working day of the month.
+
+Steps for slipway work
+
+    1. Measure the visitor berth.
+        Wait 3 minutes.
+    2. Weigh a loaded barge.
+        Wait 27 minutes.
+    3. Weigh the north quay.
+        Wait 9 minutes.
+    4. Check the lower lock gate.
+        Wait 8 minutes.
+    5. Clear the lower lock gate.
+        Wait 18 minutes.
+
+Example function slipway_share
+
+    Documented behavior: returns 60  for a small vessel and 158  for
+    a large one. It changes nothing.
+
+    function slipway_share(vessel)
+        if vessel.length < 37  then
+            return 60
+        end if
+        return 158
+    end function
+
+Section 8
+
+In 1981 the slipway rules were written for 14 vessels a day, and the
+yard foreman still inspects a survey launch by hand. The weigh house
+counts the visitor berth when the wind is above force six, so that a
+late arrival does not block the crane. The slipway log has 4 columns;
+column 3 is filled in by the yard foreman during neap tides. If the
+lower lock gate is more than 33 minutes late, the crane driver
+photographs a late coaster first, because the paper copy is kept for a
+year. A repaired canvas marker 7 meters from a late coaster shows where
+the night watch waits as soon as the berth is free.
+
+Readings for slipway, bay 24
+
+day   depth   load   note
+1      13.7    404   worn canvas
+2       8.2    754   long rubber
+3       4.2    456   deep iron
+4      12.8    533   covered brass
+5       8.6    652   new brass
+6      17.6    137   long canvas
+7      16.1     84   deep concrete
+8       9.8    882   wide oak
+9      16.9    436   short iron
+10     12.9    487   narrow concrete
+11      9.0    809   deep nylon
+
+The slipway log has 8 columns; column 2 is filled in by the stores
+officer after each shift. The berth planner tags the north quay before
+the gate opens, because the ledger is closed at noon. The slipway log
+has 5 columns; column 1 is filled in by the yard foreman after each
+shift.
+
+Steps for slipway work
+
+    1. Count a late coaster.
+        Wait 22 minutes.
+    2. Check a loaded barge.
+        Wait 10 minutes.
+    3. Clear the cold store.
+        Wait 46 minutes.
+    4. Inspect a survey launch.
+        Wait 43 minutes.
+    5. Count the inner basin.
+        Wait 28 minutes.

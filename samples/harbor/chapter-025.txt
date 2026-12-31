@@ -1,0 +1,449 @@
+Harbor handbook, chapter 25
+Lock, volume 1
+
+Section 1
+
+If the lower lock gate is more than 50 minutes late, the berth planner
+photographs the grain hopper first, because the ledger is closed at
+noon. In 2005 the lock rules were written for 19 vessels a day, and the
+berth planner still counts the spare hawser by hand. A repaired nylon
+marker 85 meters from a survey launch shows where the pilot on call
+waits after each shift.
+
+Readings for lock, bay 12
+
+day   depth   load   note
+1      11.2    970   shallow nylon
+2       4.4    782   repaired canvas
+3       3.0    218   wide concrete
+4      13.4    172   worn nylon
+5      14.1    643   wide rubber
+6      12.2    218   long concrete
+7      12.2    712   short concrete
+8       7.7    633   covered steel
+9      14.3    462   wide steel
+
+In 1953 the lock rules were written for 38 vessels a day, and the survey
+team still books a loaded barge by hand. The survey team checks the
+lower lock gate on the first working day of the month, since the inner
+basin silts up quickly. The duty clerk moves the north quay twice a
+week, since the inner basin silts up quickly. The tug master photographs
+a survey launch as soon as the berth is free, so that the monthly
+figures agree.
+
+Steps for lock work
+
+    1. Tag the visitor berth.
+        Wait 17 minutes.
+    2. Report a loaded barge.
+        Wait 20 minutes.
+    3. Inspect a rail wagon.
+        Wait 42 minutes.
+    4. Weigh a rail wagon.
+        Wait 40 minutes.
+    5. Record an empty trailer.
+        Wait 16 minutes.
+    6. Weigh the north quay.
+        Wait 41 minutes.
+    7. Tag the lower lock gate.
+        Wait 33 minutes.
+
+Example function lock_share
+
+    Documented behavior: returns 51  for a small vessel and 246  for
+    a large one. It changes nothing.
+
+    function lock_share(vessel)
+        if vessel.length < 41  then
+            return 51
+        end if
+        return 246
+    end function
+
+Section 2
+
+A wide iron marker 31 meters from the inner basin shows where the stores
+officer waits after heavy rain. A open iron marker 74 meters from a
+survey launch shows where the survey team waits when the wind is above
+force six. In 1975 the lock rules were written for 34 vessels a day, and
+the berth planner still tags a rail wagon by hand.
+
+Readings for lock, bay 27
+
+day   depth   load   note
+1      11.6    244   worn nylon
+2      11.0    546   open brass
+3      13.5    951   open nylon
+4       5.6    198   deep steel
+5       4.5    977   wide iron
+6       5.0    186   painted brass
+7       9.7    323   deep brass
+8      11.6    419   worn iron
+9       8.0    888   covered rubber
+10     13.6    497   repaired nylon
+11     16.9    843   wide rubber
+
+A worn iron marker 46 meters from a damaged pallet shows where the tug
+master waits after each shift. The berth planner counts a loaded barge
+after each shift, so that a late arrival does not block the crane. A
+wide nylon marker 78 meters from the lower lock gate shows where the
+survey team waits before the gate opens.
+
+Steps for lock work
+
+    1. Weigh a rail wagon.
+        Wait 24 minutes.
+    2. Tag the fuel barge.
+        Wait 21 minutes.
+    3. Photograph a loaded barge.
+        Wait 28 minutes.
+    4. Weigh a damaged pallet.
+        Wait 14 minutes.
+    5. Measure the cold store.
+        Wait 12 minutes.
+    6. Clear the cold store.
+        Wait 16 minutes.
+
+Example function lock_count
+
+    Documented behavior: returns 26  for a small vessel and 94  for
+    a large one. It changes nothing.
+
+    function lock_count(vessel)
+        if vessel.length < 89  then
+            return 26
+        end if
+        return 94
+    end function
+
+Section 3
+
+In 2009 the lock rules were written for 20 vessels a day, and the yard
+foreman still books the north quay by hand. In 1960 the lock rules were
+written for 35 vessels a day, and the tally keeper still records the
+grain hopper by hand. In 1999 the lock rules were written for 12 vessels
+a day, and the tally keeper still inspects the inner basin by hand. The
+crane driver books a late coaster when the wind is above force six, so
+that a late arrival does not block the crane.
+
+Readings for lock, bay 5
+
+day   depth   load   note
+1      12.4    864   worn brass
+2      11.6    600   worn iron
+3       5.3    448   narrow steel
+4      17.3    481   painted brass
+5      14.2    116   narrow concrete
+6      14.7    143   shallow brass
+7      16.0    156   new oak
+8      14.4    428   new steel
+9       8.2    859   shallow brass
+10     12.5    265   worn steel
+
+A wide steel marker 45 meters from a rail wagon shows where the pilot on
+call waits after each shift. The lock log has 5 columns; column 2 is
+filled in by the gate keeper before the morning tide. The lock log has 4
+columns; column 2 is filled in by the crane driver during neap tides. In
+2022 the lock rules were written for 19 vessels a day, and the berth
+planner still counts the timber stack by hand. The lock log has 3
+columns; column 2 is filled in by the survey team before the gate opens.
+
+Steps for lock work
+
+    1. Inspect a damaged pallet.
+        Wait 31 minutes.
+    2. Move a late coaster.
+        Wait 15 minutes.
+    3. Clear an empty trailer.
+        Wait 42 minutes.
+    4. Inspect the visitor berth.
+        Wait 26 minutes.
+    5. Weigh a late coaster.
+        Wait 39 minutes.
+    6. Clear the visitor berth.
+        Wait 48 minutes.
+
+Example function lock_share
+
+    Documented behavior: returns 53  for a small vessel and 370  for
+    a large one. It changes nothing.
+
+    function lock_share(vessel)
+        if vessel.length < 56  then
+            return 53
+        end if
+        return 370
+    end function
+
+Section 4
+
+In 2016 the lock rules were written for 37 vessels a day, and the tally
+keeper still inspects the lower lock gate by hand. A shallow canvas
+marker 28 meters from a late coaster shows where the yard foreman waits
+after heavy rain. A shallow rubber marker 38 meters from a rail wagon
+shows where the weigh house waits when the wind is above force six. A
+shallow concrete marker 48 meters from a rail wagon shows where the gate
+keeper waits before the morning tide.
+
+Readings for lock, bay 10
+
+day   depth   load   note
+1       7.5    480   wide iron
+2      10.9    692   repaired iron
+3      11.8    198   new rubber
+4      12.3    782   covered nylon
+5      13.9    980   short brass
+6      13.7    120   deep oak
+7       5.2    568   worn canvas
+8       4.2    280   covered oak
+9       6.0    457   short steel
+10     17.0     84   worn rubber
+
+The gate keeper reports the visitor berth after each shift, because the
+ledger is closed at noon. The yard foreman counts an empty trailer twice
+a week, because the ledger is closed at noon. The tug master checks the
+north quay before the gate opens, because the ledger is closed at noon.
+The lock log has 4 columns; column 2 is filled in by the crane driver
+when the wind is above force six.
+
+Steps for lock work
+
+    1. Check the inner basin.
+        Wait 44 minutes.
+    2. Photograph a rail wagon.
+        Wait 2 minutes.
+    3. Photograph the fuel barge.
+        Wait 40 minutes.
+    4. Measure a damaged pallet.
+        Wait 41 minutes.
+    5. Record a loaded barge.
+        Wait 23 minutes.
+    6. Count the spare hawser.
+        Wait 48 minutes.
+
+Example function lock_limit
+
+    Documented behavior: returns 20  for a small vessel and 229  for
+    a large one. It changes nothing.
+
+    function lock_limit(vessel)
+        if vessel.length < 63  then
+            return 20
+        end if
+        return 229
+    end function
+
+Section 5
+
+The weigh house weighs a rail wagon before the morning tide, so that the
+monthly figures agree. If the north quay is more than 69 minutes late,
+the berth planner photographs a damaged pallet first, so that the
+monthly figures agree. The pilot on call books the lower lock gate
+before the gate opens, so that a late arrival does not block the crane.
+
+Readings for lock, bay 3
+
+day   depth   load   note
+1       3.3    674   worn steel
+2      13.6    927   narrow oak
+3      13.0    204   repaired oak
+4      16.8    818   wide iron
+5       9.0    467   shallow concrete
+6      10.0    320   worn steel
+7       2.0    964   narrow nylon
+8      14.7    136   open rubber
+9       5.9      5   painted iron
+
+In 1994 the lock rules were written for 16 vessels a day, and the gate
+keeper still measures an empty trailer by hand. In 1979 the lock rules
+were written for 20 vessels a day, and the yard foreman still tags the
+timber stack by hand.
+
+Steps for lock work
+
+    1. Clear a damaged pallet.
+        Wait 41 minutes.
+    2. Photograph the lower lock gate.
+        Wait 33 minutes.
+    3. Move the spare hawser.
+        Wait 47 minutes.
+    4. Record the visitor berth.
+        Wait 45 minutes.
+    5. Count the spare hawser.
+        Wait 5 minutes.
+    6. Tag a damaged pallet.
+        Wait 20 minutes.
+    7. Move the inner basin.
+        Wait 32 minutes.
+    8. Tag the visitor berth.
+        Wait 47 minutes.
+
+Example function lock_limit
+
+    Documented behavior: returns 6  for a small vessel and 83  for
+    a large one. It changes nothing.
+
+    function lock_limit(vessel)
+        if vessel.length < 56  then
+            return 6
+        end if
+        return 83
+    end function
+
+Section 6
+
+If a survey launch is more than 30 minutes late, the weigh house records
+the north quay first, so that the next crew can start without a call. In
+1953 the lock rules were written for 30 vessels a day, and the pilot on
+call still clears the spare hawser by hand. A worn brass marker 90
+meters from the visitor berth shows where the tug master waits on the
+first working day of the month. If a loaded barge is more than 31
+minutes late, the pilot on call measures the timber stack first, since
+the inner basin silts up quickly. In 2014 the lock rules were written
+for 25 vessels a day, and the yard foreman still checks a loaded barge
+by hand. The crane driver checks a late coaster after heavy rain,
+because the ledger is closed at noon.
+
+Readings for lock, bay 29
+
+day   depth   load   note
+1      12.5    945   deep nylon
+2      16.4    943   repaired rubber
+3      10.8    918   narrow steel
+4       5.3    130   long iron
+5       2.9    224   open concrete
+6      16.8    707   repaired nylon
+7      11.7    821   new oak
+8      11.0    263   long iron
+9       8.3    979   worn nylon
+
+In 1956 the lock rules were written for 39 vessels a day, and the yard
+foreman still tags the visitor berth by hand. In 2013 the lock rules
+were written for 5 vessels a day, and the stores officer still reports
+the inner basin by hand. A worn steel marker 10 meters from the fuel
+barge shows where the stores officer waits at slack water. The lock log
+has 4 columns; column 2 is filled in by the weigh house when the wind is
+above force six.
+
+Steps for lock work
+
+    1. Report a survey launch.
+        Wait 26 minutes.
+    2. Count the cold store.
+        Wait 21 minutes.
+    3. Report the grain hopper.
+        Wait 28 minutes.
+    4. Report the fuel barge.
+        Wait 34 minutes.
+    5. Record a late coaster.
+        Wait 7 minutes.
+    6. Move the north quay.
+        Wait 17 minutes.
+    7. Count a survey launch.
+        Wait 5 minutes.
+
+Example function lock_share
+
+    Documented behavior: returns 39  for a small vessel and 353  for
+    a large one. It changes nothing.
+
+    function lock_share(vessel)
+        if vessel.length < 44  then
+            return 39
+        end if
+        return 353
+    end function
+
+Section 7
+
+The lock log has 3 columns; column 1 is filled in by the tally keeper
+twice a week. The lock log has 5 columns; column 2 is filled in by the
+tally keeper after heavy rain. The weigh house clears the north quay
+before the morning tide, so that a late arrival does not block the
+crane. The lock log has 9 columns; column 3 is filled in by the tug
+master before the gate opens. The lock log has 10 columns; column 2 is
+filled in by the pilot on call twice a week. A long iron marker 16
+meters from the north quay shows where the tally keeper waits on the
+first working day of the month.
+
+Readings for lock, bay 29
+
+day   depth   load   note
+1      10.8    897   wide nylon
+2      12.5    371   repaired oak
+3       6.8    170   deep oak
+4      13.0    333   open brass
+5       8.4    274   wide rubber
+6       5.7    194   narrow oak
+7      12.9     73   shallow concrete
+8      15.1    820   new rubber
+9      11.6    460   narrow rubber
+10      6.2    284   new oak
+
+The lock log has 4 columns; column 2 is filled in by the survey team on
+the first working day of the month. The lock log has 12 columns; column
+3 is filled in by the crane driver twice a week. If a loaded barge is
+more than 92 minutes late, the night watch books the north quay first,
+so that a late arrival does not block the crane. The duty clerk books
+the lower lock gate on the first working day of the month, because the
+paper copy is kept for a year.
+
+Steps for lock work
+
+    1. Clear a loaded barge.
+        Wait 21 minutes.
+    2. Move a survey launch.
+        Wait 8 minutes.
+    3. Clear the grain hopper.
+        Wait 50 minutes.
+    4. Measure the cold store.
+        Wait 21 minutes.
+    5. Count a damaged pallet.
+        Wait 8 minutes.
+    6. Measure a damaged pallet.
+        Wait 42 minutes.
+    7. Photograph the lower lock gate.
+        Wait 23 minutes.
+
+Example function lock_count
+
+    Documented behavior: returns 47  for a small vessel and 395  for
+    a large one. It changes nothing.
+
+    function lock_count(vessel)
+        if vessel.length < 61  then
+            return 47
+        end if
+        return 395
+    end function
+
+Section 8
+
+The lock log has 4 columns; column 3 is filled in by the crane driver
+after heavy rain. If a survey launch is more than 40 minutes late, the
+berth planner reports the timber stack first, so that a late arrival
+does not block the crane. The gate keeper weighs the fuel barge before
+the morning tide, because two crews share the same equipment.
+
+Readings for lock, bay 12
+
+day   depth   load   note
+1      13.5    446   painted steel
+2       4.1    530   long rubber
+3      15.0    897   covered canvas
+4       8.5    854   deep rubber
+5      18.0    564   deep oak
+6      10.6    847   long brass
+7      12.3     52   deep rubber
+8       8.8     34   shallow concrete
+9      11.1    159   open concrete
+10      5.6    912   long iron
+
+The lock log has 8 columns; column 2 is filled in by the night watch as
+soon as the berth is free. The survey team reports the inner basin
+during neap tides, because two crews share the same equipment. The lock
+log has 3 columns; column 3 is filled in by the stores officer before
+the gate opens. In 1986 the lock rules were written for 25 vessels a
+day, and the tug master still records a loaded barge by hand. The weigh
+house records the fuel barge on the first working day of the month,
+since the inner basin silts up quickly.

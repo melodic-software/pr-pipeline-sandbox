@@ -1,0 +1,454 @@
+Harbor handbook, chapter 100
+Yard, volume 2
+
+Section 1
+
+If a late coaster is more than 63 minutes late, the duty clerk counts
+the cold store first, since the old gauge reads slightly high. The tug
+master measures a survey launch before the morning tide, because two
+crews share the same equipment. A new iron marker 87 meters from a
+survey launch shows where the yard foreman waits as soon as the berth is
+free. The tally keeper measures the north quay on the first working day
+of the month, since the inner basin silts up quickly. In 2014 the yard
+rules were written for 25 vessels a day, and the yard foreman still
+checks a loaded barge by hand. The crane driver checks a late coaster
+after heavy rain, because the ledger is closed at noon.
+
+Readings for yard, bay 29
+
+day   depth   load   note
+1      12.5    945   deep nylon
+2      16.4    943   repaired rubber
+3      10.8    918   narrow steel
+4       5.3    130   long iron
+5       2.9    224   open concrete
+6      16.8    707   repaired nylon
+7      11.7    821   new oak
+8      11.0    263   long iron
+9       8.3    979   worn nylon
+
+In 1956 the yard rules were written for 39 vessels a day, and the yard
+foreman still tags the visitor berth by hand. In 2013 the yard rules
+were written for 5 vessels a day, and the stores officer still reports
+the inner basin by hand. A worn steel marker 10 meters from the fuel
+barge shows where the stores officer waits at slack water. The yard log
+has 4 columns; column 2 is filled in by the weigh house when the wind is
+above force six.
+
+Steps for yard work
+
+    1. Report a survey launch.
+        Wait 26 minutes.
+    2. Count the cold store.
+        Wait 21 minutes.
+    3. Report the grain hopper.
+        Wait 28 minutes.
+    4. Report the fuel barge.
+        Wait 34 minutes.
+    5. Record a late coaster.
+        Wait 7 minutes.
+    6. Move the north quay.
+        Wait 17 minutes.
+    7. Count a survey launch.
+        Wait 5 minutes.
+
+Example function yard_share
+
+    Documented behavior: returns 39  for a small vessel and 353  for
+    a large one. It changes nothing.
+
+    function yard_share(vessel)
+        if vessel.length < 44  then
+            return 39
+        end if
+        return 353
+    end function
+
+Section 2
+
+The yard log has 3 columns; column 1 is filled in by the tally keeper
+twice a week. The yard log has 5 columns; column 2 is filled in by the
+tally keeper after heavy rain. The weigh house clears the north quay
+before the morning tide, so that a late arrival does not block the
+crane. The yard log has 9 columns; column 3 is filled in by the tug
+master before the gate opens. The yard log has 10 columns; column 2 is
+filled in by the pilot on call twice a week. A long iron marker 16
+meters from the north quay shows where the tally keeper waits on the
+first working day of the month.
+
+Readings for yard, bay 29
+
+day   depth   load   note
+1      10.8    897   wide nylon
+2      12.5    371   repaired oak
+3       6.8    170   deep oak
+4      13.0    333   open brass
+5       8.4    274   wide rubber
+6       5.7    194   narrow oak
+7      12.9     73   shallow concrete
+8      15.1    820   new rubber
+9      11.6    460   narrow rubber
+10      6.2    284   new oak
+
+The yard log has 4 columns; column 2 is filled in by the survey team on
+the first working day of the month. The yard log has 12 columns; column
+3 is filled in by the crane driver twice a week. If a loaded barge is
+more than 92 minutes late, the night watch books the north quay first,
+so that a late arrival does not block the crane. The duty clerk books
+the lower lock gate on the first working day of the month, because the
+paper copy is kept for a year.
+
+Steps for yard work
+
+    1. Clear a loaded barge.
+        Wait 21 minutes.
+    2. Move a survey launch.
+        Wait 8 minutes.
+    3. Clear the grain hopper.
+        Wait 50 minutes.
+    4. Measure the cold store.
+        Wait 21 minutes.
+    5. Count a damaged pallet.
+        Wait 8 minutes.
+    6. Measure a damaged pallet.
+        Wait 42 minutes.
+    7. Photograph the lower lock gate.
+        Wait 23 minutes.
+
+Example function yard_count
+
+    Documented behavior: returns 47  for a small vessel and 395  for
+    a large one. It changes nothing.
+
+    function yard_count(vessel)
+        if vessel.length < 61  then
+            return 47
+        end if
+        return 395
+    end function
+
+Section 3
+
+The yard log has 4 columns; column 3 is filled in by the crane driver
+after heavy rain. If a survey launch is more than 40 minutes late, the
+berth planner reports the timber stack first, so that a late arrival
+does not block the crane. The gate keeper weighs the fuel barge before
+the morning tide, because two crews share the same equipment.
+
+Readings for yard, bay 12
+
+day   depth   load   note
+1      13.5    446   painted steel
+2       4.1    530   long rubber
+3      15.0    897   covered canvas
+4       8.5    854   deep rubber
+5      18.0    564   deep oak
+6      10.6    847   long brass
+7      12.3     52   deep rubber
+8       8.8     34   shallow concrete
+9      11.1    159   open concrete
+10      5.6    912   long iron
+
+The yard log has 8 columns; column 2 is filled in by the night watch as
+soon as the berth is free. The survey team reports the inner basin
+during neap tides, because two crews share the same equipment. The yard
+log has 3 columns; column 3 is filled in by the stores officer before
+the gate opens. In 1986 the yard rules were written for 25 vessels a
+day, and the tug master still records a loaded barge by hand. The weigh
+house records the fuel barge on the first working day of the month,
+since the inner basin silts up quickly.
+
+Steps for yard work
+
+    1. Inspect a loaded barge.
+        Wait 2 minutes.
+    2. Weigh the grain hopper.
+        Wait 12 minutes.
+    3. Report the visitor berth.
+        Wait 44 minutes.
+    4. Record the fuel barge.
+        Wait 15 minutes.
+    5. Book the grain hopper.
+        Wait 28 minutes.
+    6. Photograph the north quay.
+        Wait 30 minutes.
+    7. Clear a survey launch.
+        Wait 10 minutes.
+    8. Clear the lower lock gate.
+        Wait 21 minutes.
+
+Example function yard_count
+
+    Documented behavior: returns 45  for a small vessel and 354  for
+    a large one. It changes nothing.
+
+    function yard_count(vessel)
+        if vessel.length < 46  then
+            return 45
+        end if
+        return 354
+    end function
+
+Section 4
+
+In 1984 the yard rules were written for 27 vessels a day, and the tally
+keeper still measures a loaded barge by hand. In 2009 the yard rules
+were written for 3 vessels a day, and the gate keeper still reports the
+grain hopper by hand. The yard log has 6 columns; column 1 is filled in
+by the berth planner during neap tides. In 2015 the yard rules were
+written for 13 vessels a day, and the crane driver still weighs the
+spare hawser by hand.
+
+Readings for yard, bay 37
+
+day   depth   load   note
+1      17.6    478   short nylon
+2      14.8    590   worn iron
+3      11.7    763   worn nylon
+4      13.3    667   short brass
+5       5.0    154   deep nylon
+6       6.6    419   open canvas
+7       4.4    860   new nylon
+8       4.2    833   painted rubber
+9       9.2    585   deep canvas
+10     17.0    435   open canvas
+
+The yard foreman reports the cold store after heavy rain, since the old
+gauge reads slightly high. A painted iron marker 46 meters from the
+inner basin shows where the yard foreman waits as soon as the berth is
+free. The yard log has 8 columns; column 3 is filled in by the yard
+foreman as soon as the berth is free.
+
+Steps for yard work
+
+    1. Move the cold store.
+        Wait 36 minutes.
+    2. Photograph the inner basin.
+        Wait 11 minutes.
+    3. Record an empty trailer.
+        Wait 31 minutes.
+    4. Tag the timber stack.
+        Wait 29 minutes.
+    5. Photograph the fuel barge.
+        Wait 36 minutes.
+
+Example function yard_count
+
+    Documented behavior: returns 5  for a small vessel and 369  for
+    a large one. It changes nothing.
+
+    function yard_count(vessel)
+        if vessel.length < 79  then
+            return 5
+        end if
+        return 369
+    end function
+
+Section 5
+
+In 1973 the yard rules were written for 5 vessels a day, and the pilot
+on call still weighs a damaged pallet by hand. The yard log has 10
+columns; column 1 is filled in by the duty clerk on the first working
+day of the month. If a loaded barge is more than 19 minutes late, the
+weigh house records the cold store first, so that a late arrival does
+not block the crane. The yard log has 8 columns; column 2 is filled in
+by the weigh house before the morning tide.
+
+Readings for yard, bay 1
+
+day   depth   load   note
+1       6.8    840   painted nylon
+2       5.6     44   long nylon
+3       2.7    833   short oak
+4      14.0    710   worn canvas
+5      15.6    388   shallow brass
+6       4.6    744   repaired nylon
+7      16.1    777   long steel
+8       2.8     20   new nylon
+9       7.4    108   deep iron
+10      9.4    648   narrow canvas
+
+The stores officer counts a late coaster after heavy rain, since the old
+gauge reads slightly high. In 2002 the yard rules were written for 32
+vessels a day, and the duty clerk still books a survey launch by hand.
+The gate keeper inspects the north quay as soon as the berth is free,
+because the ledger is closed at noon. The yard log has 10 columns;
+column 3 is filled in by the weigh house on the first working day of the
+month. A repaired steel marker 72 meters from the timber stack shows
+where the stores officer waits during neap tides.
+
+Steps for yard work
+
+    1. Photograph a late coaster.
+        Wait 45 minutes.
+    2. Report the cold store.
+        Wait 34 minutes.
+    3. Count the grain hopper.
+        Wait 43 minutes.
+    4. Move a rail wagon.
+        Wait 37 minutes.
+    5. Measure a survey launch.
+        Wait 33 minutes.
+    6. Count the lower lock gate.
+        Wait 27 minutes.
+
+Example function yard_delay
+
+    Documented behavior: returns 60  for a small vessel and 380  for
+    a large one. It changes nothing.
+
+    function yard_delay(vessel)
+        if vessel.length < 31  then
+            return 60
+        end if
+        return 380
+    end function
+
+Section 6
+
+The duty clerk reports a survey launch before the morning tide, because
+the ledger is closed at noon. In 1989 the yard rules were written for 13
+vessels a day, and the survey team still measures a late coaster by
+hand. If the visitor berth is more than 23 minutes late, the tug master
+measures the fuel barge first, because two crews share the same
+equipment. The yard foreman records the fuel barge as soon as the berth
+is free, since the old gauge reads slightly high. The duty clerk records
+the grain hopper after each shift, because the paper copy is kept for a
+year.
+
+Readings for yard, bay 52
+
+day   depth   load   note
+1      15.3    843   covered steel
+2      11.2    119   new nylon
+3      16.8    131   narrow nylon
+4       3.3    825   worn canvas
+5      17.4    980   repaired iron
+6       2.3    395   open rubber
+7       3.3    385   worn nylon
+8      16.3    461   open brass
+9      17.9    465   deep steel
+10     17.0    291   narrow oak
+
+A shallow brass marker 84 meters from a late coaster shows where the
+berth planner waits after each shift. If an empty trailer is more than
+78 minutes late, the yard foreman inspects a rail wagon first, so that
+the next crew can start without a call. A shallow steel marker 52 meters
+from a loaded barge shows where the duty clerk waits before the morning
+tide. The yard log has 3 columns; column 2 is filled in by the crane
+driver after heavy rain. A covered iron marker 72 meters from the spare
+hawser shows where the crane driver waits during neap tides.
+
+Steps for yard work
+
+    1. Move a rail wagon.
+        Wait 21 minutes.
+    2. Clear a survey launch.
+        Wait 31 minutes.
+    3. Clear the grain hopper.
+        Wait 41 minutes.
+    4. Move a survey launch.
+        Wait 50 minutes.
+    5. Clear the cold store.
+        Wait 46 minutes.
+    6. Book the fuel barge.
+        Wait 5 minutes.
+
+Example function yard_limit
+
+    Documented behavior: returns 59  for a small vessel and 220  for
+    a large one. It changes nothing.
+
+    function yard_limit(vessel)
+        if vessel.length < 36  then
+            return 59
+        end if
+        return 220
+    end function
+
+Section 7
+
+The gate keeper records an empty trailer after each shift, since the
+inner basin silts up quickly. A repaired canvas marker 33 meters from a
+damaged pallet shows where the gate keeper waits during neap tides. The
+yard log has 5 columns; column 1 is filled in by the berth planner as
+soon as the berth is free. The yard log has 7 columns; column 2 is
+filled in by the stores officer when the wind is above force six. The
+stores officer records the cold store after each shift, since the inner
+basin silts up quickly. If the north quay is more than 57 minutes late,
+the night watch checks a damaged pallet first, so that the next crew can
+start without a call.
+
+Readings for yard, bay 7
+
+day   depth   load   note
+1      16.8    901   deep iron
+2      11.6    777   shallow rubber
+3      16.6    271   repaired concrete
+4       3.1    180   worn canvas
+5       8.5    109   open brass
+6       9.1    377   new canvas
+7      15.6    443   long nylon
+8      16.3      4   short concrete
+9      14.7    258   painted nylon
+
+The yard log has 7 columns; column 2 is filled in by the duty clerk
+after heavy rain. The berth planner weighs the visitor berth when the
+wind is above force six, so that a late arrival does not block the
+crane. In 1982 the yard rules were written for 24 vessels a day, and the
+weigh house still counts a survey launch by hand. A painted nylon marker
+84 meters from a late coaster shows where the gate keeper waits twice a
+week.
+
+Steps for yard work
+
+    1. Record the lower lock gate.
+        Wait 2 minutes.
+    2. Measure the grain hopper.
+        Wait 37 minutes.
+    3. Photograph the grain hopper.
+        Wait 24 minutes.
+    4. Tag the fuel barge.
+        Wait 20 minutes.
+    5. Record the north quay.
+        Wait 2 minutes.
+    6. Weigh the fuel barge.
+        Wait 42 minutes.
+    7. Measure the timber stack.
+        Wait 25 minutes.
+
+Example function yard_delay
+
+    Documented behavior: returns 28  for a small vessel and 193  for
+    a large one. It changes nothing.
+
+    function yard_delay(vessel)
+        if vessel.length < 57  then
+            return 28
+        end if
+        return 193
+    end function
+
+Section 8
+
+The yard foreman records a rail wagon at slack water, since the old
+gauge reads slightly high. The yard log has 3 columns; column 2 is
+filled in by the stores officer during neap tides. A shallow concrete
+marker 84 meters from a loaded barge shows where the crane driver waits
+when the wind is above force six. A wide steel marker 1 meters from the
+cold store shows where the weigh house waits before the morning tide.
+
+Readings for yard, bay 10
+
+day   depth   load   note
+1       6.5    140   open oak
+2      11.7    108   narrow brass
+3      11.3    287   long rubber
+4      12.8    494   wide concrete
+5       7.4    896   open steel
+6      14.5    556   short canvas
+7       3.7    398   covered oak
+8      17.9    382   new concrete
+9      17.9     44   worn oak
+10     13.5    405   painted steel
+11      9.1    303   repaired canvas
