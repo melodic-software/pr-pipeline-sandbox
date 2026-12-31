@@ -55,8 +55,11 @@ function personMustKnow({ limit, settings }) {
 const sameLimit = (a, b) =>
   a.until === b.until && a.refusals === b.refusals && a.refusedAt === b.refusedAt;
 
-function planStarts({ waiting, running, limit, resultTimes, testNow, now, settings }) {
-  const proven = limit === undefined || resultTimes.some((time) => time > limit.refusedAt);
+const diedAt = ({ status }) => (status.kind === "running" ? status.since : 0);
+
+function planStarts({ waiting, running, limit, results, testNow, now, settings }) {
+  const proven =
+    limit === undefined || results.some((result) => result.startedAt > limit.refusedAt);
   if (proven) {
     const free = Math.max(0, settings.reviewsAtOnce - running.length);
     const mayStart = waiting.filter(
@@ -78,7 +81,7 @@ function nextCheckAt({ waiting, running, start, limit, now, settings }) {
 
 export function reconcile({
   items,
-  closedResultTimes,
+  closedResults,
   alarmUntil,
   wokenUntil,
   testNow,
@@ -93,15 +96,14 @@ export function reconcile({
       (item) =>
         item.status.kind === "waiting" || (item.status.kind === "running" && !isRunning(item)),
     )
-    .toSorted((a, b) => a.number - b.number);
+    .toSorted((a, b) => diedAt(a) - diedAt(b) || a.number - b.number);
   const limit = newestLimit(items.map((item) => item.status));
 
-  const resultTimes = [
-    ...closedResultTimes,
-    ...items.filter((item) => item.status.kind === "reviewed").map((item) => item.status.since),
-  ];
+  const results = [...closedResults, ...items.map((item) => item.status)].filter(
+    (status) => status.kind === "reviewed",
+  );
 
-  const start = planStarts({ waiting, running, limit, resultTimes, testNow, now, settings });
+  const start = planStarts({ waiting, running, limit, results, testNow, now, settings });
   const until = nextCheckAt({ waiting, running, start, limit, now, settings });
   const quotaWait = until !== undefined && running.length + start.length === 0;
   const alarmFits = quotaWait ? alarmUntil === until : alarmUntil <= until;

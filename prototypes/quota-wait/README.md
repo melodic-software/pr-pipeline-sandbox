@@ -3,8 +3,9 @@
 A pull request review that a usage limit refuses waits and starts again without a
 person. The design, its sources and the test plan are in
 `melodic-software/control-hub#288`, section "Waiting and starting again". The
-refusals here are simulated. Remove this directory, its two workflows, its test
-and its environments once the design runs in `ci-workflows`.
+refusals here are simulated. Remove this directory, its workflows, its test and
+its environments once the design runs in `ci-workflows`. `on-quota-wait.yml` is the
+earlier version of the check; it stays only until its 24-hour timer has ended.
 
 | Part | Holds |
 | --- | --- |
@@ -25,7 +26,7 @@ commit statuses and then does the first of these that fits:
 
 | The check finds | It does |
 | --- | --- |
-| A result that is newer than the last refusal | Starts the others, `reviewsAtOnce` at a time, lowest number first |
+| A result of a review that started after the last refusal | Starts the others, `reviewsAtOnce` at a time, lowest number first |
 | The reset has passed and no review runs | Starts one test review in the same run |
 | Only waiting reviews, and the reset is ahead | Sets the longest of `timerMinutes` that fits. A timer that already sleeps until that time stays |
 | Nothing waits and nothing runs | Cancels a timer that still sleeps |
@@ -36,12 +37,17 @@ commit statuses and then does the first of these that fits:
   A wait without a timer of its own length consists of shorter timers. These
   looks also cover a review that a commit started, if a check meets one.
 - **No result:** After `recheckMaxMinutes` a review without a result counts as
-  waiting again. It starts again only when no other review runs.
+  waiting again. It starts again only when no other review runs, and after those
+  that have not been tried.
 - **New refusal:** It stops the others, and its time counts.
 - **Closed pull requests:** A result still counts after its pull request is
   closed, as long as that is one of the 100 closed pull requests that changed last.
 
 ## Start by hand
+
+First create the timers: `npm run quota-wait:environments -- <owner/repo> --apply`.
+GitHub creates a missing environment without a timer, so the check compares each
+environment with the settings and fails before it changes anything.
 
 A start of `on-quota-check.yml` without inputs checks now and is always safe. After
 you replace a login, set `test-now`: the check then starts one test review before

@@ -34,12 +34,15 @@ export function toItems(nodes, settings) {
   });
 }
 
-export function toResultTimes(nodes, settings) {
+export function toResults(nodes, settings) {
   return ownNodes(nodes, settings)
-    .map((node) => node.commits.nodes[0].commit.status?.context)
+    .map((node) => node.commits.nodes[0]?.commit.status?.context)
     .filter((status) => status?.state === "SUCCESS")
-    .map((status) => Date.parse(status.createdAt));
+    .map(parseStatus);
 }
+
+export const timerMinutesOf = (environment) =>
+  environment.protection_rules.find((rule) => rule.type === "wait_timer")?.wait_timer;
 
 export function createHub({ settings, repository, token, runId, serverUrl }) {
   const [owner, name] = repository.split("/");
@@ -85,10 +88,10 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
       return items;
     },
 
-    async readClosedResultTimes() {
+    async readClosedResults() {
       const lastChanged = { field: "UPDATED_AT", direction: "DESC" };
       const page = await readPage({ states: ["MERGED", "CLOSED"], orderBy: lastChanged });
-      return toResultTimes(page.nodes, settings);
+      return toResults(page.nodes, settings);
     },
 
     async readStatus(sha) {
@@ -124,8 +127,15 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
       return run && { id: run.id, until: Date.parse(run.display_title.slice(ALARM_TITLE.length)) };
     },
 
-    setAlarm: ({ until, timer }) =>
-      dispatch(settings.workflows.wait, { timer: timer.environment, until: formatTime(until) }),
+    async setAlarm({ until, timer: { environment, minutes } }) {
+      const found = timerMinutesOf(
+        await call("GET", `/repos/${repository}/environments/${environment}`),
+      );
+      if (found !== minutes) {
+        throw new Error(`${environment} waits ${found ?? 0} minutes, the settings say ${minutes}`);
+      }
+      await dispatch(settings.workflows.wait, { timer: environment, until: formatTime(until) });
+    },
 
     cancelAlarm: (alarm) =>
       call("POST", `/repos/${repository}/actions/runs/${alarm.id}/cancel`).catch((error) =>

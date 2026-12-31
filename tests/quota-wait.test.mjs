@@ -9,7 +9,7 @@ import {
   nextLook,
   reconcile,
 } from "../prototypes/quota-wait/decide.mjs";
-import { toItems, toResultTimes } from "../prototypes/quota-wait/github.mjs";
+import { createHub, toItems, toResults } from "../prototypes/quota-wait/github.mjs";
 import { runReconcile, runReview, runStarts } from "../prototypes/quota-wait/run.mjs";
 import { readSettings, settings } from "../prototypes/quota-wait/settings.mjs";
 import { formatStatus, parseStatus } from "../prototypes/quota-wait/status.mjs";
@@ -27,6 +27,8 @@ function randomFrom(seed) {
   };
 }
 
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
 class Crash extends Error {}
 
 function createWorld({ quota, announce, changed = settings, hourly = true, reviewMinutes = 0 }) {
@@ -41,13 +43,14 @@ function createWorld({ quota, announce, changed = settings, hourly = true, revie
     alarms: [],
     looks: [],
     crashes: 0,
+    alwaysDies: undefined,
     mostRunning: 0,
     told: [],
     quota,
   };
   const pulls = new Map();
   const statuses = new Map();
-  const closedResultTimes = [];
+  const closedResults = [];
   const inProgress = new Set();
   let alarm;
 
@@ -61,7 +64,7 @@ function createWorld({ quota, announce, changed = settings, hourly = true, revie
     now: () => now,
     readPullRequests: async () =>
       [...pulls].map(([number, sha]) => ({ number, sha, status: parseStatus(statuses.get(sha)) })),
-    readClosedResultTimes: async () => closedResultTimes,
+    readClosedResults: async () => closedResults,
     readStatus: async (sha) => parseStatus(statuses.get(sha)),
     readAlarm: async () => alarm,
     setStatus: async (sha, status) =>
@@ -81,12 +84,15 @@ function createWorld({ quota, announce, changed = settings, hourly = true, revie
         world.startedTwice.push({ at: now, number });
       }
       inProgress.add(sha);
-      at(now + reviewMinutes * MINUTE, async () => {
+      at(now, async () => {
+        await review({ number, minutes: reviewMinutes });
         inProgress.delete(sha);
-        await review({ number });
       });
     },
     setAlarm: async ({ until, timer }) => {
+      if (world.timersBroken) {
+        throw new Error("no timer");
+      }
       const mine = { until };
       alarm = mine;
       world.alarms.push({ at: now, until, minutes: timer.minutes });
@@ -118,11 +124,11 @@ function createWorld({ quota, announce, changed = settings, hourly = true, revie
     at(START + 7 * MINUTE, checkEveryHour);
   }
 
-  async function review(options) {
+  async function review({ minutes = 0, ...options }) {
     const reviewer = {
       review: async (item) => {
-        if (world.crashes > 0) {
-          world.crashes -= 1;
+        if (world.crashes > 0 || world.alwaysDies === item.number) {
+          world.crashes = Math.max(0, world.crashes - 1);
           throw new Crash();
         }
         const resetsAt = refusesUntil();
@@ -133,6 +139,9 @@ function createWorld({ quota, announce, changed = settings, hourly = true, revie
           byCommit: options.byCommit === true,
           limit: currentLimit(),
         });
+        if (minutes > 0) {
+          await new Promise((resolve) => at(now + minutes * MINUTE, resolve));
+        }
         return resetsAt
           ? { refused: true, resetsAt: announce ? resetsAt : undefined }
           : { refused: false };
@@ -168,16 +177,17 @@ function createWorld({ quota, announce, changed = settings, hourly = true, revie
     loseAlarm: () => {
       alarm = undefined;
     },
-    push(number) {
+    push(number, minutes = 0) {
       const previousSha = pulls.get(number);
       shaCount += 1;
       pulls.set(number, `sha${shaCount}`);
-      return review({ number, byCommit: true, previousSha });
+      const done = review({ number, minutes, byCommit: true, previousSha });
+      return minutes > 0 ? settle() : done;
     },
     close(number) {
       const status = parseStatus(statuses.get(pulls.get(number)));
       if (status.kind === "reviewed") {
-        closedResultTimes.push(status.since);
+        closedResults.push(status);
       }
       pulls.delete(number);
     },
@@ -190,7 +200,8 @@ function createWorld({ quota, announce, changed = settings, hourly = true, revie
         }
         const next = queue.shift();
         now = Math.max(now, next.time);
-        await next.run();
+        next.run();
+        await settle();
       }
       now = end;
     },
@@ -203,6 +214,7 @@ test("a status keeps everything that it says", () => {
     { kind: "waiting", limit },
     { kind: "running", limit },
     { kind: "running", limit: undefined },
+    { kind: "reviewed", startedAt: START - HOUR },
   ]) {
     const { description, state } = formatStatus(status);
     assert.ok(description.length <= 140);
@@ -457,6 +469,17 @@ test("a result from before the last refusal releases nothing", async () => {
   assert.deepEqual(world.started, []);
 });
 
+test("a review that began before the last refusal proves nothing when it ends", async () => {
+  const world = createWorld({ quota: [[START + MINUTE, START + 5 * HOUR]], announce: true });
+  await world.push(1, 30);
+  await world.runUntil(START + 2 * MINUTE);
+  await world.push(2);
+  await world.runUntil(START + 5 * HOUR);
+  assert.equal(world.statusOf(1).kind, "reviewed");
+  assert.ok(world.statusOf(1).since > world.statusOf(2).limit.refusedAt);
+  assert.deepEqual(world.started, []);
+});
+
 test("test-now starts one review before the reset, and only when asked", async () => {
   const world = createWorld({
     quota: [[START, START + 100 * HOUR]],
@@ -491,7 +514,7 @@ test("a dead review starts again only when no other review runs", () => {
     sha: `sha${number}`,
     status: { kind: "running", since: START - minutesAgo * MINUTE },
   });
-  const planFor = (items) => reconcile({ items, closedResultTimes: [], now: START, settings });
+  const planFor = (items) => reconcile({ items, closedResults: [], now: START, settings });
   const beside = planFor([running(1, 65), running(2, 10)]);
   assert.deepEqual(beside.start, []);
   assert.equal(beside.setAlarm.until, START + 5 * MINUTE);
@@ -527,7 +550,7 @@ test("only a result of an own closed pull request counts", () => {
             status: state && {
               context: {
                 state,
-                description: "of an older version",
+                description: `Reviewed, started ${new Date(START + minutes * MINUTE).toISOString().replace(".000", "")}`,
                 createdAt: new Date(START + minutes * MINUTE).toISOString(),
               },
             },
@@ -544,8 +567,12 @@ test("only a result of an own closed pull request counts", () => {
     node("PENDING", 4),
     node("ERROR", 5),
     node(null, 6),
+    { ...node(null, 7), commits: { nodes: [] } },
   ];
-  assert.deepEqual(toResultTimes(nodes, settings), [START + MINUTE]);
+  assert.deepEqual(
+    toResults(nodes, settings).map(({ startedAt }) => startedAt),
+    [START + MINUTE],
+  );
 });
 
 test("the alarm goes when nothing waits any more", async () => {
@@ -573,6 +600,48 @@ test("a test review that dies is started again after the maximum", async () => {
     ["reviewed", "reviewed"],
   );
   assert.equal(world.alarm(), undefined);
+});
+
+test("a review that dies every time does not hold up the others", async () => {
+  const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true });
+  await world.push(1);
+  await world.push(2);
+  world.alwaysDies = 1;
+  await world.runUntil(START + 8 * HOUR);
+  assert.equal(world.statusOf(2).kind, "reviewed");
+});
+
+test("a timer is set only when its environment waits as long as the settings say", async (t) => {
+  const calls = [];
+  let rules;
+  t.mock.method(globalThis, "fetch", async (url, { method }) => {
+    calls.push(`${method} ${url.split("/name/")[1]}`);
+    return method === "GET"
+      ? Response.json({ protection_rules: rules })
+      : new Response(null, { status: 204 });
+  });
+  const hub = createHub({ settings, repository: "owner/name" });
+  const [timer] = settings.timers;
+  for (rules of [[], [{ type: "wait_timer", wait_timer: timer.minutes - 1 }]]) {
+    await assert.rejects(hub.setAlarm({ until: START, timer }), /the settings say/u);
+  }
+  const read = `GET environments/${timer.environment}`;
+  assert.deepEqual(calls, [read, read]);
+  rules = [{ type: "wait_timer", wait_timer: timer.minutes }];
+  await hub.setAlarm({ until: START, timer });
+  assert.deepEqual(calls.slice(2), [
+    read,
+    `POST actions/workflows/${settings.workflows.wait}/dispatches`,
+  ]);
+});
+
+test("a timer that cannot be set leaves every status as it is", async () => {
+  const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true, hourly: false });
+  await world.push(1);
+  await world.runUntil(START + 5 * HOUR);
+  world.timersBroken = true;
+  await assert.rejects(world.check(), /no timer/u);
+  assert.equal(world.statusOf(1).kind, "waiting");
 });
 
 test("a lost alarm is set again by a check", async () => {
@@ -625,7 +694,7 @@ async function playRandomDay(random) {
     reviewMinutes: random(8),
   });
   const actions = [
-    ...Array(8).fill((number) => world.push(number)),
+    ...Array(8).fill((number) => world.push(number, random(2) * random(20))),
     (number) => world.close(number),
     () => world.loseAlarm(),
     () => {

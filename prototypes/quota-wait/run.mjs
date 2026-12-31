@@ -1,28 +1,28 @@
 import { limitAfterRefusal, mayCommitStartReview, newestLimit, reconcile } from "./decide.mjs";
 
 export async function runReconcile({ hub, settings, wokenUntil, testNow }) {
-  const [items, closedResultTimes, alarm] = await Promise.all([
+  const [items, closedResults, alarm] = await Promise.all([
     hub.readPullRequests(),
-    hub.readClosedResultTimes(),
+    hub.readClosedResults(),
     hub.readAlarm(),
   ]);
   const plan = reconcile({
     items,
-    closedResultTimes,
+    closedResults,
     alarmUntil: alarm?.until,
     wokenUntil,
     testNow,
     now: hub.now(),
     settings,
   });
+  if (plan.setAlarm) {
+    await hub.setAlarm(plan.setAlarm);
+  }
   for (const { item, limit } of plan.update) {
     await hub.setStatus(item.sha, { kind: "waiting", limit });
   }
   for (const { item, limit } of plan.start) {
     await hub.setStatus(item.sha, { kind: "running", limit });
-  }
-  if (plan.setAlarm) {
-    await hub.setAlarm(plan.setAlarm);
   }
   if (plan.cancelAlarm) {
     await hub.cancelAlarm(alarm);
@@ -55,6 +55,7 @@ async function startByCommit({ hub, settings, items, item, previousSha }) {
 }
 
 export async function runReview({ hub, reviewer, settings, number, byCommit, previousSha }) {
+  const startedAt = hub.now();
   const items = await hub.readPullRequests();
   const item = items.find((entry) => entry.number === number);
   if (item === undefined) {
@@ -80,6 +81,6 @@ export async function runReview({ hub, reviewer, settings, number, byCommit, pre
     await hub.setStatus(item.sha, { kind: "waiting", limit: next });
     return "refused";
   }
-  await hub.setStatus(item.sha, { kind: "reviewed" });
+  await hub.setStatus(item.sha, { kind: "reviewed", startedAt });
   return "reviewed";
 }

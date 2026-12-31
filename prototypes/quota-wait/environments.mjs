@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 
+import { timerMinutesOf } from "./github.mjs";
 import { settings } from "./settings.mjs";
 
 const [repository, mode] = process.argv.slice(2);
@@ -7,10 +8,7 @@ const gh = (args, input) => execFileSync("gh", ["api", ...args], { encoding: "ut
 
 const { environments } = JSON.parse(gh([`repos/${repository}/environments?per_page=100`]));
 const liveMinutes = new Map(
-  environments.map((environment) => [
-    environment.name,
-    environment.protection_rules.find((rule) => rule.type === "wait_timer")?.wait_timer,
-  ]),
+  environments.map((environment) => [environment.name, timerMinutesOf(environment)]),
 );
 const wrong = settings.timers.filter(
   (timer) => liveMinutes.get(timer.environment) !== timer.minutes,

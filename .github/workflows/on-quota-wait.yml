@@ -1,0 +1,67 @@
+name: On Quota Wait
+run-name: Quota wait ${{ inputs.until && format('until {0}', inputs.until) || 'check' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      timer:
+        description: Environment whose wait timer is the alarm. Empty checks now.
+        type: string
+        default: ""
+      until:
+        description: Time the alarm is for, in UTC.
+        type: string
+        default: ""
+      proven-at:
+        description: Time at which a review got a result, in UTC.
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  wait-for-timer:
+    name: Wait For Timer
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || (github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]')) && inputs.timer != '' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 3
+    cache-mode: none
+    permissions: {}
+    environment:
+      name: ${{ inputs.timer }}
+      deployment: false
+    concurrency:
+      group: quota-wait-alarm
+      cancel-in-progress: true
+    steps:
+      - name: Report the time
+        run: date --utc +%FT%TZ
+
+  reconcile-reviews:
+    name: Reconcile Reviews
+    needs: wait-for-timer
+    if: >-
+      ${{ !cancelled() && (vars.WORKFLOWS_DISABLED != 'true' || (github.event_name == 'workflow_dispatch' && github.actor != 'github-actions[bot]'))
+      && (needs.wait-for-timer.result == 'success' || needs.wait-for-timer.result == 'skipped') }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    cache-mode: none
+    concurrency:
+      group: quota-wait-reconcile
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Start what may start
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROVEN_AT: ${{ inputs['proven-at'] }}
+          WOKEN_UNTIL: ${{ inputs.until }}
+        run: node prototypes/quota-wait/cli.mjs reconcile
