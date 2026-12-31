@@ -34,25 +34,29 @@ async function limitForCommit({ hub, items, previousSha }) {
   return newestLimit([...items.map((item) => item.status), ...previous]);
 }
 
-export async function runReview({ hub, reviewer, settings, number, branch, previousSha }) {
+async function startByCommit({ hub, settings, items, item, previousSha }) {
+  const limit = await limitForCommit({ hub, items, previousSha });
+  if (!mayCommitStartReview({ limit, now: hub.now(), settings })) {
+    await hub.setStatus(item.sha, { kind: "waiting", limit });
+    return { limit, waits: true };
+  }
+  await hub.setStatus(item.sha, { kind: "running", limit });
+  return { limit, waits: false };
+}
+
+export async function runReview({ hub, reviewer, settings, number, byCommit, previousSha }) {
   const items = await hub.readPullRequests();
-  const item = items.find((entry) =>
-    number === undefined ? entry.branch === branch : entry.number === number,
-  );
+  const item = items.find((entry) => entry.number === number);
   if (item === undefined) {
     return "no open pull request";
   }
 
-  const byCommit = number === undefined;
-  let limit = item.status.limit;
-  if (byCommit) {
-    limit = await limitForCommit({ hub, items, previousSha });
-    if (!mayCommitStartReview({ limit, now: hub.now(), settings })) {
-      await hub.setStatus(item.sha, { kind: "waiting", limit });
-      await hub.startReconcile({});
-      return "waits";
-    }
-    await hub.setStatus(item.sha, { kind: "running", limit });
+  const { limit, waits } = byCommit
+    ? await startByCommit({ hub, settings, items, item, previousSha })
+    : { limit: item.status.limit, waits: false };
+  if (waits) {
+    await hub.startReconcile({});
+    return "waits";
   }
 
   let answer;
@@ -70,8 +74,7 @@ export async function runReview({ hub, reviewer, settings, number, branch, previ
     return "refused";
   }
   await hub.setStatus(item.sha, { kind: "reviewed" });
-  const others = (await hub.readPullRequests()).filter((entry) => entry.number !== item.number);
-  if (limit !== undefined || others.some((entry) => entry.status.kind === "waiting")) {
+  if (limit !== undefined || (await hub.readAlarm()) !== undefined) {
     await hub.startReconcile({ provenAt: hub.now() });
   }
   return "reviewed";

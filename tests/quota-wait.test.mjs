@@ -19,11 +19,21 @@ function randomFrom(seed) {
   };
 }
 
+class Crash extends Error {}
+
 function createWorld({ quota, announce, timers = settings }) {
   let now = START;
   let shaCount = 0;
   let queue = [];
-  const world = { attempts: [], alarms: 0, machineRuns: 0, told: [], maxAlarms: 0, quota };
+  const world = {
+    attempts: [],
+    alarms: 0,
+    machineRuns: 0,
+    crashes: 0,
+    mostRunning: 0,
+    told: [],
+    quota,
+  };
   const pulls = new Map();
   const statuses = new Map();
   let alarm;
@@ -35,7 +45,6 @@ function createWorld({ quota, announce, timers = settings }) {
     readPullRequests: async () =>
       [...pulls].map(([number, sha]) => ({
         number,
-        branch: `b${number}`,
         sha,
         status: parseStatus(statuses.get(sha)),
       })),
@@ -43,7 +52,14 @@ function createWorld({ quota, announce, timers = settings }) {
     readAlarm: async () => alarm,
     setStatus: async (sha, status) =>
       statuses.set(sha, { ...formatStatus(status), createdAt: new Date(now).toISOString() }),
-    startReview: async (number) => at(now, () => review({ number })),
+    startReview: async (number) => {
+      const kinds = [...pulls.values()].map((sha) => parseStatus(statuses.get(sha)).kind);
+      world.mostRunning = Math.max(
+        world.mostRunning,
+        kinds.filter((kind) => kind === "running").length,
+      );
+      at(now, () => review({ number }));
+    },
     startReconcile: async ({ provenAt }) => at(now, () => check({ provenAt })),
     setAlarm: async ({ until, timer }) => {
       const mine = { until };
@@ -70,12 +86,16 @@ function createWorld({ quota, announce, timers = settings }) {
   async function review(options) {
     const reviewer = {
       review: async (item) => {
+        if (world.crashes > 0) {
+          world.crashes -= 1;
+          throw new Crash();
+        }
         const open = world.quota.find(([from, to]) => now >= from && now < to);
         world.attempts.push({
           at: now,
           number: item.number,
           refused: Boolean(open),
-          byCommit: options.number === undefined,
+          byCommit: options.byCommit === true,
           limit: newestLimit([...pulls.values()].map((sha) => parseStatus(statuses.get(sha)))),
         });
         return open
@@ -83,7 +103,29 @@ function createWorld({ quota, announce, timers = settings }) {
           : { refused: false };
       },
     };
-    await runReview({ hub, reviewer, settings: timers, ...options });
+    const died = {
+      ...hub,
+      setStatus: ignoreAfterCrash(hub.setStatus),
+      startReconcile: ignoreAfterCrash(hub.startReconcile),
+    };
+    let crashed = false;
+    function ignoreAfterCrash(run) {
+      return async (...parameters) => (crashed ? undefined : run(...parameters));
+    }
+    const watched = {
+      review: (item) =>
+        reviewer.review(item).catch((error) => {
+          crashed = true;
+          throw error;
+        }),
+    };
+    await runReview({ hub: died, reviewer: watched, settings: timers, ...options }).catch(
+      (error) => {
+        if (!(error instanceof Crash)) {
+          throw error;
+        }
+      },
+    );
   }
 
   return Object.assign(world, {
@@ -97,7 +139,7 @@ function createWorld({ quota, announce, timers = settings }) {
       const previousSha = pulls.get(number);
       shaCount += 1;
       pulls.set(number, `sha${shaCount}`);
-      return review({ branch: `b${number}`, previousSha });
+      return review({ number, byCommit: true, previousSha });
     },
     close: (number) => pulls.delete(number),
     check,
@@ -185,6 +227,7 @@ test("the outage of December 6: one test after the reset, then the rest", async 
   assert.ok(world.machineRuns <= 25, `${world.machineRuns} checks`);
   assert.equal(world.alarm(), undefined);
   assert.equal(world.told.length, 1);
+  assert.equal(world.mostRunning, settings.reviewsAtOnce);
 });
 
 test("a new refusal after the reset stops the others and moves the time", async () => {
@@ -226,6 +269,21 @@ test("the alarm goes when nothing waits any more", async () => {
   assert.equal(world.alarm(), undefined);
 });
 
+test("a test review that dies is started again after its timeout", async () => {
+  const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true });
+  await world.push(1);
+  await world.push(2);
+  world.crashes = 1;
+  await world.runUntil(START + 5 * HOUR + 30 * MINUTE);
+  assert.equal(world.statusOf(1).kind, "running");
+  await world.runUntil(START + 7 * HOUR);
+  assert.deepEqual(
+    [1, 2].map((number) => world.statusOf(number).kind),
+    ["reviewed", "reviewed"],
+  );
+  assert.equal(world.alarm(), undefined);
+});
+
 test("a lost alarm is set again by a check", async () => {
   const world = createWorld({ quota: [[START, START + 5 * HOUR]], announce: true });
   await world.push(1);
@@ -247,7 +305,7 @@ test("a changed setting changes the behavior without a change of code", async ()
 
 test("the workflow listens to the branches that the settings name", () => {
   const workflow = readFileSync(`.github/workflows/${settings.workflows.review}`, "utf8");
-  assert.ok(workflow.includes(`branches: ["${settings.branchPrefix}**"]`));
+  assert.ok(workflow.includes(`startsWith(github.head_ref, '${settings.branchPrefix}')`));
 });
 
 async function playRandomDay(random) {
@@ -257,6 +315,9 @@ async function playRandomDay(random) {
     ...Array(8).fill((number) => world.push(number)),
     (number) => world.close(number),
     () => world.loseAlarm(),
+    () => {
+      world.crashes = 1;
+    },
   ];
   let time = START;
   for (let step = 0; step < 12; step += 1) {
@@ -275,7 +336,8 @@ async function playRandomDay(random) {
 }
 
 function startedTooEarly({ at, byCommit, limit, refused }) {
-  if (!refused || limit === undefined) {
+  const startedTogether = at === limit?.refusedAt;
+  if (!refused || limit === undefined || startedTogether) {
     return false;
   }
   return at < (byCommit ? limit.refusedAt + HOUR : limit.until);

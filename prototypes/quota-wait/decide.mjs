@@ -47,6 +47,24 @@ function personMustKnow({ limit, settings }) {
 const sameLimit = (a, b) =>
   a.until === b.until && a.refusals === b.refusals && a.refusedAt === b.refusedAt;
 
+function planStarts({ waiting, running, limit, provenAt, now, settings }) {
+  const proven = limit === undefined || (provenAt !== undefined && provenAt > limit.refusedAt);
+  if (proven) {
+    const free = Math.max(0, settings.reviewsAtOnce - running.length);
+    return waiting.slice(0, free).map((item) => ({ item }));
+  }
+  const mayTest = limit.until <= now && running.length === 0;
+  return mayTest ? waiting.slice(0, 1).map((item) => ({ item, limit })) : [];
+}
+
+function nextCheckAt({ waiting, running, start, limit, now, settings }) {
+  if (start.length === 0 && waiting.length > 0 && limit.until > now) {
+    return limit.until;
+  }
+  const since = [...running.map((item) => item.status.since), ...start.map(() => now)];
+  return since.length > 0 ? Math.min(...since) + settings.reviewTimeoutMs : undefined;
+}
+
 export function reconcile({ items, alarmUntil, wokenUntil, provenAt, now, settings }) {
   const isRunning = (item) =>
     item.status.kind === "running" && now - item.status.since < settings.reviewTimeoutMs;
@@ -57,35 +75,33 @@ export function reconcile({ items, alarmUntil, wokenUntil, provenAt, now, settin
         item.status.kind === "waiting" || (item.status.kind === "running" && !isRunning(item)),
     )
     .toSorted((a, b) => a.number - b.number);
-  const nothing = { start: [], update: [], cancelAlarm: false };
-  if (waiting.length === 0) {
-    return { ...nothing, cancelAlarm: alarmUntil !== undefined && running.length === 0 };
-  }
-
   const limit = newestLimit(items.map((item) => item.status));
-  if (limit === undefined || (provenAt !== undefined && provenAt > limit.refusedAt)) {
-    const free = Math.max(0, settings.reviewsAtOnce - running.length);
-    return {
-      ...nothing,
-      start: waiting.slice(0, free).map((item) => ({ item })),
-      cancelAlarm: alarmUntil !== undefined,
-    };
-  }
 
-  const update = waiting
-    .filter((item) => item.status.kind === "waiting" && !sameLimit(item.status.limit, limit))
-    .map((item) => ({ item, limit }));
-  if (limit.until > now) {
-    if (alarmUntil === limit.until) {
-      return { ...nothing, update };
-    }
-    return {
-      ...nothing,
-      update,
-      setAlarm: { until: limit.until, timer: chooseTimer({ until: limit.until, now, settings }) },
-      tellPerson: limit.until !== wokenUntil && personMustKnow({ limit, settings }),
-    };
-  }
-  const start = running.length === 0 ? [{ item: waiting[0], limit }] : [];
-  return { ...nothing, update: update.filter(({ item }) => item !== start[0]?.item), start };
+  const start = planStarts({ waiting, running, limit, provenAt, now, settings });
+  const until = nextCheckAt({ waiting, running, start, limit, now, settings });
+  const quotaWait = until !== undefined && until === limit?.until;
+  const alarmFits = quotaWait ? alarmUntil === until : alarmUntil <= until;
+  const setAlarm =
+    until === undefined || alarmFits
+      ? undefined
+      : { until, timer: chooseTimer({ until, now, settings }) };
+
+  return {
+    start,
+    update: waiting
+      .filter(
+        (item) =>
+          !start.some((entry) => entry.item === item) &&
+          item.status.limit !== undefined &&
+          !sameLimit(item.status.limit, limit),
+      )
+      .map((item) => ({ item, limit })),
+    setAlarm,
+    cancelAlarm: until === undefined && alarmUntil !== undefined,
+    tellPerson:
+      quotaWait &&
+      setAlarm !== undefined &&
+      until !== wokenUntil &&
+      personMustKnow({ limit, settings }),
+  };
 }

@@ -23,9 +23,9 @@ const commands = {
         hub,
         ...settings.reviewer[settings.reviewer.use],
       }),
-      number: optional(env.PULL_REQUEST, Number),
-      branch: env.BRANCH,
-      previousSha: /^0*$/u.test(env.PREVIOUS_SHA ?? "") ? undefined : env.PREVIOUS_SHA,
+      number: Number(env.PULL_REQUEST),
+      byCommit: env.GITHUB_EVENT_NAME === "pull_request",
+      previousSha: env.PREVIOUS_SHA,
     }),
   reconcile: () =>
     runReconcile({

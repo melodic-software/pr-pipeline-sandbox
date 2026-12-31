@@ -1,9 +1,9 @@
 name: On Quota Review
-run-name: Quota review ${{ inputs['pull-request'] || github.ref_name }}
+run-name: Quota review ${{ github.event.pull_request.number || inputs['pull-request'] }}
 
 on:
-  push:
-    branches: ["quota-wait/**"]
+  pull_request:
+    types: [opened, reopened, synchronize]
   workflow_dispatch:
     inputs:
       pull-request:
@@ -14,13 +14,16 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs['pull-request'] || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs['pull-request'] }}
   cancel-in-progress: true
 
 jobs:
   review-pull-request:
     name: Review Pull Request
-    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') && !github.event.deleted }}
+    if: >-
+      ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch')
+      && (github.event_name == 'workflow_dispatch'
+      || (startsWith(github.head_ref, 'quota-wait/') && github.event.pull_request.head.repo.full_name == github.repository)) }}
     runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 5
     cache-mode: none
@@ -38,7 +41,6 @@ jobs:
       - name: Review or wait
         env:
           GH_TOKEN: ${{ github.token }}
-          PULL_REQUEST: ${{ inputs['pull-request'] }}
-          BRANCH: ${{ github.ref_name }}
+          PULL_REQUEST: ${{ github.event.pull_request.number || inputs['pull-request'] }}
           PREVIOUS_SHA: ${{ github.event.before }}
         run: node prototypes/quota-wait/cli.mjs review

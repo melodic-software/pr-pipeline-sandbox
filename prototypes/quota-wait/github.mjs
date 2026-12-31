@@ -59,7 +59,6 @@ export function createHub({ settings, repository, token, runId, serverUrl }) {
               const { commit } = node.commits.nodes[0];
               return {
                 number: node.number,
-                branch: node.headRefName,
                 sha: commit.oid,
                 status: parseStatus(commit.status?.context),
               };
