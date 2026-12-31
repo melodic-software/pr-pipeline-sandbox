@@ -1,0 +1,100 @@
+name: PR Run Checks Parallel Steps
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  run-separate:
+    name: "A${{ matrix.check }} separate job #${{ matrix.index }}"
+    if: vars.WORKFLOWS_DISABLED != 'true' && github.head_ref == 'automation/ad-hoc-custom-53022846959'
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1, 2, 3, 4, 5]
+        check: [1, 2, 3, 4, 5]
+    runs-on: ${{ vars.RUNNER_ROLE_BUILD || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    cache-mode: none
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node prototypes/parallel-steps/check.mjs ${{ matrix.check }}
+
+  run-sequential:
+    name: "B sequential steps #${{ matrix.index }}"
+    if: vars.WORKFLOWS_DISABLED != 'true' && github.head_ref == 'automation/ad-hoc-custom-53022846959'
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1, 2, 3, 4, 5]
+    runs-on: ${{ vars.RUNNER_ROLE_BUILD || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    cache-mode: none
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node prototypes/parallel-steps/check.mjs 1
+      - run: node prototypes/parallel-steps/check.mjs 2
+      - run: node prototypes/parallel-steps/check.mjs 3
+      - run: node prototypes/parallel-steps/check.mjs 4
+      - run: node prototypes/parallel-steps/check.mjs 5
+
+  run-parallel:
+    name: "C${{ matrix.fail == '1' && '-fail RED ON PURPOSE' || '' }} parallel steps #${{ matrix.index }}"
+    if: vars.WORKFLOWS_DISABLED != 'true' && github.head_ref == 'automation/ad-hoc-custom-53022846959'
+    continue-on-error: ${{ matrix.fail == '1' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1, 2, 3, 4, 5]
+        fail: ["0", "1"]
+    runs-on: ${{ vars.RUNNER_ROLE_BUILD || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    cache-mode: none
+    env:
+      FAIL_CHECK: ${{ matrix.fail }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - parallel:
+          - run: node prototypes/parallel-steps/check.mjs 1
+          - run: node prototypes/parallel-steps/check.mjs 2
+          - run: node prototypes/parallel-steps/check.mjs 3
+          - run: node prototypes/parallel-steps/check.mjs 4
+          - run: node prototypes/parallel-steps/check.mjs 5
+
+  run-parallel-slim:
+    name: "D${{ matrix.fail == '1' && '-fail RED ON PURPOSE' || '' }} parallel steps #${{ matrix.index }}"
+    if: vars.WORKFLOWS_DISABLED != 'true' && github.head_ref == 'automation/ad-hoc-custom-53022846959'
+    continue-on-error: ${{ matrix.fail == '1' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1, 2, 3, 4, 5]
+        fail: ["0", "1"]
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 10
+    cache-mode: none
+    env:
+      FAIL_CHECK: ${{ matrix.fail }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - parallel:
+          - run: node prototypes/parallel-steps/check.mjs 1
+          - run: node prototypes/parallel-steps/check.mjs 2
+          - run: node prototypes/parallel-steps/check.mjs 3
+          - run: node prototypes/parallel-steps/check.mjs 4
+          - run: node prototypes/parallel-steps/check.mjs 5

@@ -1,6 +1,6 @@
 # Experiment: parallel steps against separate jobs
 
-Not to be merged. Workflow: `.github/workflows/experiment-parallel-steps.yml`.
+Not to be merged. Workflow: `.github/workflows/pr-run-checks-parallel-steps.yml`.
 
 Variants, five replicates each: A, five jobs with one check each; B, one job with the checks in
 sequence; C, one job with the checks as parallel steps; D, C on `ubuntu-slim`. In C-fail and D-fail,
@@ -57,15 +57,15 @@ done
 
 ## Linter support
 
-Measured before the run with the versions that `melodic-software/ci-workflows` pins on `main`
-(2026-12-31):
+Measured before the run on 2026-12-31, with a workflow that also used YAML anchors:
 
-- `actionlint` (`kjanat/actionlint`) 1.17.1 passes the workflow. A probe file showed that it checks
-  steps inside `parallel` and rejects a `wait` on an unknown ID.
-- `zizmor` 1.33.1 passes the workflow and reports findings inside `parallel`, with this warning:
-  "one or more inputs contains parallel steps; zizmor's support for these is currently
-  experimental. see https://docs.zizmor.sh/usage/#parallel-step for details". It also warns that
-  "one or more inputs contains YAML anchors".
+- `actionlint` (`kjanat/actionlint`) 1.17.1 checks steps inside `parallel` and rejects a `wait` on an
+  unknown ID.
+- `zizmor` 1.33.1 reports findings inside `parallel`, with this warning: "one or more inputs contains
+  parallel steps; zizmor's support for these is currently experimental. see
+  https://docs.zizmor.sh/usage/#parallel-step for details".
+- The concurrency and runner policies of `melodic-software/standards` cannot parse YAML anchors
+  ("Alias resolution is disabled"), so the workflow repeats its checkout step.
 
 ## Limits of the result
 
@@ -75,11 +75,3 @@ Measured before the run with the versions that `melodic-software/ci-workflows` p
   minutes, and C's less.
 - Standard runners are free for public repositories, so counted minutes show what the same jobs would
   cost where minutes are billed.
-
-## Known check failure: `actions.lock`
-
-`gh actions-lock --verify-local` reports the new workflow as `not-pinned`: it pins `actions/checkout`
-by full commit, as the experiment requires, and has no entry in `.github/workflows/actions.lock`. The
-lockfile is generated and needs an authenticated `gh actions-lock`, which the authoring run did not
-have. `CI Status` is skipped while the pull request is a draft; if it is marked ready, its
-"Verify actions.lock" step is expected to fail.
