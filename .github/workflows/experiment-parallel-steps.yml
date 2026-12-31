@@ -1,0 +1,89 @@
+name: Experiment Parallel Steps
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  separate:
+    name: "A${{ matrix.check }} separate job #${{ matrix.index }}"
+    if: github.head_ref == 'automation/ad-hoc-custom-53022846959'
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1, 2, 3, 4, 5]
+        check: [1, 2, 3, 4, 5]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    cache-mode: none
+    permissions:
+      contents: read
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node prototypes/parallel-steps/check.mjs ${{ matrix.check }}
+
+  sequential:
+    name: "B sequential steps #${{ matrix.index }}"
+    if: github.head_ref == 'automation/ad-hoc-custom-53022846959'
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1, 2, 3, 4, 5]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    cache-mode: none
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - run: node prototypes/parallel-steps/check.mjs 1
+      - run: node prototypes/parallel-steps/check.mjs 2
+      - run: node prototypes/parallel-steps/check.mjs 3
+      - run: node prototypes/parallel-steps/check.mjs 4
+      - run: node prototypes/parallel-steps/check.mjs 5
+
+  parallel:
+    name: >-
+      ${{ matrix.runner == 'ubuntu-slim' && 'D' || 'C' }}${{ matrix.fail == '1' && '-fail RED ON PURPOSE' || '' }}
+      parallel steps #${{ matrix.index }}
+    if: github.head_ref == 'automation/ad-hoc-custom-53022846959'
+    continue-on-error: ${{ matrix.fail == '1' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [1, 2, 3, 4, 5]
+        runner: [ubuntu-24.04, ubuntu-slim]
+        fail: ["0", "1"]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    cache-mode: none
+    permissions:
+      contents: read
+    env:
+      FAIL_CHECK: ${{ matrix.fail }}
+    steps:
+      - *checkout
+      - parallel:
+          - run: node prototypes/parallel-steps/check.mjs 1
+          - run: node prototypes/parallel-steps/check.mjs 2
+          - run: node prototypes/parallel-steps/check.mjs 3
+          - run: node prototypes/parallel-steps/check.mjs 4
+          - run: node prototypes/parallel-steps/check.mjs 5
+
+  report:
+    name: How To Read The Times
+    needs: [separate, sequential, parallel]
+    if: ${{ !cancelled() && github.head_ref == 'automation/ad-hoc-custom-53022846959' }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    cache-mode: none
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - run: cat prototypes/parallel-steps/README.md
