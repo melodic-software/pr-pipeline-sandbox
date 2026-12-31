@@ -18,11 +18,7 @@ export function limitAfterRefusal({ resetsAt, limit, now, settings }) {
     return { until: limit.until, refusals, refusedAt };
   }
   const waits = settings.unknownResetWaitMs;
-  return {
-    until: refusedAt + waits[Math.min(refusals, waits.length) - 1],
-    refusals,
-    refusedAt,
-  };
+  return { until: refusedAt + waits[Math.min(refusals, waits.length) - 1], refusals, refusedAt };
 }
 
 export function mayCommitStartReview({ limit, now, settings }) {

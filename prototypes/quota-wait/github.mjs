@@ -24,11 +24,7 @@ export function toItems(nodes, settings) {
     .filter((node) => !node.isCrossRepository && node.headRefName.startsWith(settings.branchPrefix))
     .map((node) => {
       const { commit } = node.commits.nodes[0];
-      return {
-        number: node.number,
-        sha: commit.oid,
-        status: parseStatus(commit.status?.context),
-      };
+      return { number: node.number, sha: commit.oid, status: parseStatus(commit.status?.context) };
     });
 }
 
