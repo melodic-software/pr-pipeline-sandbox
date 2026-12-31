@@ -49,11 +49,7 @@ function createWorld({ quota, announce, timers = settings }) {
   const hub = {
     now: () => now,
     readPullRequests: async () =>
-      [...pulls].map(([number, sha]) => ({
-        number,
-        sha,
-        status: parseStatus(statuses.get(sha)),
-      })),
+      [...pulls].map(([number, sha]) => ({ number, sha, status: parseStatus(statuses.get(sha)) })),
     readStatus: async (sha) => parseStatus(statuses.get(sha)),
     readAlarm: async () => alarm,
     setStatus: async (sha, status) =>
