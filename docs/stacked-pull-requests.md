@@ -9,4 +9,8 @@ A stack is a chain of small, dependent pull requests. Each one builds on the one
 
 ## Change a lower step
 
-Push to the lower branch first. Then bring the change into every branch above it.
+Push the change to the lower branch first. Then bring the change into every branch above it.
+
+## Merge a stack
+
+Run `gh stack merge` with the number of the topmost pull request that is ready.
