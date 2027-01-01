@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const MINUTE = 60_000;
 
-export function parseRuns(text) {
+function parseRuns(text) {
   return text
     .split("\n")
     .filter((line) => line.length > 0)
@@ -19,12 +19,12 @@ export function median(values) {
   return sorted[Math.floor(sorted.length / 2)];
 }
 
-export function percentile(values, share) {
+function percentile(values, share) {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.ceil(sorted.length * share)];
 }
 
-export function groupByWorkflow(runs) {
+function groupByWorkflow(runs) {
   const groups = {};
   for (const run of runs) {
     groups[run.workflow] ??= [];
@@ -57,7 +57,7 @@ export function toTable(rows) {
   return [head, ...body].join("\n");
 }
 
-export function readRuns(repository, limit) {
+function readRuns(repository, limit) {
   const command = `gh run list --repo ${repository} --limit ${limit} --json workflowName,conclusion,createdAt,startedAt --jq '.[]'`;
   const output = execFileSync("bash", ["-c", command], { encoding: "utf8" });
   return parseRuns(output).map((run) => ({
@@ -68,17 +68,25 @@ export function readRuns(repository, limit) {
   }));
 }
 
-export function appendHistory(file, rows, now = new Date()) {
+function appendHistory(file, rows, now = new Date()) {
   const history = JSON.parse(readFileSync(file, "utf8"));
   history.push({ at: now.toISOString(), rows });
   writeFileSync(file, JSON.stringify(history));
   return history.length;
 }
 
-export function compareWithHistory(history, rows) {
+function compareWithHistory(history, rows) {
   const previous = history.at(-1).rows;
   return rows.map((row) => {
     const before = previous.find(({ workflow }) => workflow === row.workflow);
     return { ...row, change: row.medianWait - before.medianWait };
   });
+}
+
+export function report(repository, file) {
+  const rows = summarize(readRuns(repository, 200));
+  const history = JSON.parse(readFileSync(file, "utf8"));
+  const compared = compareWithHistory(history, rows);
+  appendHistory(file, rows);
+  return toTable(compared);
 }
