@@ -11,6 +11,7 @@ workflows:
     '.github/workflows/on-issue-triage.yml': []
     '.github/workflows/on-pull-request-review.yml': []
     '.github/workflows/on-pull-request-unblock.yml': []
+    '.github/workflows/on-push-test.yml': []
     '.github/workflows/on-telemetry-schedule.yml': []
     '.github/workflows/on-work-implement.yml': []
     '.github/workflows/pr-check-contract.yml':

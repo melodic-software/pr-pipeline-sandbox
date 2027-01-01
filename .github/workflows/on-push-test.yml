@@ -1,0 +1,66 @@
+name: On Push Test
+
+on:
+  push:
+    branches: [test/attach-rights]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish-read:
+    name: Publish With Contents Read
+    if: ${{ vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: publish-read
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > r.tgz
+          tar xzf r.tgz --strip-components=1
+          bash attach.sh
+
+  publish-write:
+    name: Publish With Contents Write
+    if: ${{ vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: publish-write
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > r.tgz
+          tar xzf r.tgz --strip-components=1
+          bash attach.sh
+
+  upload-only:
+    name: Upload With Pull Requests Read
+    if: ${{ vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ vars.RUNNER_ROLE_HOSTED_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: upload-only
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > r.tgz
+          tar xzf r.tgz --strip-components=1
+          bash attach.sh
