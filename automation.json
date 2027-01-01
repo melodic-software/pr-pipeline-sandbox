@@ -38,7 +38,15 @@
     }
   },
   "execution": {
+    "harnessSettings": {
+      "claude-code": {
+        "maxSubagents": 30
+      }
+    },
     "stages": {
+      "ad-hoc": {
+        "timeoutMinutes": 6
+      },
       "work-triage": {
         "profile": {
           "workType": "triage"
