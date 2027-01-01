@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-labelledby="title desc">
+  <title id="title">Delete now asks first (drawn, not captured)</title>
+  <desc id="desc">A drawing, not a capture of the page. A list of five entries. The Delete button of Cheese turns into the question "Delete? Yes No". Then Cheese slides out to the right, and four entries stay. CSS animation moves it. Under prefers-reduced-motion it shows the still end state.</desc>
+  <style>
+    text { fill: #1f2328; font: 18px system-ui, sans-serif; }
+    .heading { font-size: 26px; font-weight: bold; }
+    .drawn { fill: #59636e; font-style: italic; text-anchor: end; }
+    .label { text-anchor: middle; }
+    .sheet { fill: #fff; stroke: #d1d9e0; }
+    .plain { fill: #f6f8fa; stroke: #d1d9e0; }
+    .yes { fill: #cf222e; }
+    .yes-label { fill: #fff; }
+    .button { opacity: 0; animation: shown 1s step-end; }
+    .question { opacity: 1; animation: hidden 1s step-end; }
+    .five { opacity: 0; animation: shown 3.3s step-end; }
+    .four { opacity: 1; animation: hidden 3.3s step-end; }
+    .entry { transform: translate(560px, 0px); animation: stay 0.4s cubic-bezier(0.42,0,0.58,1) 2.6s backwards; }
+    .below { transform: translate(0px, -60px); animation: stay 0.3s cubic-bezier(0.42,0,0.58,1) 3s backwards; }
+    @keyframes stay { from { transform: translate(0, 0); } }
+    @keyframes shown { from { opacity: 1; } }
+    @keyframes hidden { from { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <clipPath id="row"><rect x="41" y="188" width="558" height="60"/></clipPath>
+  <rect width="640" height="400" fill="#f6f8fa"/>
+  <text class="heading" x="40" y="45">Shopping list</text>
+  <g class="five"><text x="250" y="45">5 entries</text></g>
+  <g class="four"><text x="250" y="45">4 entries</text></g>
+  <text class="drawn" x="600" y="45">Drawn, not captured</text>
+  <path class="sheet" d="M40.5 188.5V76.5a8 8 0 0 1 8-8h543a8 8 0 0 1 8 8v112zm0-60h559"/>
+  <text x="57" y="104">Apples</text><rect class="plain" x="494.5" y="79.5" width="88" height="37" rx="6"/><text class="label plain-label" x="538.5" y="104">Delete</text>
+  <text x="57" y="164">Bread</text><rect class="plain" x="494.5" y="139.5" width="88" height="37" rx="6"/><text class="label plain-label" x="538.5" y="164">Delete</text>
+  <path class="sheet" d="M40.5 188.5h559v60h-559z"/>
+  <g clip-path="url(#row)">
+    <g class="entry"><text x="57" y="224">Cheese</text><g class="button"><rect class="plain" x="494.5" y="199.5" width="88" height="37" rx="6"/><text class="label plain-label" x="538.5" y="224">Delete</text></g><g class="question"><text class="label" x="404" y="224">Delete?</text><rect class="yes" x="447.5" y="199.5" width="63" height="37" rx="6"/><text class="label yes-label" x="479" y="224">Yes</text><rect class="plain" x="519.5" y="199.5" width="63" height="37" rx="6"/><text class="label plain-label" x="551" y="224">No</text></g></g>
+  </g>
+  <g class="below"><path class="sheet" d="M40.5 248.5h559v112a8 8 0 0 1-8 8h-543a8 8 0 0 1-8-8zm0 60h559"/><text x="57" y="284">Milk</text><rect class="plain" x="494.5" y="259.5" width="88" height="37" rx="6"/><text class="label plain-label" x="538.5" y="284">Delete</text><text x="57" y="344">Tea</text><rect class="plain" x="494.5" y="319.5" width="88" height="37" rx="6"/><text class="label plain-label" x="538.5" y="344">Delete</text></g>
+</svg>

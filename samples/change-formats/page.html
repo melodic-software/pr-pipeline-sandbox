@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Shopping list</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px 40px;
+        color: #1f2328;
+        background: #f6f8fa;
+        font: 18px/1.3 system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        height: 48px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+      }
+      nav {
+        display: flex;
+        gap: 12px;
+        margin-left: auto;
+      }
+      nav a {
+        color: #59636e;
+      }
+      nav a[aria-current] {
+        color: #1f2328;
+        font-weight: bold;
+        text-decoration: none;
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        list-style: none;
+        background: #fff;
+        border: 1px solid #d1d9e0;
+        border-radius: 8px;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 60px;
+        padding: 0 16px;
+        overflow: hidden;
+      }
+      li + li {
+        border-top: 1px solid #d1d9e0;
+      }
+      li > :first-child {
+        margin-right: auto;
+      }
+      button {
+        min-width: 64px;
+        padding: 6px 14px;
+        color: #1f2328;
+        background: #f6f8fa;
+        border: 1px solid #d1d9e0;
+        border-radius: 6px;
+        font: inherit;
+      }
+      button:hover {
+        background: #dfe4ea;
+      }
+      .yes {
+        color: #fff;
+        background: #cf222e;
+        border-color: #cf222e;
+      }
+      .yes:hover {
+        background: #a40e26;
+      }
+      .leaving {
+        animation: slide-out 700ms ease-in-out forwards;
+      }
+      @keyframes slide-out {
+        60% {
+          height: 60px;
+          transform: translateX(100%);
+        }
+        100% {
+          height: 0;
+          transform: translateX(100%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .leaving {
+          animation-duration: 1ms;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Shopping list</h1>
+      <span id="count" role="status"></span>
+      <nav>
+        <a href="?state=before">Before</a>
+        <a href="?state=after">After</a>
+      </nav>
+    </header>
+    <ul id="list"></ul>
+    <script>
+      const asksFirst = new URLSearchParams(location.search).get("state") !== "before";
+      const list = document.querySelector("#list");
+
+      function showCount() {
+        document.querySelector("#count").textContent = `${list.children.length} entries`;
+      }
+
+      function button(label, onClick, className = "") {
+        const element = document.createElement("button");
+        element.type = "button";
+        element.textContent = label;
+        element.className = className;
+        element.addEventListener("click", onClick);
+        return element;
+      }
+
+      function remove(entry) {
+        entry.remove();
+        showCount();
+      }
+
+      function slideOut(entry) {
+        entry.inert = true;
+        entry.classList.add("leaving");
+        entry.addEventListener("animationend", () => remove(entry), { once: true });
+      }
+
+      function showDelete(entry) {
+        const name = entry.firstElementChild;
+        const onDelete = () => (asksFirst ? ask(entry) : remove(entry));
+        const control = button("Delete", onDelete);
+        control.setAttribute("aria-label", `Delete ${name.textContent}`);
+        entry.replaceChildren(name, control);
+        return control;
+      }
+
+      function ask(entry) {
+        const question = document.createElement("span");
+        question.textContent = "Delete?";
+        const no = button("No", () => showDelete(entry).focus());
+        entry.replaceChildren(
+          entry.firstElementChild,
+          question,
+          button("Yes", () => slideOut(entry), "yes"),
+          no,
+        );
+        no.focus();
+      }
+
+      for (const label of ["Apples", "Bread", "Cheese", "Milk", "Tea"]) {
+        const entry = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = label;
+        entry.append(name);
+        showDelete(entry);
+        list.append(entry);
+      }
+      showCount();
+      document
+        .querySelector(`nav a[href="?state=${asksFirst ? "after" : "before"}"]`)
+        .setAttribute("aria-current", "page");
+    </script>
+  </body>
+</html>
