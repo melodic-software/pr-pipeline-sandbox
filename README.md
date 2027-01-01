@@ -10,7 +10,9 @@ recovery, telemetry, preview deploys, and CodeQL scans. A passed review merges
 its pull request. The hourly
 [merge job in `standards`](https://github.com/melodic-software/standards/blob/main/.github/workflows/pr-automerge-dependabot-fleet.yml)
 merges Dependabot updates and whatever a review did not merge.
-[`.github/workflows/`](.github/workflows/) is the list of live callers.
+[`.github/workflows/`](.github/workflows/) is the list of live callers. Most of
+them run the released version of `ci-workflows` (`@v1`), so this repository
+tests what every other repository runs, and only a few follow `@main`.
 A pull request that needs a decision waits for an approval in the environment
 `merge-approval`.
 
