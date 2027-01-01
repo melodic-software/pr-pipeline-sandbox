@@ -1,19 +1,17 @@
 # pr-pipeline-sandbox
 
 This public repository holds no product code: it is a test bed for
-`melodic-software`'s autonomous repository automation workflows. Its thin
-`.github/workflows/*.yml` callers and [`automation.json`](automation.json)
-exercise `melodic-software/ci-workflows` reusable workflows end to end: checks,
-issue triage, investigation, work admission and implementation, pull request
-review and unblocking, ad hoc and scheduled gardening agents, red-`main`
-recovery, telemetry, and preview deploys. A passed review merges its pull
-request. The hourly
+`melodic-software`'s autonomous repository automation workflows. The callers in
+[`.github/workflows/`](.github/workflows/) and [`automation.json`](automation.json)
+exercise the reusable workflows of `melodic-software/ci-workflows` end to end.
+Most callers run the released version of `ci-workflows` (`@v1`), so this
+repository tests what every other repository runs, and only a few follow
+`@main`.
+
+A passed review merges its pull request. The hourly
 [merge job in `standards`](https://github.com/melodic-software/standards/blob/main/.github/workflows/pr-automerge-dependabot-fleet.yml)
-merges Dependabot updates and whatever a review did not merge.
-[`.github/workflows/`](.github/workflows/) is the list of live callers. Most of
-them run the released version of `ci-workflows` (`@v1`), so this repository
-tests what every other repository runs, and only a few follow `@main`.
-A pull request that needs a decision waits for an approval in the environment
+merges Dependabot updates and whatever a review did not merge. A pull request
+that needs a decision waits for an approval in the environment
 `merge-approval`.
 
 ## Forcing CI red
