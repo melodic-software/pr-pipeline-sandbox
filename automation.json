@@ -44,9 +44,6 @@
       }
     },
     "stages": {
-      "ad-hoc": {
-        "timeoutMinutes": 6
-      },
       "work-triage": {
         "profile": {
           "workType": "triage"
