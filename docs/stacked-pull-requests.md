@@ -1,6 +1,6 @@
 # Stacked pull requests
 
-A stack is a chain of small pull requests. Each one builds on the one below it.
+A stack is a chain of small, dependent pull requests. Each one builds on the one below it.
 
 ## Create a stack
 
