@@ -12,12 +12,6 @@ workflows:
     '.github/workflows/on-issue-triage.yml': []
     '.github/workflows/on-pull-request-review.yml': []
     '.github/workflows/on-pull-request-unblock.yml': []
-    '.github/workflows/on-quota-check.yml':
-        - 'actions/checkout@v7'
-    '.github/workflows/on-quota-review.yml':
-        - 'actions/checkout@v7'
-    '.github/workflows/on-quota-wait.yml':
-        - 'actions/checkout@v7'
     '.github/workflows/on-telemetry-schedule.yml': []
     '.github/workflows/on-work-implement.yml': []
     '.github/workflows/pr-check-contract.yml':

@@ -7,7 +7,6 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
-    "quota-wait:environments": "node prototypes/quota-wait/environments.mjs"
+    "test": "node --test tests/*.test.mjs"
   }
 }
