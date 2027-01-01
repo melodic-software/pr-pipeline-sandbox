@@ -35,9 +35,6 @@
       "semanticClassifier": {
         "enabled": true
       }
-    },
-    "spec-verify": {
-      "mode": "off"
     }
   },
   "execution": {
