@@ -6,8 +6,8 @@ This public repository holds no product code: it is a test bed for
 exercise `melodic-software/ci-workflows` reusable workflows end to end: checks,
 issue triage, investigation, work admission and implementation, pull request
 review and unblocking, ad hoc and scheduled gardening agents, red-`main`
-recovery, telemetry, preview deploys, and CodeQL scans. A passed review merges
-its pull request. The hourly
+recovery, telemetry, and preview deploys. A passed review merges its pull
+request. The hourly
 [merge job in `standards`](https://github.com/melodic-software/standards/blob/main/.github/workflows/pr-automerge-dependabot-fleet.yml)
 merges Dependabot updates and whatever a review did not merge.
 [`.github/workflows/`](.github/workflows/) is the list of live callers. Most of
