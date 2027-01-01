@@ -2,3 +2,4 @@ probe seed
 verify-1949-skipped-required-workflow-2026-12-26
 verify-ci-disabled-skips-required-checks-2026-12-28
 verify-queue-reuse-with-one-ci-condition-2026-12-29
+link test
