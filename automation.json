@@ -21,9 +21,6 @@
     "checks": {
       "enabled": true
     },
-    "work-admission": {
-      "enabled": true
-    },
     "pull-request-unblocking": {
       "enabled": true
     },
@@ -81,7 +78,6 @@
   "capabilities": {
     "run-checks": { "enabled": true },
     "triage-work-item": { "enabled": true },
-    "admit-work-items": { "enabled": true },
     "explore": { "enabled": true },
     "research": { "enabled": true },
     "ad-hoc-agent": { "enabled": true },
