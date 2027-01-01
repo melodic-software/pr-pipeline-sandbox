@@ -22,8 +22,7 @@
       "enabled": true
     },
     "pull-request-unblocking": {
-      "enabled": true,
-      "activeAuthorCooldownMinutes": 0
+      "enabled": true
     },
     "pull-request-merging": {
       "enabled": true
