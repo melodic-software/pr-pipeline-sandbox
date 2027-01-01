@@ -35,9 +35,7 @@
   },
   "execution": {
     "harnessSettings": {
-      "claude-code": {
-        "maxSubagents": 30
-      }
+      "claude-code": {}
     },
     "stages": {
       "work-triage": {
