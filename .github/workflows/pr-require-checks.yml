@@ -1,7 +1,4 @@
 name: PR Require Checks
-run-name: >-
-  ${{ vars.QUEUE_REUSE_ENABLED == 'true' && github.event_name == 'pull_request'
-  && vars.PR_TESTS_DISABLED != 'true' && format('{0}: {1}', github.sha, github.workflow) || '' }}
 
 on:
   pull_request:
@@ -24,7 +21,6 @@ jobs:
     name: CI
     if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') && !github.event.pull_request.draft }}
     permissions:
-      actions: read
       contents: read
       pull-requests: read
     uses: $/.github/workflows/_ci.yml
@@ -45,7 +41,6 @@ jobs:
           options-json: |
             {
               "needs-status": ${{ needs.ci.outputs.jobs || toJSON(needs) }},
-              "earlier-pass-job": "detect-earlier-pass",
               "scope-outputs": {"tests": "${{ (vars.PR_TESTS_DISABLED != 'true' || github.event_name != 'pull_request') && 'true' || 'false' }}"},
               "scope-map": {"check-sandbox": "tests"}
             }

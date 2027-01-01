@@ -10,30 +10,9 @@ on:
 permissions: {}
 
 jobs:
-  detect-earlier-pass:
-    name: Detect Earlier Pass
-    if: ${{ vars.QUEUE_REUSE_ENABLED == 'true' && github.event_name == 'merge_group' }}
-    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
-    timeout-minutes: 3
-    cache-mode: none
-    permissions:
-      actions: read
-      contents: read
-      pull-requests: read
-    outputs:
-      run-url: ${{ steps.earlier.outputs.run-url }}
-      reused: ${{ steps.earlier.outputs.run-url != '' }}
-    steps:
-      - name: Detect a pass of the same checks on the same files
-        id: earlier
-        continue-on-error: true
-        uses: melodic-software/ci-workflows/.github/actions/detect-earlier-pass@main
-        with:
-          skippable-jobs: CI / Detect Earlier Pass
   check-sandbox:
     name: Check Sandbox
-    needs: detect-earlier-pass
-    if: ${{ !cancelled() && needs.detect-earlier-pass.outputs.reused != 'true' && (vars.PR_TESTS_DISABLED != 'true' || github.event_name != 'pull_request') }}
+    if: ${{ vars.PR_TESTS_DISABLED != 'true' || github.event_name != 'pull_request' }}
     runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 5
     cache-mode: none
@@ -57,8 +36,6 @@ jobs:
     strategy:
       matrix:
         group: [""]
-    needs: detect-earlier-pass
-    if: ${{ !cancelled() && needs.detect-earlier-pass.outputs.reused != 'true' }}
     permissions:
       contents: read
       pull-requests: read
