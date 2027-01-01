@@ -36,3 +36,5 @@ lean:
 The graph of a review run shows each called workflow as one box.
 **Show all jobs** opens the box, and the list on the left names every job.
 The box **Review Pull Request** also holds the job that starts the merge.
+
+This sentence tests a merge while AI reviews are switched off.
