@@ -38,3 +38,5 @@ The graph of a review run shows each called workflow as one box.
 The box **Review Pull Request** also holds the job that starts the merge.
 
 A change can be merged by hand while AI reviews are switched off.
+
+A label starts a build here; an issue field does not.
