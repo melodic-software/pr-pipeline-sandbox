@@ -34,9 +34,6 @@
     }
   },
   "execution": {
-    "harnessSettings": {
-      "claude-code": {}
-    },
     "stages": {
       "work-triage": {
         "profile": {
