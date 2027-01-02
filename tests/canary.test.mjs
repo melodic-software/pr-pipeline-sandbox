@@ -31,3 +31,8 @@ test("missing checks keep the order of the required checks", () => {
   const required = ["test", "build", "lint", "deploy"];
   assert.deepEqual(missingChecks(required, ["lint"]), ["test", "build", "deploy"]);
 });
+
+test("nothing is missing when no check is required", () => {
+  assert.deepEqual(missingChecks([], []), []);
+  assert.deepEqual(missingChecks([], [SINGLE, SPLIT]), []);
+});
