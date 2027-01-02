@@ -26,3 +26,8 @@ test("a check that is required twice is reported once", () => {
 test("nothing is missing once both checks pass", () => {
   assert.deepEqual(missingChecks(REQUIRED, [SPLIT, SINGLE]), []);
 });
+
+test("missing checks keep the order of the required checks", () => {
+  const required = ["test", "build", "lint", "deploy"];
+  assert.deepEqual(missingChecks(required, ["lint"]), ["test", "build", "deploy"]);
+});
