@@ -38,4 +38,4 @@ The box **Review Pull Request** also holds the job that starts the merge.
 
 A change can be merged by hand while AI reviews are switched off.
 
-Pull requests in this repository are used to test the merge process.
+Pull requests in this repository are used to test the merge process. A second sentence changes the content after an approval.
