@@ -4,9 +4,8 @@ This public repository holds no product code: it is a test bed for
 `melodic-software`'s autonomous repository automation workflows. The callers in
 [`.github/workflows/`](.github/workflows/) and [`automation.json`](automation.json)
 exercise the reusable workflows of `melodic-software/ci-workflows` end to end.
-Most callers run the released version of `ci-workflows` (`@v1`), so this
-repository tests what every other repository runs, and only a few follow
-`@main`.
+All callers run the released version of `ci-workflows` (`@v1`), so this
+repository tests what every other repository runs.
 
 A passed review merges its pull request. The hourly
 [merge job in `standards`](https://github.com/melodic-software/standards/blob/main/.github/workflows/pr-automerge-dependabot-fleet.yml)
