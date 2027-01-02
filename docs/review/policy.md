@@ -1,6 +1,6 @@
 # Review policy
 
-Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (public `@main` canary test bed exercising `melodic-software/ci-workflows` reusable automation lanes end to end). Inherits the organization baseline and owner stop contract in [`standards/review/policy-defaults.md`](https://github.com/melodic-software/standards/blob/main/standards/review/policy-defaults.md).
+Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (public test bed that runs the released `melodic-software/ci-workflows` automation, `@v1`, end to end). Inherits the organization baseline and owner stop contract in [`standards/review/policy-defaults.md`](https://github.com/melodic-software/standards/blob/main/standards/review/policy-defaults.md).
 
 ## Risk
 
@@ -10,10 +10,10 @@ Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (pu
 
 ## Architecture
 
-- **Thin `@main` canary contract:** This repository is a designated `ci-workflows@main` canary. Keep `.github/workflows/*.yml` as thin synced callers targeting `@main` rather than duplicating reusable workflow logic locally.
+- **Thin `@v1` callers:** This repository tests the version of `ci-workflows` that every other repository runs. Keep `.github/workflows/*.yml` as thin callers of `@v1` rather than duplicating reusable workflow logic locally.
 - **Full-lane exercise fidelity:** Keep `automation.json` aligned with `ci-workflows`'s latest v1 schema so canary runs truthfully validate triage, investigation, implementation, review, unblocking, simplification, and telemetry lanes.
 
 ## Decisions
 
-- Escalate changes that alter this repository's `@main` canary role, change OIDC broker trust boundaries, or change who may approve a held merge in the environment `merge-approval`.
+- Escalate changes that alter this repository's role as the test bed for `ci-workflows@v1`, change OIDC broker trust boundaries, or change who may approve a held merge in the environment `merge-approval`.
 - Routine canary fixture tweaks, synthetic probe pull requests, and `automation.json` schema updates proceed autonomously.
