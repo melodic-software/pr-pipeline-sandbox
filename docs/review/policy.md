@@ -1,6 +1,6 @@
 # Review policy
 
-Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (public `@main` canary test bed exercising `melodic-software/ci-workflows` reusable automation lanes end to end). Inherits the organization four-axis baseline and owner stop contract in [`standards/review/policy-defaults.md`](https://github.com/melodic-software/standards/blob/main/standards/review/policy-defaults.md).
+Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (public `@main` canary test bed exercising `melodic-software/ci-workflows` reusable automation lanes end to end). Inherits the organization baseline and owner stop contract in [`standards/review/policy-defaults.md`](https://github.com/melodic-software/standards/blob/main/standards/review/policy-defaults.md).
 
 ## Risk
 
@@ -17,8 +17,3 @@ Repository-specific review policy for `melodic-software/pr-pipeline-sandbox` (pu
 
 - Escalate changes that alter this repository's `@main` canary role, change OIDC broker trust boundaries, or change who may approve a held merge in the environment `merge-approval`.
 - Routine canary fixture tweaks, synthetic probe pull requests, and `automation.json` schema updates proceed autonomously.
-
-## Break-glass
-
-- Red-`main` recovery reverts (such as removing an accidentally merged `.ci-force-red` file) labeled `break-glass` may bypass non-security ceremony once `CI Status` turns green.
-- Break-glass never relaxes trusted-trigger verification, fork isolation, or `docs/review/policy.md` self-edit review.
