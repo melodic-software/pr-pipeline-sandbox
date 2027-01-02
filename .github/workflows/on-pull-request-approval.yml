@@ -1,0 +1,23 @@
+name: On Pull Request Approval
+run-name: PR approval ${{ github.event.pull_request.head.sha }}
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  report-approval:
+    name: Report Approval
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request_review' }}
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
+    timeout-minutes: 1
+    cache-mode: none
+    steps:
+      - name: End
+        run: exit 0
