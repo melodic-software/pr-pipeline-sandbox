@@ -12,10 +12,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  signal:
-    name: Signal
-    if: ${{ github.event_name != 'pull_request_review' }}
-    runs-on: ubuntu-slim
+  report-approval:
+    name: Report Approval
+    if: ${{ (vars.WORKFLOWS_DISABLED != 'true' || github.event_name == 'workflow_dispatch') && github.event_name != 'pull_request_review' }}
+    runs-on: ${{ vars.RUNNER_ROLE_LIGHT || 'ubuntu-slim' }}
     timeout-minutes: 1
     cache-mode: none
     steps:
